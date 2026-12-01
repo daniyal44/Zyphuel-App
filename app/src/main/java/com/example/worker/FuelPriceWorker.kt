@@ -32,9 +32,9 @@ class FuelPriceWorker(
         try {
             val sharedPrefs = appContext.getSharedPreferences("zyphuel_prices", Context.MODE_PRIVATE)
             // Use same keys as MainViewModel: "petrol", "diesel", "high_octane"
-            val oldPetrol = sharedPrefs.getFloat("petrol", 327.00f)
-            val oldDiesel = sharedPrefs.getFloat("diesel", 360.00f)
-            val oldOctane = sharedPrefs.getFloat("high_octane", 350.00f)
+            val oldPetrol = sharedPrefs.getFloat("petrol", 310.00f)
+            val oldDiesel = sharedPrefs.getFloat("diesel", 341.00f)
+            val oldOctane = sharedPrefs.getFloat("high_octane", 348.00f)
 
             // Fetch authorized website retail rates (https://zyphuel.netlify.app/order)
             val authorizedPrices = AuthorizedFuelPriceService.fetchAuthorizedPrices()

@@ -870,13 +870,13 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     // These defaults are only shown until the first live fetch/observation completes.
     // On app startup, we immediately fetch from the authorized website to ensure
     // prices are always current, even before Firestore listener attaches.
-    private val _petrolPrice = MutableStateFlow(sharedPrefs.getFloat("petrol", 327.00f))
+    private val _petrolPrice = MutableStateFlow(sharedPrefs.getFloat("petrol", 310.00f))
     val petrolPrice = _petrolPrice.asStateFlow()
 
-    private val _dieselPrice = MutableStateFlow(sharedPrefs.getFloat("diesel", 360.00f))
+    private val _dieselPrice = MutableStateFlow(sharedPrefs.getFloat("diesel", 341.00f))
     val dieselPrice = _dieselPrice.asStateFlow()
 
-    private val _highOctanePrice = MutableStateFlow(sharedPrefs.getFloat("high_octane", 350.00f))
+    private val _highOctanePrice = MutableStateFlow(sharedPrefs.getFloat("high_octane", 348.00f))
     val highOctanePrice = _highOctanePrice.asStateFlow()
 
     // --- Retail Petrol Pump Rates (Base OGRA Rate + Rs. 5.00/L Petrol Pump Margin/Markup) ---
@@ -1237,9 +1237,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             // Force-clear old cache if: version changed OR prices are impossibly stale (< 200 or > 500)
             if (cachedVersion < PRICE_CACHE_VERSION || cachedPetrol < 200f || cachedPetrol > 500f) {
                 sharedPrefs.edit()
-                    .putFloat("petrol", 327.00f)
-                    .putFloat("diesel", 360.00f)
-                    .putFloat("high_octane", 350.00f)
+                    .putFloat("petrol", 310.00f)
+                    .putFloat("diesel", 341.00f)
+                    .putFloat("high_octane", 348.00f)
                     .putInt("price_cache_version", PRICE_CACHE_VERSION)
                     .putString("last_sync_time", "Website Rates (Default)")
                     .apply()
@@ -1250,9 +1250,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
 
         // Always read from SharedPreferences (now guaranteed to be current defaults or live data)
-        _petrolPrice.value = sharedPrefs.getFloat("petrol", 327.00f)
-        _dieselPrice.value = sharedPrefs.getFloat("diesel", 360.00f)
-        _highOctanePrice.value = sharedPrefs.getFloat("high_octane", 350.00f)
+        _petrolPrice.value = sharedPrefs.getFloat("petrol", 310.00f)
+        _dieselPrice.value = sharedPrefs.getFloat("diesel", 341.00f)
+        _highOctanePrice.value = sharedPrefs.getFloat("high_octane", 348.00f)
         _lastPriceSyncTime.value = sharedPrefs.getString("last_sync_time", "Website Rates") ?: "Website Rates"
 
         viewModelScope.launch {
@@ -4527,9 +4527,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             } catch (e: Exception) {
                 e.printStackTrace()
                 // Fallback: Use verified website prices from local cache
-                val cachedPetrol = sharedPrefs.getFloat("petrol", 327.00f)
-                val cachedDiesel = sharedPrefs.getFloat("diesel", 360.00f)
-                val cachedOctane = sharedPrefs.getFloat("high_octane", 350.00f)
+                val cachedPetrol = sharedPrefs.getFloat("petrol", 310.00f)
+                val cachedDiesel = sharedPrefs.getFloat("diesel", 341.00f)
+                val cachedOctane = sharedPrefs.getFloat("high_octane", 348.00f)
                 if (cachedPetrol > 0f && cachedDiesel > 0f) {
                     updateFuelPrices(
                         petrol = cachedPetrol,
