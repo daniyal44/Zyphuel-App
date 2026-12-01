@@ -2,7 +2,7 @@
 
 **Application:** Zyphuel Doorstep Fuel & Energy Delivery  
 **Package Name:** `com.aistudio.zyphuel.appv2`  
-**Current Version:** <font color="#10b981"><b>2.6.4.0.0.109 (Build 260400109)</b></font>  
+**Current Version:** <font color="#10b981"><b>2.6.4.0.0.110 (Build 260400110)</b></font>  
 **Target SDK:** 36 (Android 16) | **Min SDK:** 24 (Android 7.0)  
 **Last Synchronized:** <font color="#10b981"><b>2026-10-23</b></font>
 
@@ -76,7 +76,7 @@ Enter this URL in **Store presence > Store settings > Privacy Policy**:
   👉 Select: *Digital wallet / Payment checkout facilitation* (Cash on Delivery, JazzCash / EasyPaisa / Bank transfer invoice recording). Zyphuel does not issue credit or loans.
 
 ### D. Regulated Goods & Services
-* Petroleum fuel delivery is categorized under essential logistics. Ensure OGRA compliance, strict 15L delivery cap, <font color="#10b981"><b>tiered delivery fees (5L: Rs. 300, 7L: Rs. 300, 10L: Rs. 300, 11L: Rs. 320, 12L: Rs. 340, 13L: Rs. 360, 14L: Rs. 380, 15L: Rs. 400)</b></font>, official delivery operating hours (<font color="#10b981"><b>Mon–Thu 08:00 AM – 08:00 PM, Fri 08:00 AM – 01:00 PM, Sat–Sun 10:00 AM – 06:00 PM PKT</b></font>), and Rider Safety Declaration are active in the app. Note: Drinking Water and LPG Gas cylinders are currently unavailable and blocked across all ordering flows.
+* Petroleum fuel delivery is categorized under essential logistics. Ensure OGRA compliance, strict 15L delivery cap, <font color="#10b981"><b>tiered delivery fees (5L: Rs. 300, 7L: Rs. 300, 10L: Rs. 300, 11L: Rs. 320, 12L: Rs. 340, 13L: Rs. 360, 14L: Rs. 380, 15L: Rs. 400)</b></font>, official delivery operating hours (<font color="#10b981"><b>Mon–Thu 10:00 AM – 08:00 PM, Fri 10:00 AM – 06:00 PM (Break 01:00 PM – 02:00 PM), Sat–Sun 10:00 AM – 04:00 PM PKT</b></font>), and Rider Safety Declaration are active in the app. Note: Drinking Water and LPG Gas cylinders are currently unavailable and blocked across all ordering flows.
 
 ---
 
@@ -94,8 +94,8 @@ Enter this URL in **Store presence > Store settings > Privacy Policy**:
   - **Biometric login hardening**: fingerprint sign-in now re-verifies the stored password; no query-based account bypass.
 
 * <font color="#10b981"><b>v2.6.4.0.0.38 (Build 52) — 2026-10-09</b></font>:
-  - Enforced official delivery operating hours window (Mon–Thu 08:00–20:00, Fri 08:00–13:00, Sat–Sun 10:00–18:00 PKT) with dynamic order action button hiding and database hard guards.
-  - Standardized `PUMP_RATE_MARKUP = 5.00` Rs./Litre silent markup on OGRA ex-depot base rates for Super Euro-V Petrol, Euro-V Diesel, and High-Octane 97.
+  - Enforced official delivery operating hours window (Mon–Thu 10:00–20:00, Fri 10:00–18:00 (break 13:00–14:00), Sat–Sun 10:00–16:00 PKT) with dynamic order action button hiding and database hard guards.
+  - `PUMP_RATE_MARKUP = 0.00` Rs./Litre — the authorized website publishes final retail rates that already include the Rs. 5.00/L margin, so no second markup is applied for Super Euro-V Petrol, Euro-V Diesel, and High-Octane 97.
   - Updated per-liter tiered delivery fees: 5L–10L (Flat Rs. 300), 11L (Rs. 320), 12L (Rs. 340), 13L (Rs. 360), 14L (Rs. 380), 15L max cap (Rs. 400).
   - Integrated high-frequency trading-style git activity graph engine generating vector SVG and 1D/1W/1M velocity telemetry tables.
   - Confirmed 100% unit test success (`FuelPumpPricingTest`) and strict zero-credential leak compliance.

@@ -40,6 +40,15 @@ object FeeConstants {
     const val PUMP_RATE_MARKUP = 0.00
     const val PUMP_RATE_MARKUP_FLOAT = 0.00f
 
+    /**
+     * Petrol Pump Retail Margin (Rs. 5.00/L) — the margin already baked into
+     * the published retail rates on the authorized Zyphuel website.
+     * This is a DISPLAY constant (not applied to prices) so the margin is
+     * visible to users in notifications and receipts.
+     */
+    const val PETROL_PUMP_MARKUP = 5.00
+    const val PETROL_PUMP_MARKUP_FLOAT = 5.00f
+
     // Compatibility aliases
     const val PETROL_PUMP_RATE_SURCHARGE = PUMP_RATE_MARKUP
     const val PETROL_PUMP_RATE_SURCHARGE_FLOAT = PUMP_RATE_MARKUP_FLOAT

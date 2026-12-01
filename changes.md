@@ -144,7 +144,7 @@
 
 ### Parity guarantees (ported 1:1 from Kotlin)
 - `PricingEngine.swift` — Rs. 300/320/340/360/380/400 tiers, 15L cap, +Rs. 5.00/L pump markup, water/LPG blocked.
-- `OperatingHours.swift` — Asia/Karachi windows (Mon–Thu 08:00–20:00, Fri 08:00–13:00, Sat–Sun 10:00–18:00), identical status copy.
+- `OperatingHours.swift` — Asia/Karachi windows (Mon–Thu 10:00–20:00, Fri 10:00–18:00 (break 13:00–14:00), Sat–Sun 10:00–16:00), identical status copy.
 - `Security.swift` — PBKDF2-HMAC-SHA256 at 600,000 iterations in the same `pbkdf2$sha256$…` format, iteration-aware rehash, 4 attempts / 5 minutes with error code 422.
 - Firestore document shapes (`users`, `orders`, `feedback`, `audit_logs`, `mail`, `app_stats`) and role guards match the Android repositories.
 - `firestore.rules`: the users match now accepts both document-id styles (`uid` and `email_with_underscores`) for the owning account, and the profile whitelist gained `updatedAt`, `profilePictureBase64` (≤400 KB), `vehicleType` and `vehicleNo` so the iOS client can sync without weakening privilege fields. iOS writes feedback with the existing `email`/`message` field names.
@@ -284,9 +284,9 @@
 
 ### 3. Delivery Operating Hours Window Enforcement & UI Gate (<font color="#10b981"><b>2026-10-09</b></font>)
 - **Operating Hours Manager:** Created [`DeliveryOperatingHoursManager.kt`](file:///d:/Games/New%20folder-web/Claude/app/src/main/java/com/example/util/DeliveryOperatingHoursManager.kt) calibrated to Pakistan Standard Time (`Asia/Karachi`, UTC+5):
-  - **Monday – Thursday**: <font color="#10b981"><b>08:00 AM – 08:00 PM PKT</b></font>
-  - **Friday**: <font color="#10b981"><b>08:00 AM – 01:00 PM PKT</b></font>
-  - **Saturday – Sunday**: <font color="#10b981"><b>10:00 AM – 06:00 PM PKT</b></font>
+  - **Monday – Thursday**: <font color="#10b981"><b>10:00 AM – 08:00 PM PKT</b></font>
+  - **Friday**: <font color="#10b981"><b>10:00 AM – 06:00 PM (Break 01:00 PM – 02:00 PM) PKT</b></font>
+  - **Saturday – Sunday**: <font color="#10b981"><b>10:00 AM – 04:00 PM PKT</b></font>
 - **UI Button Hiding When Closed:**
   - **Home Screen FAB**: "Order Now" ExtendedFloatingActionButton (`home_fab`) is completely hidden when closed.
   - **Order Dialog Confirmation Button**: "Place Delivery Order / Confirm Order COD" (`confirmButton`) is completely omitted from the layout when closed.

@@ -15,14 +15,14 @@
 
 ### 1. Deprecated Off-Hour Order Placement (<font color="#10b981"><b>2026-10-09</b></font>)
 - **Deprecated 24/7 Unrestricted Fuel Ordering:** Deprecated continuous 24/7 fuel order placement. Doorstep delivery is now restricted strictly to official operational hours:
-  - **Mon–Thu**: <font color="#10b981"><b>08:00 AM – 08:00 PM PKT</b></font>
-  - **Fri**: <font color="#10b981"><b>08:00 AM – 01:00 PM PKT</b></font>
-  - **Sat–Sun**: <font color="#10b981"><b>10:00 AM – 06:00 PM PKT</b></font>
+  - **Mon–Thu**: <font color="#10b981"><b>10:00 AM – 08:00 PM PKT</b></font>
+  - **Fri**: <font color="#10b981"><b>10:00 AM – 06:00 PM (Break 01:00 PM – 02:00 PM) PKT</b></font>
+  - **Sat–Sun**: <font color="#10b981"><b>10:00 AM – 04:00 PM PKT</b></font>
 - **Deprecated Direct Off-Hour Submissions:** In [`MainViewModel.placeOrder()`](file:///d:/Games/New%20folder-web/Claude/app/src/main/java/com/example/ui/MainViewModel.kt#L1040), order placement requests initiated outside operational hours are rejected with user feedback.
 
 ### 2. Deprecated Surcharge Labels & Debug Notes (<font color="#10b981"><b>2026-10-09</b></font>)
 - **Deprecated `+Rs 5.00/L` Markup Labels in UI:** Removed user-facing surcharge tags and debug strings from the order flow.
-- **Silent Retail Markup:** Retail margins over official OGRA ex-depot base rates (`PUMP_RATE_MARKUP = 5.00` Rs./L) are now processed transparently and silently in the background, showing only the final pump rate to customers.
+- **Silent Retail Markup**: Retail margins over official OGRA ex-depot base rates (`PUMP_RATE_MARKUP = 0.00` Rs./L) are now processed transparently and silently in the background — the authorized website publishes final retail rates that already include the Rs. 5.00/L margin. Only the final pump rate is shown to customers.
 
 ### 3. Deprecated Legacy Delivery Fee Bands (<font color="#10b981"><b>2026-10-09</b></font>)
 - **Deprecated Old Fee Structure:** The legacy delivery fee bands (Rs. 250 flat, Rs. 280 for 5L, Rs. 350 for 15L) have been deprecated.

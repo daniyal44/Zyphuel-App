@@ -1,6 +1,6 @@
 # Zyphuel Application - Features Documentation (`docs/Feature.md`)
 
-**Last Updated:** <font color="#10b981"><b>2026-10-09</b></font> • **Application Version:** <font color="#10b981"><b>2.6.4.0.0.109 (Build 260400109)</b></font>
+**Last Updated:** <font color="#10b981"><b>2026-10-09</b></font> • **Application Version:** <font color="#10b981"><b>2.6.4.0.0.110 (Build 260400110)</b></font>
 
 ---
 
@@ -18,16 +18,16 @@
 ---
 
 ## 2. Standardized Silent OGRA Pump Rate Markup Constant (<font color="#10b981"><b>2026-10-09</b></font>)
-- **Markup Constant**: `FeeConstants.PUMP_RATE_MARKUP = 5.00` (Rs./Litre) applied on top of official OGRA ex-depot base rates for Super Euro-V Petrol, Euro-V Diesel, and High-Octane 97 (`finalRate = ograBase + 5.00`).
+- **Markup Constant**: `FeeConstants.PUMP_RATE_MARKUP = 0.00` (Rs./Litre) — the authorized website publishes final retail rates that already include the Rs. 5.00/L margin, so no second markup is applied (`finalRate = authorizedWebsiteRate`).
 - **Silent Background Processing**: The math runs silently in the background; UI screens, dialogs, cards, and tax invoices display strictly the final pump rate without debug labels or surcharge annotations.
 
 ---
 
 ## 3. Delivery Operating Hours Window Enforcement & UI Gate (<font color="#10b981"><b>2026-10-09</b></font>)
 - **Official Delivery Windows (Pakistan Standard Time, `Asia/Karachi`)**:
-  - **Monday – Thursday**: <font color="#10b981"><b>08:00 AM – 08:00 PM PKT</b></font>
-  - **Friday**: <font color="#10b981"><b>08:00 AM – 01:00 PM PKT</b></font>
-  - **Saturday – Sunday**: <font color="#10b981"><b>10:00 AM – 06:00 PM PKT</b></font>
+  - **Monday – Thursday**: <font color="#10b981"><b>10:00 AM – 08:00 PM PKT</b></font>
+  - **Friday**: <font color="#10b981"><b>10:00 AM – 06:00 PM (Break 01:00 PM – 02:00 PM) PKT</b></font>
+  - **Saturday – Sunday**: <font color="#10b981"><b>10:00 AM – 04:00 PM PKT</b></font>
 - **UI Button Hiding & Backend Hard Guards**:
   - The "Order Now" FAB (`home_fab`) on `CustomerHomeScreen` is completely omitted when closed.
   - The "Confirm Order COD" button (`confirmButton`) in `OrderDialog` is completely omitted when closed.

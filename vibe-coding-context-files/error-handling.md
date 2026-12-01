@@ -1,6 +1,6 @@
 # Zyphuel Error Handling & Validation Architecture
 
-> **Current App Version:** `2.6.4.0.0.109 (Build 260400109)`  
+> **Current App Version:** `2.6.4.0.0.110 (Build 260400110)`  
 > **Last Synchronized:** <font color="#10b981"><b>2026-10-23</b></font>  
 > **Status:** <font color="#10b981"><b>Build Verified (37/38 Tests Passing — 1 Pre-Existing Unrelated Failure)</b></font>
 
@@ -34,7 +34,7 @@ Systematic error classification, input validation, and defensive recovery across
   ```
 
 ### 4. <font color="#10b981"><b>Delivery Gate & Capacity Validations (Build 52)</b></font>
-- <font color="#10b981"><b>Operating Hours Rejection:</b> Returns structured message when order is attempted outside official hours (Mon–Thu 08:00–20:00, Fri 08:00–13:00, Sat–Sun 10:00–18:00 PKT), detailing the next opening time.</font>
+- <font color="#10b981"><b>Operating Hours Rejection:</b> Returns structured message when order is attempted outside official hours (Mon–Thu 10:00–20:00, Fri 10:00–18:00 (break 13:00–14:00), Sat–Sun 10:00–16:00 PKT), detailing the next opening time.</font>
 - <font color="#10b981"><b>Capacity Overrun Rejection:</b> Intercepts orders $> 15\text{L}$ with explicit maximum volume cap notification.</font>
 - <font color="#10b981"><b>Product Availability Guard:</b> Prevents ordering of Water or LPG Gas with an explicit unavailable status notification.</font>
 

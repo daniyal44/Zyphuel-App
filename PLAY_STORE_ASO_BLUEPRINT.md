@@ -1,6 +1,6 @@
 # Zyphuel: Google Play Store Launch & Global ASO/SEO Blueprint
 
-> **Current App Version:** `2.6.4.0.0.109 (Build 260400109)`  
+> **Current App Version:** `2.6.4.0.0.110 (Build 260400110)`  
 > **Last Synchronized:** <font color="#10b981"><b>2026-10-09</b></font>  
 > **Status:** <font color="#10b981"><b>Production Verified (100% Tests Passing)</b></font>
 
@@ -46,9 +46,9 @@ Our advanced logistics engine matches your order instantly with the closest emer
 • Silent retail pump markup (+Rs. 5.00/L)
 
 ⏰ OFFICIAL OPERATING HOURS
-• Mon–Thu: 08:00 AM – 08:00 PM PKT
-• Fri: 08:00 AM – 01:00 PM PKT
-• Sat–Sun: 10:00 AM – 06:00 PM PKT
+• Mon–Thu: 10:00 AM – 08:00 PM PKT
+• Fri: 10:00 AM – 06:00 PM (Break 01:00 PM – 02:00 PM) PKT
+• Sat–Sun: 10:00 AM – 04:00 PM PKT
 Orders are accepted exclusively during operating hours to guarantee safety and rapid fulfillment.
 
 📍 ACTIVE REAL-TIME GPS TRACKING

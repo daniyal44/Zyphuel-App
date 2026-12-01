@@ -1,6 +1,6 @@
 # 🛡️ Zyphuel Security, Architecture & Operational Rules (`rule.md`)
 
-**Last Updated:** <font color="#10b981"><b>2026-11-18</b></font> • **Application Version:** <font color="#10b981"><b>2.6.4.0.0.109 (Build 260400109)</b></font>
+**Last Updated:** <font color="#10b981"><b>2026-11-18</b></font> • **Application Version:** <font color="#10b981"><b>2.6.4.0.0.110 (Build 260400110)</b></font>
 
 ---
 
@@ -55,12 +55,12 @@ Whenever any modification, fix, security update, or feature is applied:
   - **15 Liters (Strict Max Cap)**: <font color="#10b981"><b>Rs. 400.00 Delivery Fee</b></font>
 - **Strict Maximum Volume Cap**: Fuel doorstep mobile delivery is strictly capped at **15 Liters** per order. Any order exceeding 15L must be prevented.
 - **Retail Pump Rate Markup Constant**:
-  - `PUMP_RATE_MARKUP = 5.00` (Rs./Litre) applied on top of official OGRA ex-depot base rates for Super Euro-V Petrol, Euro-V Diesel, and High-Octane 97 (`finalRate = ograBase + 5.00`).
+  - `PUMP_RATE_MARKUP = 0.00` — the authorized website publishes final retail rates that already include the Rs. 5.00/L margin, so no second markup is applied (`finalRate = authorizedWebsiteRate`).
   - Silent background execution: only the final pump rate is shown in the UI (zero visible surcharge labels or debug notes).
 - **Official Delivery Operating Hours & Order Gate**:
-  - **Monday – Thursday**: <font color="#10b981"><b>08:00 AM – 08:00 PM PKT</b></font>
-  - **Friday**: <font color="#10b981"><b>08:00 AM – 01:00 PM PKT</b></font>
-  - **Saturday – Sunday**: <font color="#10b981"><b>10:00 AM – 06:00 PM PKT</b></font>
+  - **Monday – Thursday**: <font color="#10b981"><b>10:00 AM – 08:00 PM PKT</b></font>
+  - **Friday**: <font color="#10b981"><b>10:00 AM – 06:00 PM (Break 01:00 PM – 02:00 PM) PKT</b></font>
+  - **Saturday – Sunday**: <font color="#10b981"><b>10:00 AM – 04:00 PM PKT</b></font>
   - Outside operating hours: "Order Now" action button and "Confirm Order COD" modal buttons are hidden from the UI, and order submission is blocked at the ViewModel and database layers.
 - **Product Availability**:
   - Pure Drinking Water: **UNAVAILABLE** (blocked across all UI screens and order flows).

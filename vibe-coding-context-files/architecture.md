@@ -1,6 +1,6 @@
 # Zyphuel System Architecture
 
-> **Current App Version:** `2.6.4.0.0.109 (Build 260400109)`  
+> **Current App Version:** `2.6.4.0.0.110 (Build 260400110)`  
 > **Last Synchronized:** <font color="#10b981"><b>2026-10-23</b></font>  
 > **Status:** <font color="#10b981"><b>Build Verified (37/38 Tests Passing — 1 Pre-Existing Unrelated Failure)</b></font>
 
@@ -10,9 +10,9 @@
 - **Product:** Zyphuel — On-demand doorstep fuel delivery platform (Lahore, Pakistan).
 - **Core Value:** Safe, verified, real-time doorstep delivery of petroleum products (Super Euro-V Petrol, High-Speed Diesel, High-Octane 97) capped strictly at 15 Liters with silent retail pump markup (+Rs. 5.00/L over base OGRA rates) and tiered delivery fees.
 - **Operating Scope:** Official delivery hours enforced:
-  - <font color="#10b981"><b>Mon–Thu:</b> 08:00 AM – 08:00 PM PKT</font>
-  - <font color="#10b981"><b>Fri:</b> 08:00 AM – 01:00 PM PKT</font>
-  - <font color="#10b981"><b>Sat–Sun:</b> 10:00 AM – 06:00 PM PKT</font>
+  - <font color="#10b981"><b>Mon–Thu:</b> 10:00 AM – 08:00 PM PKT</font>
+  - <font color="#10b981"><b>Fri:</b> 10:00 AM – 06:00 PM (Break 01:00 PM – 02:00 PM) PKT</font>
+  - <font color="#10b981"><b>Sat–Sun:</b> 10:00 AM – 04:00 PM PKT</font>
 - **Product Status:** *Pure Water and LPG Gas delivery are currently UNAVAILABLE.*
 
 ---
@@ -51,7 +51,7 @@
 
 ## 4. Fuel & Service Pricing Architecture
 - **Base OGRA Rates:** Sourced periodically via Trackmate API / Gemini Grounding.
-- <font color="#10b981"><b>Retail Pump Rate Markup (+Rs. 5.00/L)</b>: Fixed standard markup applied silently to <b>Petrol</b>, <b>Diesel</b>, and <b>High-Octane</b> (`basePrice + FeeConstants.PUMP_RATE_MARKUP`). Zero debug text displayed.</font>
+- <font color="#10b981"><b>Retail Pump Rate Markup (Rs. 5.00/L already included in website rates)</b>: `PUMP_RATE_MARKUP = 0.00` — the authorized website publishes final retail rates that already include the Rs. 5.00/L margin. No second markup applied. Silently to <b>Petrol</b>, <b>Diesel</b>, and <b>High-Octane</b> (`basePrice + FeeConstants.PUMP_RATE_MARKUP`). Zero debug text displayed.</font>
 - <font color="#10b981"><b>Tiered Delivery Fees</b>: 1..10L (Flat Rs. 300), 11L (Rs. 320), 12L (Rs. 340), 13L (Rs. 360), 14L (Rs. 380), 15L max cap (Rs. 400).</font>
 - **Volume Cap:** Strictly limited to 15 Liters per order.
 

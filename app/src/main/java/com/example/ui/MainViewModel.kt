@@ -2901,7 +2901,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
 
         if (!com.example.util.DeliveryOperatingHoursManager.isDeliveryOpen()) {
-            _uiMessage.value = "⚠️ Deliveries are currently closed. Operating hours: Mon–Thu 08:00 AM – 08:00 PM | Fri 08:00 AM – 01:00 PM | Sat–Sun 10:00 AM – 06:00 PM."
+            _uiMessage.value = "⚠️ Deliveries are currently closed. Operating hours: Mon–Thu 10:00 AM – 08:00 PM | Fri 10:00 AM – 06:00 PM (Break 01:00 PM – 02:00 PM) | Sat–Sun 10:00 AM – 04:00 PM."
             return
         }
 
@@ -4093,7 +4093,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 repository.notificationDao.insertNotification(
                     NotificationEntity(
                         title = "⚡ Live Fuel Rates Updated!",
-                        message = "We have updated Lahore fuel delivery rates: Petrol Rs.$petrol/L, Diesel Rs.$diesel/L, Octane Rs.$octane/L. Order now!",
+                        message = "We have updated Lahore fuel delivery rates: Petrol Rs.$petrol/L, Diesel Rs.$diesel/L, Octane Rs.$octane/L (incl. Rs. 5.00/L retail margin). Order now!",
                         targetRole = "customer"
                     )
                 )
@@ -4101,7 +4101,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 repository.notificationDao.insertNotification(
                     NotificationEntity(
                         title = "New Earnings & Delivery Rates",
-                        message = "Lahore fuel delivery rates updated. Petrol Rs.$petrol/L, Diesel Rs.$diesel/L. Adjust your travel logs accordingly.",
+                        message = "Lahore fuel delivery rates updated. Petrol Rs.$petrol/L, Diesel Rs.$diesel/L, Octane Rs.$octane/L (incl. Rs. 5.00/L retail margin). Adjust your travel logs accordingly.",
                         targetRole = "rider"
                     )
                 )

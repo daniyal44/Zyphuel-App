@@ -1,6 +1,6 @@
 # Findings: Delivery Pricing, Pump Rate Markup, Operating Hours & Trading Graph
 
-> **Current App Version:** `2.6.4.0.0.109 (Build 260400109)`  
+> **Current App Version:** `2.6.4.0.0.110 (Build 260400110)`  
 > **Last Synchronized:** <font color="#10b981"><b>2026-10-23</b></font>  
 > **Status:** <font color="#10b981"><b>Build Verified (37/38 Tests Passing — 1 Pre-Existing Unrelated Failure)</b></font>
 
@@ -18,7 +18,7 @@
    - Water and LPG are strictly unavailable.
 
 2. **Markup Calculation**:
-   - `FeeConstants.PUMP_RATE_MARKUP = 5.00` (Rs./Litre) applied on top of official OGRA ex-depot base rate for:
+   - `FeeConstants.PUMP_RATE_MARKUP = 0.00` (Rs./Litre) — the authorized website publishes final retail rates that already include the Rs. 5.00/L margin, so no second markup is applied. Base rates:
      - Super Euro-V Petrol
      - Euro-V Diesel
      - High-Octane 97
@@ -27,9 +27,9 @@
 
 3. **Operating Hours**:
    - Implemented via `DeliveryOperatingHoursManager` in PKT (`Asia/Karachi`):
-     - <font color="#10b981"><b>Mon–Thu:</b> 08:00 AM – 08:00 PM (08:00 – 20:00 PKT)</font>
-     - <font color="#10b981"><b>Fri:</b> 08:00 AM – 01:00 PM (08:00 – 13:00 PKT)</font>
-     - <font color="#10b981"><b>Sat–Sun:</b> 10:00 AM – 06:00 PM (10:00 – 18:00 PKT)</font>
+     - <font color="#10b981"><b>Mon–Thu:</b> 10:00 AM – 08:00 PM (08:00 – 20:00 PKT)</font>
+     - <font color="#10b981"><b>Fri:</b> 10:00 AM – 06:00 PM (Break 01:00 PM – 02:00 PM) (08:00 – 13:00 PKT)</font>
+     - <font color="#10b981"><b>Sat–Sun:</b> 10:00 AM – 04:00 PM (10:00 – 18:00 PKT)</font>
    - Enforcement:
      - Order action buttons and FAB are dynamically hidden when delivery window is closed.
      - Database and ViewModel reject any order placed when closed.

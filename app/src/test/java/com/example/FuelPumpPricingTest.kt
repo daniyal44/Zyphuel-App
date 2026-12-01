@@ -161,17 +161,17 @@ class FuelPumpPricingTest {
     fun `test DeliveryOperatingHoursManager schedule windows`() {
         val tz = com.example.util.DeliveryOperatingHoursManager.PAKISTAN_TIMEZONE
 
-        // 1. Monday to Thursday (08:00 AM to 08:00 PM)
+        // 1. Monday to Thursday (10:00 AM to 08:00 PM)
         val monMorningBefore = java.util.Calendar.getInstance(tz).apply {
             set(java.util.Calendar.DAY_OF_WEEK, java.util.Calendar.MONDAY)
-            set(java.util.Calendar.HOUR_OF_DAY, 7)
+            set(java.util.Calendar.HOUR_OF_DAY, 9)
             set(java.util.Calendar.MINUTE, 59)
         }
         assertFalse(com.example.util.DeliveryOperatingHoursManager.isDeliveryOpen(monMorningBefore))
 
         val monOpen = java.util.Calendar.getInstance(tz).apply {
             set(java.util.Calendar.DAY_OF_WEEK, java.util.Calendar.MONDAY)
-            set(java.util.Calendar.HOUR_OF_DAY, 8)
+            set(java.util.Calendar.HOUR_OF_DAY, 10)
             set(java.util.Calendar.MINUTE, 0)
         }
         assertTrue(com.example.util.DeliveryOperatingHoursManager.isDeliveryOpen(monOpen))
@@ -190,29 +190,57 @@ class FuelPumpPricingTest {
         }
         assertFalse(com.example.util.DeliveryOperatingHoursManager.isDeliveryOpen(thuEveningClosed))
 
-        // 2. Friday (08:00 AM to 01:00 PM)
+        // 2. Friday (10:00 AM to 06:00 PM, break 01:00 PM - 02:00 PM)
+        val friMorningBefore = java.util.Calendar.getInstance(tz).apply {
+            set(java.util.Calendar.DAY_OF_WEEK, java.util.Calendar.FRIDAY)
+            set(java.util.Calendar.HOUR_OF_DAY, 9)
+            set(java.util.Calendar.MINUTE, 59)
+        }
+        assertFalse(com.example.util.DeliveryOperatingHoursManager.isDeliveryOpen(friMorningBefore))
+
         val friMorningOpen = java.util.Calendar.getInstance(tz).apply {
             set(java.util.Calendar.DAY_OF_WEEK, java.util.Calendar.FRIDAY)
-            set(java.util.Calendar.HOUR_OF_DAY, 8)
+            set(java.util.Calendar.HOUR_OF_DAY, 10)
             set(java.util.Calendar.MINUTE, 0)
         }
         assertTrue(com.example.util.DeliveryOperatingHoursManager.isDeliveryOpen(friMorningOpen))
 
-        val friJustBeforeClose = java.util.Calendar.getInstance(tz).apply {
+        val friJustBeforeBreak = java.util.Calendar.getInstance(tz).apply {
             set(java.util.Calendar.DAY_OF_WEEK, java.util.Calendar.FRIDAY)
             set(java.util.Calendar.HOUR_OF_DAY, 12)
             set(java.util.Calendar.MINUTE, 59)
         }
-        assertTrue(com.example.util.DeliveryOperatingHoursManager.isDeliveryOpen(friJustBeforeClose))
+        assertTrue(com.example.util.DeliveryOperatingHoursManager.isDeliveryOpen(friJustBeforeBreak))
 
-        val friClosedAt1Pm = java.util.Calendar.getInstance(tz).apply {
+        val friInBreak = java.util.Calendar.getInstance(tz).apply {
             set(java.util.Calendar.DAY_OF_WEEK, java.util.Calendar.FRIDAY)
             set(java.util.Calendar.HOUR_OF_DAY, 13)
+            set(java.util.Calendar.MINUTE, 30)
+        }
+        assertFalse(com.example.util.DeliveryOperatingHoursManager.isDeliveryOpen(friInBreak))
+
+        val friAfternoonOpen = java.util.Calendar.getInstance(tz).apply {
+            set(java.util.Calendar.DAY_OF_WEEK, java.util.Calendar.FRIDAY)
+            set(java.util.Calendar.HOUR_OF_DAY, 14)
             set(java.util.Calendar.MINUTE, 0)
         }
-        assertFalse(com.example.util.DeliveryOperatingHoursManager.isDeliveryOpen(friClosedAt1Pm))
+        assertTrue(com.example.util.DeliveryOperatingHoursManager.isDeliveryOpen(friAfternoonOpen))
 
-        // 3. Saturday and Sunday (10:00 AM to 06:00 PM)
+        val friEveningOpen = java.util.Calendar.getInstance(tz).apply {
+            set(java.util.Calendar.DAY_OF_WEEK, java.util.Calendar.FRIDAY)
+            set(java.util.Calendar.HOUR_OF_DAY, 17)
+            set(java.util.Calendar.MINUTE, 59)
+        }
+        assertTrue(com.example.util.DeliveryOperatingHoursManager.isDeliveryOpen(friEveningOpen))
+
+        val friClosedAt6Pm = java.util.Calendar.getInstance(tz).apply {
+            set(java.util.Calendar.DAY_OF_WEEK, java.util.Calendar.FRIDAY)
+            set(java.util.Calendar.HOUR_OF_DAY, 18)
+            set(java.util.Calendar.MINUTE, 0)
+        }
+        assertFalse(com.example.util.DeliveryOperatingHoursManager.isDeliveryOpen(friClosedAt6Pm))
+
+        // 3. Saturday and Sunday (10:00 AM to 04:00 PM)
         val satBeforeOpen = java.util.Calendar.getInstance(tz).apply {
             set(java.util.Calendar.DAY_OF_WEEK, java.util.Calendar.SATURDAY)
             set(java.util.Calendar.HOUR_OF_DAY, 9)
@@ -227,16 +255,30 @@ class FuelPumpPricingTest {
         }
         assertTrue(com.example.util.DeliveryOperatingHoursManager.isDeliveryOpen(satOpen))
 
+        val satAfternoonOpen = java.util.Calendar.getInstance(tz).apply {
+            set(java.util.Calendar.DAY_OF_WEEK, java.util.Calendar.SATURDAY)
+            set(java.util.Calendar.HOUR_OF_DAY, 15)
+            set(java.util.Calendar.MINUTE, 59)
+        }
+        assertTrue(com.example.util.DeliveryOperatingHoursManager.isDeliveryOpen(satAfternoonOpen))
+
+        val satEveningClosed = java.util.Calendar.getInstance(tz).apply {
+            set(java.util.Calendar.DAY_OF_WEEK, java.util.Calendar.SATURDAY)
+            set(java.util.Calendar.HOUR_OF_DAY, 16)
+            set(java.util.Calendar.MINUTE, 0)
+        }
+        assertFalse(com.example.util.DeliveryOperatingHoursManager.isDeliveryOpen(satEveningClosed))
+
         val sunEveningOpen = java.util.Calendar.getInstance(tz).apply {
             set(java.util.Calendar.DAY_OF_WEEK, java.util.Calendar.SUNDAY)
-            set(java.util.Calendar.HOUR_OF_DAY, 17)
+            set(java.util.Calendar.HOUR_OF_DAY, 15)
             set(java.util.Calendar.MINUTE, 59)
         }
         assertTrue(com.example.util.DeliveryOperatingHoursManager.isDeliveryOpen(sunEveningOpen))
 
         val sunEveningClosed = java.util.Calendar.getInstance(tz).apply {
             set(java.util.Calendar.DAY_OF_WEEK, java.util.Calendar.SUNDAY)
-            set(java.util.Calendar.HOUR_OF_DAY, 18)
+            set(java.util.Calendar.HOUR_OF_DAY, 16)
             set(java.util.Calendar.MINUTE, 0)
         }
         assertFalse(com.example.util.DeliveryOperatingHoursManager.isDeliveryOpen(sunEveningClosed))

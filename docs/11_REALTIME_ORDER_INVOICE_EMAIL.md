@@ -1,6 +1,6 @@
 # 11. Real-Time Order Invoice & Email Delivery Documentation 📧🧾
 
-> **Current App Version:** `2.6.4.0.0.109 (Build 260400109)`  
+> **Current App Version:** `2.6.4.0.0.110 (Build 260400110)`  
 > **Last Synchronized:** <font color="#10b981"><b>2026-10-09</b></font>  
 > **Status:** <font color="#10b981"><b>Production Verified (100% Tests Passing)</b></font>
 
@@ -71,7 +71,7 @@ if recipient is blank / not an email / == "customer@zyphuel.com":
 
 | Area | Change | File |
 | :--- | :--- | :--- |
-| <font color="#10b981"><b>Operating Hours Delivery Gate</b></font> | Invoices dispatched only for orders successfully placed within official delivery hours (Mon–Thu 08:00–20:00, Fri 08:00–13:00, Sat–Sun 10:00–18:00 PKT) | `MainViewModel.kt` `placeOrder()` |
+| <font color="#10b981"><b>Operating Hours Delivery Gate</b></font> | Invoices dispatched only for orders successfully placed within official delivery hours (Mon–Thu 10:00–20:00, Fri 10:00–18:00 (break 13:00–14:00), Sat–Sun 10:00–16:00 PKT) | `MainViewModel.kt` `placeOrder()` |
 | <font color="#10b981"><b>Tiered Delivery Fee Invoicing</b></font> | Invoice itemization correctly reflects updated tiered delivery fees (Rs. 300 up to 10L; +Rs. 20/L up to 15L cap) | `InvoiceGenerator.kt` |
 | <font color="#10b981"><b>Silent Retail Markup</b></font> | Invoice itemizes final retail pump rate (`ograBase + 5.00`) cleanly without internal debug labels | `InvoiceGenerator.kt` |
 | <font color="#10b981"><b>Reliable Delivery</b></font> | Webhook relay priority ensured; verified against Build 52 test suite | `RealtimeEmailEngine.kt` |

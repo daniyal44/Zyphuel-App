@@ -1,6 +1,6 @@
 # Zyphuel Project Rules & Maintenance Guidelines
 
-**Last Updated:** <font color="#10b981"><b>2026-11-18</b></font> • **Application Version:** <font color="#10b981"><b>2.6.4.0.0.109 (Build 260400109)</b></font>
+**Last Updated:** <font color="#10b981"><b>2026-11-18</b></font> • **Application Version:** <font color="#10b981"><b>2.6.4.0.0.110 (Build 260400110)</b></font>
 
 ---
 
@@ -71,9 +71,9 @@ Whenever you create, modify, or update any feature, screen, ViewModel method, or
   - Formula: `finalRate = authorizedWebsiteRate`.
   - Math runs silently in background; only the final pump rate is displayed to the user (no debug/markup labels).
 - **Official Delivery Operating Hours & Order Gate**:
-  - **Mon–Thu**: <font color="#10b981"><b>08:00 AM – 08:00 PM (PKT)</b></font>
-  - **Fri**: <font color="#10b981"><b>08:00 AM – 01:00 PM (PKT)</b></font>
-  - **Sat–Sun**: <font color="#10b981"><b>10:00 AM – 06:00 PM (PKT)</b></font>
+  - **Mon–Thu**: <font color="#10b981"><b>10:00 AM – 08:00 PM (PKT)</b></font>
+  - **Fri**: <font color="#10b981"><b>10:00 AM – 06:00 PM (PKT) — 1hr break 01:00–02:00 PM</b></font>
+  - **Sat–Sun**: <font color="#10b981"><b>10:00 AM – 04:00 PM (PKT)</b></font>
   - Outside operating hours: "Order Now" action button and "Confirm Order COD" modal buttons are hidden from UI, and order submission is blocked at the ViewModel and database layers.
 - **Product Availability**:
   - **Pure Water Delivery**: Currently **UNAVAILABLE**.

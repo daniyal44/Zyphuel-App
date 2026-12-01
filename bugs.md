@@ -106,7 +106,7 @@ This document tracks all detected, reported, and resolved bugs within the **Zyph
 
 15. <font color="#059669"><b>[FIXED - GREEN] Granular Tiered Delivery Rate Formula & Constant Alignment (<font color="#10b981"><b>2026-10-09</b></font>)</b></font>
     - **Issue**: Doorstep delivery fee calculation required exact per-liter rates: 5L (Rs. 300), 7L (Rs. 300), 10L (Rs. 300), 11L (Rs. 320), 12L (Rs. 340), 13L (Rs. 360), 14L (Rs. 380), 15L (Rs. 400). Legacy code used flat bands.
-    - **Fix Applied**: Updated `calculateFuelDeliveryFee(liters)` in [`FeeConstants.kt`](file:///d:/Games/New%20folder-web/Claude/app/src/main/java/com/example/util/FeeConstants.kt) using linear step logic `300.00 + (liters - 10) * 20.00` for 11..15L. Standardized `PUMP_RATE_MARKUP = 5.00` Rs./L running silently in the background with zero visible debug labels.
+    - **Fix Applied**: Updated `calculateFuelDeliveryFee(liters)` in [`FeeConstants.kt`](file:///d:/Games/New%20folder-web/Claude/app/src/main/java/com/example/util/FeeConstants.kt) using linear step logic `300.00 + (liters - 10) * 20.00` for 11..15L. `PUMP_RATE_MARKUP = 0.00` Rs./L — the authorized website publishes final retail rates that already include the Rs. 5.00/L margin, running silently in the background with zero visible debug labels (no second markup).
     - **Verification**: Verified via `FuelPumpPricingTest.kt` testing every single liter volume from 1L to 15L.
 
 16. <font color="#059669"><b>[FIXED - GREEN] Pure Code-Based Trading-Style Multi-Timeframe Velocity & Churn Engine (<font color="#10b981"><b>2026-10-09</b></font>)</b></font>

@@ -1,6 +1,6 @@
 # Zyphuel Application - Codebase & Architecture Structure (`docs/structure.md`)
 
-**Last Updated:** <font color="#10b981"><b>2026-10-09</b></font> • **Application Version:** <font color="#10b981"><b>2.6.4.0.0.109 (Build 260400109)</b></font>
+**Last Updated:** <font color="#10b981"><b>2026-10-09</b></font> • **Application Version:** <font color="#10b981"><b>2.6.4.0.0.110 (Build 260400110)</b></font>
 
 ---
 
@@ -49,7 +49,7 @@ app/
  │    │         ├── mipmap-*/                            # Adaptive launcher icons
  │    │         └── values/                              # strings.xml, colors.xml, themes.xml
  │    └── test/                                          # Local JVM Unit Tests (FuelPumpPricingTest, ComprehensiveAppTest)
- ├── build.gradle.kts                                    # App gradle build configuration (shared version.properties: versionCode 260400109, versionName 2.6.4.0.0.109)
+ ├── build.gradle.kts                                    # App gradle build configuration (shared version.properties: versionCode 260400110, versionName 2.6.4.0.0.110)
  └── AndroidManifest.xml                                 # Manifest permissions, services, metadata
 ```
 
@@ -69,16 +69,16 @@ app/
 ### B. Business Logic & ViewModel (`com.example.ui.MainViewModel`)
 - Centralizes state streams (`StateFlow` / `SharedFlow`) for authenticated users, active orders, real-time map positions, biometrics status, and notification logs.
 - Enforces the **Operating Hours Window Gate** (`isDeliveryOpen`) and blocks off-hour order placement attempts in `placeOrder()`.
-- Calculates retail pump rates silently via `FeeConstants.PUMP_RATE_MARKUP_FLOAT` (+Rs. 5.00/L).
+- Calculates retail pump rates silently via `FeeConstants.PUMP_RATE_MARKUP_FLOAT` (+0.00 Rs./L). Website rates already include Rs. 5.00/L margin; no second markup applied.
 
 ### C. Operating Hours & Delivery Fee Utilities (`com.example.util`)
 - **`DeliveryOperatingHoursManager.kt`**: Evaluates active delivery window in Pakistan Standard Time (`Asia/Karachi`):
-  - Mon–Thu: <font color="#10b981"><b>08:00 AM – 08:00 PM PKT</b></font>
-  - Fri: <font color="#10b981"><b>08:00 AM – 01:00 PM PKT</b></font>
-  - Sat–Sun: <font color="#10b981"><b>10:00 AM – 06:00 PM PKT</b></font>
+  - Mon–Thu: <font color="#10b981"><b>10:00 AM – 08:00 PM PKT</b></font>
+  - Fri: <font color="#10b981"><b>10:00 AM – 06:00 PM (Break 01:00 PM – 02:00 PM) PKT</b></font>
+  - Sat–Sun: <font color="#10b981"><b>10:00 AM – 04:00 PM PKT</b></font>
 - **`FeeConstants.kt`**: Standardizes granular delivery fees:
   - 1..10L: <font color="#10b981"><b>Rs. 300.00</b></font> | 11L: <font color="#10b981"><b>Rs. 320.00</b></font> | 12L: <font color="#10b981"><b>Rs. 340.00</b></font> | 13L: <font color="#10b981"><b>Rs. 341.00</b></font> | 14L: <font color="#10b981"><b>Rs. 380.00</b></font> | 15L (Strict Max Cap): <font color="#10b981"><b>Rs. 400.00</b></font>.
-  - Retail Pump Markup: `PUMP_RATE_MARKUP = 5.00` Rs./L.
+  - Retail Pump Markup: `PUMP_RATE_MARKUP = 0.00` Rs./L — website rates already include Rs. 5.00/L margin.
 
 ### D. Pure Code-Based Trading-Style Velocity Engine (`scripts/generate_github_graph.js`)
 - Directly evaluates codebase churn (`git log --numstat`), additions, deletions, and classifies each update as Major, Moderate, or Minor Shift.

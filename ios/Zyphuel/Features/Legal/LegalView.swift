@@ -17,9 +17,9 @@ struct LegalView: View {
                     section(
                         title: "Delivery operating hours (PKT)",
                         body: """
-                        Monday–Thursday: 08:00 AM – 08:00 PM
-                        Friday: 08:00 AM – 01:00 PM
-                        Saturday–Sunday: 10:00 AM – 06:00 PM
+                        Monday–Thursday: 10:00 AM – 08:00 PM
+                        Friday: 10:00 AM – 06:00 PM (Break 01:00 PM – 02:00 PM)
+                        Saturday–Sunday: 10:00 AM – 04:00 PM
 
                         Orders are blocked outside these windows on every platform.
                         """

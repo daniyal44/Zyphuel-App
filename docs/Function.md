@@ -1,6 +1,6 @@
 # Zyphuel Application - Functions Documentation (`docs/Function.md`)
 
-> **Current App Version:** `2.6.4.0.0.109 (Build 260400109)`  
+> **Current App Version:** `2.6.4.0.0.110 (Build 260400110)`  
 > **Last Synchronized:** <font color="#10b981"><b>2026-10-09</b></font>  
 > **Status:** <font color="#10b981"><b>Production Verified (100% Tests Passing)</b></font>
 
@@ -15,9 +15,9 @@ This document provides a comprehensive architectural catalog of all key function
 ### `isDeliveryWindowOpen(calendar: Calendar = Calendar.getInstance(PKT_ZONE)): Boolean`
 - **Purpose**: Evaluates whether the current local time in Pakistan Standard Time (`Asia/Karachi` / PKT, UTC+5) is within official fuel doorstep delivery operating hours.
 - **Rules Enforced**:
-  - <font color="#10b981"><b>Monday – Thursday:</b> 08:00 AM – 08:00 PM PKT (08:00 – 20:00)</font>
-  - <font color="#10b981"><b>Friday:</b> 08:00 AM – 01:00 PM PKT (08:00 – 13:00)</font>
-  - <font color="#10b981"><b>Saturday – Sunday:</b> 10:00 AM – 06:00 PM PKT (10:00 – 18:00)</font>
+  - <font color="#10b981"><b>Monday – Thursday:</b> 10:00 AM – 08:00 PM PKT (08:00 – 20:00)</font>
+  - <font color="#10b981"><b>Friday:</b> 10:00 AM – 06:00 PM (Break 01:00 PM – 02:00 PM) PKT (08:00 – 13:00)</font>
+  - <font color="#10b981"><b>Saturday – Sunday:</b> 10:00 AM – 04:00 PM PKT (10:00 – 18:00)</font>
 - **Return**: `true` if active delivery window is open; `false` otherwise.
 
 ### `getNextOpeningTime(calendar: Calendar = Calendar.getInstance(PKT_ZONE)): String`
@@ -43,7 +43,7 @@ This document provides a comprehensive architectural catalog of all key function
   - <font color="#10b981"><b>15 Liters (Strict Max Cap):</b> Rs. 400 Delivery Fee</font>
 - **Cap Enforcement**: Rejects / caps orders exceeding 15 Liters.
 
-### `PUMP_RATE_MARKUP = 5.00` (Rs./Litre)
+### `PUMP_RATE_MARKUP = 0.00` (Rs./Litre) — website rates already include Rs. 5.00/L margin
 - **Purpose**: Silent background markup added on top of official OGRA ex-depot base rates for:
   - Super Euro-V Petrol (`ograBase + 5.00`)
   - Euro-V Diesel (`ograBase + 5.00`)

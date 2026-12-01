@@ -120,9 +120,9 @@ enum OperatingHours {
 
     static let timeZone = TimeZone(identifier: "Asia/Karachi") ?? TimeZone(secondsFromGMT: 5 * 3600)!
 
-    static let scheduleMonThu = "Mon–Thu: 08:00 AM – 08:00 PM"
-    static let scheduleFriday = "Fri: 08:00 AM – 01:00 PM"
-    static let scheduleWeekend = "Sat–Sun: 10:00 AM – 06:00 PM"
+    static let scheduleMonThu = "Mon–Thu: 10:00 AM – 08:00 PM"
+    static let scheduleFriday = "Fri: 10:00 AM – 06:00 PM (Break 01:00 PM – 02:00 PM)"
+    static let scheduleWeekend = "Sat–Sun: 10:00 AM – 04:00 PM"
 
     struct Status: Equatable {
         var isOpen: Bool
@@ -139,11 +139,12 @@ enum OperatingHours {
     static func window(for weekday: Weekday) -> Range<Int>? {
         switch weekday {
         case .monday, .tuesday, .wednesday, .thursday:
-            return 480..<1200   // 08:00 – 20:00
+            return 600..<1200   // 10:00 – 20:00
         case .friday:
-            return 480..<780    // 08:00 – 13:00
+            // Two windows: 10:00–13:00 and 14:00–18:00 (exclude 13:00–14:00 break)
+            return 600..<780 || 840..<1080  // not a valid Range; handled in isDeliveryOpen
         case .saturday, .sunday:
-            return 600..<1080   // 10:00 – 18:00
+            return 600..<960   // 10:00 – 16:00
         }
     }
 
@@ -156,10 +157,20 @@ enum OperatingHours {
     static func isDeliveryOpen(at date: Date = Date()) -> Bool {
         let cal = calendar(for: date)
         let weekdayNumber = cal.component(.weekday, from: date)
-        guard let weekday = Weekday(rawValue: weekdayNumber),
-              let range = window(for: weekday) else { return false }
+        guard let weekday = Weekday(rawValue: weekdayNumber) else { return false }
         let minutes = cal.component(.hour, from: date) * 60 + cal.component(.minute, from: date)
-        return range.contains(minutes)
+
+        switch weekday {
+        case .monday, .tuesday, .wednesday, .thursday:
+            // 10:00 AM (600 mins) to 08:00 PM (1200 mins)
+            return minutes in 600..<1200
+        case .friday:
+            // Two windows: 10:00–13:00 (600–780) and 14:00–18:00 (840–1080), exclude break 13:00–14:00 (780–840)
+            return (minutes in 600..<780) || (minutes in 840..<1080)
+        case .saturday, .sunday:
+            // 10:00 AM (600 mins) to 04:00 PM (960 mins)
+            return minutes in 600..<960
+        }
     }
 
     static func status(at date: Date = Date()) -> Status {

@@ -1,5 +1,5 @@
 # 🚀 Zyphuel App Features & Technical Documentation
-**App Version:** `v2.6.4.0.0.109 (Build 260400109)` | **Target SDK:** `36` (Android 15/16 Ready) | **Last Updated:** <font color="#10b981"><b>2026-11-23</b></font>
+**App Version:** `v2.6.4.0.0.110 (Build 260400110)` | **Target SDK:** `36` (Android 15/16 Ready) | **Last Updated:** <font color="#10b981"><b>2026-11-23</b></font>
 
 Welcome to the complete architectural and functional guide for the **Zyphuel** Android application. This document outlines every single feature, function, database entity, and user flow from start to finish.
 
@@ -78,7 +78,7 @@ Below is the complete index of all **dedicated documentation files** (including 
 
 ---
 
-## 0. iOS Application — Native SwiftUI Port (v2.6.4.0.0.109)
+## 0. iOS Application — Native SwiftUI Port (v2.6.4.0.0.110)
 **Location:** [`ios/`](ios/README.md) • **Bundle ID:** `com.aistudio.zyphuel.appv2` • **Minimum iOS:** 17.0
 
 Zyphuel now ships as a native iOS app that shares the Android Firebase project, Firestore collections and business rules. It is a separate Swift codebase (not a web wrapper) under `ios/`.
@@ -108,7 +108,7 @@ Zyphuel now ships as a native iOS app that shares the Android Firebase project, 
 ### Enforced parity constants
 - Delivery fee: Rs. 300 up to 10L, then 320 / 340 / 360 / 380 / 400 for 11–15L; 15L hard cap.
 - Pump markup: `+Rs. 5.00/L` applied silently to petrol, diesel and high-octane.
-- Operating hours (PKT): Mon–Thu 08:00–20:00, Fri 08:00–13:00, Sat–Sun 10:00–18:00.
+- Operating hours (PKT): Mon–Thu 10:00–20:00, Fri 10:00–18:00 (break 13:00–14:00), Sat–Sun 10:00–16:00.
 - Pure water and LPG ordering blocked in UI, pricing and order submission.
 
 ### Unified versioning & change parity
@@ -1681,17 +1681,18 @@ Zyphuel v2.4.0 introduces a comprehensive 10-category on-demand automotive and m
   - Updated `FeeConstants.calculateFuelDeliveryFee(liters: Int)` and `calculateDeliveryFee()` across `OrderDialog`, `TrackerScreen`, `CategoryDetailModal`, `InvoiceGenerator`, and receipts.
   - Strict maximum order limit remains capped at 15 Liters (`FUEL_MAX_LITERS = 15`).
 
-### 42.2 Silent Retail Pump Rate Markup Engine (`PUMP_RATE_MARKUP = 5.00`) — <font color="#10b981"><b>2026-10-09</b></font>
+### 42.2 Silent Retail Pump Rate Markup Engine (`PUMP_RATE_MARKUP = 0.00`) — <font color="#10b981"><b>2026-10-09</b></font>
+  - Standardized `FeeConstants.PUMP_RATE_MARKUP = 0.00` — the authorized website publishes final retail rates that already include the Rs. 5.00/L margin, so no second markup is applied.
 * **Official OGRA Ex-Depot Surcharge Constant**:
-  - Standardized `FeeConstants.PUMP_RATE_MARKUP = 5.00` and `PUMP_RATE_MARKUP_FLOAT = 5.00f` added to official OGRA base prices for Super Euro-V Petrol, Euro-V Diesel, and High-Octane 97.
-  - Formula: `finalRate = ograBase + 5.00`.
+  - Standardized `FeeConstants.PUMP_RATE_MARKUP = 0.00` — the authorized website publishes final retail rates (Petrol Rs. 310.00/L, Diesel Rs. 341.00/L, High-Octane Rs. 348.00/L) that already include the Rs. 5.00/L margin. A second markup would double-count it and produce wrong displayed prices.
+  - Formula: `finalRate = authorizedWebsiteRate` (no extra markup).
   - Math executes silently in background; customer UI surfaces exclusively the final pump retail rates without any debug or surcharge labeling.
 
 ### 42.3 Doorstep Delivery Operating Hours & Checkout Gate (`DeliveryOperatingHoursManager.kt`) — <font color="#10b981"><b>2026-10-09</b></font>
 * **Official Schedule (Pakistan Standard Time, `Asia/Karachi`)**:
-  - **Mon–Thu**: <font color="#10b981"><b>08:00 AM – 08:00 PM PKT</b></font>
-  - **Fri**: <font color="#10b981"><b>08:00 AM – 01:00 PM PKT</b></font>
-  - **Sat–Sun**: <font color="#10b981"><b>10:00 AM – 06:00 PM PKT</b></font>
+  - **Mon–Thu**: <font color="#10b981"><b>10:00 AM – 08:00 PM PKT</b></font>
+  - **Fri**: <font color="#10b981"><b>10:00 AM – 06:00 PM (Break 01:00 PM – 02:00 PM) PKT</b></font>
+  - **Sat–Sun**: <font color="#10b981"><b>10:00 AM – 04:00 PM PKT</b></font>
 * **UI Action Hiding & Order Placement Gate**:
   - When outside operating hours:
     - "Order Now" Floating Action Button (`home_fab`) is completely hidden from `CustomerHomeScreen`.

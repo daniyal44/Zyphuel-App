@@ -4862,7 +4862,7 @@ fun CustomerHomeScreen(viewModel: MainViewModel) {
                                     )
                                 )
                                 Text(
-                                    text = "Mon–Thu: 08:00 AM – 08:00 PM • Fri: 08:00 AM – 01:00 PM • Sat–Sun: 10:00 AM – 06:00 PM",
+                                    text = "Mon–Thu: 10:00 AM – 08:00 PM • Fri: 10:00 AM – 06:00 PM (Break 01:00 PM – 02:00 PM) • Sat–Sun: 10:00 AM – 04:00 PM",
                                     fontSize = 10.sp,
                                     color = if (status.isOpen) Color(0xFF15803D) else Color(0xFF991B1B),
                                     fontWeight = FontWeight.Medium
@@ -8445,7 +8445,7 @@ fun OrderDialog(viewModel: MainViewModel, serviceType: String, onDismiss: () -> 
                                     style = MaterialTheme.typography.bodySmall
                                 )
                                 Text(
-                                    "Operating hours: Mon–Thu 08:00 AM – 08:00 PM | Fri 08:00 AM – 01:00 PM | Sat–Sun 10:00 AM – 06:00 PM. Orders cannot be submitted when closed.",
+                                    "Operating hours: Mon–Thu 10:00 AM – 08:00 PM | Fri 10:00 AM – 06:00 PM (Break 01:00 PM – 02:00 PM) | Sat–Sun 10:00 AM – 04:00 PM. Orders cannot be submitted when closed.",
                                     color = Color(0xFFB91C1C),
                                     style = MaterialTheme.typography.labelSmall
                                 )
@@ -10851,7 +10851,7 @@ fun FAQDialog(onDismiss: () -> Unit) {
                         FAQItem("What are the delivery charges?", "Delivery charges are calculated automatically in the background based on your selected fuel volume and shown in your order summary at checkout.")
                     }
                     item {
-                        FAQItem("What are your doorstep delivery hours?", "Official doorstep delivery hours are: Mon–Thu 08:00 AM – 08:00 PM, Fri 08:00 AM – 01:00 PM, and Sat–Sun 10:00 AM – 06:00 PM (Pakistan Standard Time). Order actions and checkout are available exclusively during active operating hours.")
+                        FAQItem("What are your doorstep delivery hours?", "Official doorstep delivery hours are: Mon–Thu 10:00 AM – 08:00 PM, Fri 10:00 AM – 06:00 PM (Break 01:00 PM – 02:00 PM), and Sat–Sun 10:00 AM – 04:00 PM (Pakistan Standard Time). Order actions and checkout are available exclusively during active operating hours.")
                     }
                     item {
                         FAQItem("How do 30L+ fuel deals work?", "For large orders exceeding 30 Liters, customers are guided to connect directly with WhatsApp for custom advance payment deals.")
@@ -17776,10 +17776,9 @@ fun BiometricEnrollPromptDialog(
         onDismissRequest = onDecline,
         icon = {
             Icon(
-                imageVector = Icons.Filled.Fingerprint,
+                painter = painterResource(id = R.drawable.ic_biometric_fingerprint),
                 contentDescription = null,
-                tint = ZyphuelBluePrimary,
-                modifier = Modifier.size(32.dp)
+                modifier = Modifier.size(48.dp)
             )
         },
         title = {

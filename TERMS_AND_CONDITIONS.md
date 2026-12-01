@@ -2,7 +2,7 @@
 
 **Effective Date:** <font color="#10b981"><b>2026-10-13</b></font> (October 2026)  
 **Last Updated:** <font color="#10b981"><b>2026-10-23</b></font>  
-**Application Version:** <font color="#10b981"><b>2.6.4.0.0.109 (Build 260400109)</b></font>  
+**Application Version:** <font color="#10b981"><b>2.6.4.0.0.110 (Build 260400110)</b></font>  
 **Package Name:** `com.aistudio.zyphuel.appv2`  
 **Official Website:** [https://zyphuel.netlify.app/privacy](https://zyphuel.netlify.app/privacy)  
 **Terms of Use & Privacy URL:** [https://zyphuel.netlify.app/privacy](https://zyphuel.netlify.app/privacy)  
@@ -50,7 +50,7 @@ Petroleum products are hazardous and flammable materials regulated under Pakista
 ---
 
 ## 5. Pricing, Tiered Delivery Fees, Operating Hours & Payment Policies
-* **Fuel Pricing & Petrol Pump Retail Rates:** Petroleum product prices are based on official notified rates established by the **Oil & Gas Regulatory Authority (OGRA)** of Pakistan. In accordance with petroleum retail distribution in Lahore, retail rates for Super Petrol, High-Speed Diesel, and High-Octane include a fixed petrol pump retail margin of Rs. 5.00 per liter (`PUMP_RATE_MARKUP = 5.00`) applied on top of official OGRA ex-depot base rates (`finalRate = ograBase + 5.00`), transparently calculated in the background with only final pump rates shown.
+* **Fuel Pricing & Petrol Pump Retail Rates:** Petroleum product prices are based on official notified rates established by the **Oil & Gas Regulatory Authority (OGRA)** of Pakistan. In accordance with petroleum retail distribution in Lahore, retail rates for Super Petrol, High-Speed Diesel, and High-Octane include a fixed petrol pump retail margin of Rs. 5.00 per liter. The authorized website publishes final retail rates that already include this Rs. 5.00/L margin, so the internal `PUMP_RATE_MARKUP = 0.00` and no second markup is applied (`finalRate = authorizedWebsiteRate`), transparently calculated in the background with only final pump rates shown.
 * **Tiered Doorstep Delivery Rates:** Fuel doorstep mobile delivery follows official tiered delivery charges:
   - **1 to 10 Liters (including 5L, 7L, 10L)**: Rs. 300.00
   - **11 Liters**: Rs. 320.00
@@ -59,9 +59,9 @@ Petroleum products are hazardous and flammable materials regulated under Pakista
   - **14 Liters**: Rs. 380.00
   - **15 Liters (Strict Maximum Cap)**: Rs. 400.00
 * **Official Delivery Operating Hours:** Doorstep deliveries operate strictly during the following operational windows (Pakistan Standard Time, UTC+5):
-  - **Monday – Thursday**: 08:00 AM – 08:00 PM
-  - **Friday**: 08:00 AM – 01:00 PM
-  - **Saturday – Sunday**: 10:00 AM – 06:00 PM
+  - **Monday – Thursday**: 10:00 AM – 08:00 PM
+  - **Friday**: 10:00 AM – 06:00 PM (Break 01:00 PM – 02:00 PM)
+  - **Saturday – Sunday**: 10:00 AM – 04:00 PM
   - Outside operating hours, order placement buttons are hidden and order requests cannot be submitted.
 * **Peak-Hour Surge:** During severe weather conditions or high-demand delivery windows, a dynamic surge fee may apply, clearly disclosed before confirmation.
 * **Payment Methods:** Customers may pay via Cash on Delivery (COD), JazzCash, EasyPaisa, or supported bank card transfers. Orders cannot exceed the 15-liter maximum cap.

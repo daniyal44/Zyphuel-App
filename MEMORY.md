@@ -1,10 +1,10 @@
 # Zyphuel Persistent Project Memory & Feature Evolution Log 🧠
 
-## 📌 Project Identity (v2.6.4.0.0.109 Build 260400109)
+## 📌 Project Identity (v2.6.4.0.0.110 Build 260400110)
 * **App Name**: Zyphuel
 * **Description**: Pakistan's premier doorstep fuel & drinking water delivery platform operating in Lahore.
 * **Target Audience**: Residential customers, commercial fleet managers, bowser drivers, and platform administrators.
-* **Current Version**: **v2.6.4.0.0.109 (Build 260400109)** - Sequential micro-versioning transition to 6-part standard
+* **Current Version**: **v2.6.4.0.0.110 (Build 260400110)** - Sequential micro-versioning transition to 6-part standard
 
 ---
 
@@ -304,14 +304,14 @@
   - Linear formula: `300.00 + (liters - 10) * 20.00` for liters in 11..15.
   - Enforced consistently in `FeeConstants`, `MainViewModel`, `Screens.kt` (`OrderDialog`), and `TermsAndPrivacyDialog.kt`.
 * **Standardized Pump Rate Markup Constant (<font color="#10b981"><b>2026-10-09</b></font>)**:
-  - Defined `FeeConstants.PUMP_RATE_MARKUP = 5.00` (Double) and `FeeConstants.PUMP_RATE_MARKUP_FLOAT = 5.00f` (Float).
+  - Defined `FeeConstants.PUMP_RATE_MARKUP = 0.00` (Double) and `FeeConstants.PUMP_RATE_MARKUP_FLOAT = 0.00f` (Float) — website rates already include Rs. 5.00/L margin, so no second markup is applied.
   - Applied directly over official OGRA ex-depot base rates for Super Euro-V Petrol, Euro-V Diesel, and High-Octane 97 (`finalRate = ograBase + 5.00`).
   - Zero debug text or markup surcharge labels rendered to customers; UI displays strictly the final pump rate.
 * **Delivery Operating Hours & Order Placement Gate (<font color="#10b981"><b>2026-10-09</b></font>)**:
   - Created `DeliveryOperatingHoursManager.kt` using Pakistan Standard Time (`Asia/Karachi`, UTC+5):
-    - **Monday – Thursday**: <font color="#10b981"><b>08:00 AM – 08:00 PM PKT</b></font>
-    - **Friday**: <font color="#10b981"><b>08:00 AM – 01:00 PM PKT</b></font>
-    - **Saturday – Sunday**: <font color="#10b981"><b>10:00 AM – 06:00 PM PKT</b></font>
+    - **Monday – Thursday**: <font color="#10b981"><b>10:00 AM – 08:00 PM PKT</b></font>
+    - **Friday**: <font color="#10b981"><b>10:00 AM – 06:00 PM (Break 01:00 PM – 02:00 PM) PKT</b></font>
+    - **Saturday – Sunday**: <font color="#10b981"><b>10:00 AM – 04:00 PM PKT</b></font>
   - UI Gate: Hides "Order Now" FloatingActionButton (`home_fab`) and modal confirmation buttons (`confirmButton`) when outside operating hours.
   - Order History: Hides "Reorder 🔁" button on past orders when outside operating hours.
   - Category Cards: Toast prompt informing customer of operational hours if attempting to click fuel products when closed.

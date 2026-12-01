@@ -1450,7 +1450,7 @@ fun AdminCategoryManagementTab(
                                 style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold, color = ZyphuelBlueDark)
                             )
                             Text(
-                                text = "• Mon–Thu: 08:00 AM – 08:00 PM  |  Fri: 08:00 AM – 01:00 PM  |  Sat–Sun: 10:00 AM – 06:00 PM",
+                                text = "• Mon–Thu: 10:00 AM – 08:00 PM  |  Fri: 10:00 AM – 06:00 PM (Break 01:00 PM – 02:00 PM)  |  Sat–Sun: 10:00 AM – 04:00 PM",
                                 style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.5.sp, color = Color.Black)
                             )
                         }

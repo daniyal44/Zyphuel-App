@@ -1,6 +1,6 @@
 # Zyphuel Project Phases & Milestones
 
-> **Current App Version:** `2.6.4.0.0.109 (Build 260400109)`  
+> **Current App Version:** `2.6.4.0.0.110 (Build 260400110)`  
 > **Last Synchronized:** <font color="#10b981"><b>2026-10-23</b></font>  
 > **Status:** <font color="#10b981"><b>Build Verified (37/38 Tests Passing — 1 Pre-Existing Unrelated Failure)</b></font>
 
@@ -34,9 +34,9 @@
 
 ## <font color="#10b981"><b>Phase 5 — Build 52 Operating Hours Gate, Tiered Rates & Trading Graph (2026-10-09)</b></font>
 **Goal:** Regulatory delivery time gating, tiered doorstep logistics pricing, and automated git telemetry.
-- [x] <font color="#10b981"><b>Operating Hours Gate</b>: Mon–Thu 08:00 AM – 08:00 PM, Fri 08:00 AM – 01:00 PM, Sat–Sun 10:00 AM – 06:00 PM PKT enforcement.</font>
+- [x] <font color="#10b981"><b>Operating Hours Gate</b>: Mon–Thu 10:00 AM – 08:00 PM, Fri 10:00 AM – 06:00 PM (Break 01:00 PM – 02:00 PM), Sat–Sun 10:00 AM – 04:00 PM PKT enforcement.</font>
 - [x] <font color="#10b981"><b>Per-Liter Tiered Delivery Fee</b>: 1..10L (Flat Rs. 300), 11L (Rs. 320), 12L (Rs. 340), 13L (Rs. 360), 14L (Rs. 380), 15L max cap (Rs. 400).</font>
-- [x] <font color="#10b981"><b>Silent Retail Markup</b>: `PUMP_RATE_MARKUP = 5.00` Rs./Litre applied over base OGRA rates silently in background.</font>
+- [x] <font color="#10b981"><b>Silent Retail Markup</b>: `PUMP_RATE_MARKUP = 0.00` — the authorized website publishes final retail rates that already include the Rs. 5.00/L margin. No second markup applied. Silently in background.</font>
 - [x] <font color="#10b981"><b>Trading-Style GitHub Activity Graph</b>: High-frequency repository analyzer tracking 1D, 1W, and 1M velocity, commit intervals, and trendlines.</font>
 - [x] <font color="#10b981"><b>Product Availability Gate</b>: Water and LPG Gas permanently blocked.</font>
 

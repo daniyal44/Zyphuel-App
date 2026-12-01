@@ -1,6 +1,6 @@
 # Zyphuel Application - Buttons Catalog (`docs/Button.md`)
 
-> **Current App Version:** `2.6.4.0.0.109 (Build 260400109)`  
+> **Current App Version:** `2.6.4.0.0.110 (Build 260400110)`  
 > **Last Synchronized:** <font color="#10b981"><b>2026-10-09</b></font>  
 > **Status:** <font color="#10b981"><b>Production Verified (100% Tests Passing)</b></font>
 
@@ -12,7 +12,7 @@ This document documents all interactive buttons across the application, includin
 
 | Button Name | `testTag` | Location | State / Condition | Action / Trigger |
 | :--- | :--- | :--- | :--- | :--- |
-| <font color="#10b981"><b>Order Now / Place Fuel Order</b></font> | `place_fuel_order_btn` | Customer Home Screen & FAB | <font color="#10b981"><b>Visible ONLY during delivery hours:</b><br>• Mon–Thu: 08:00 AM – 08:00 PM PKT<br>• Fri: 08:00 AM – 01:00 PM PKT<br>• Sat–Sun: 10:00 AM – 06:00 PM PKT<br><i>Hidden outside these hours</i></font> | Opens order confirmation dialog with map preview, silent retail pump rate, and tiered delivery fee breakdown. |
+| <font color="#10b981"><b>Order Now / Place Fuel Order</b></font> | `place_fuel_order_btn` | Customer Home Screen & FAB | <font color="#10b981"><b>Visible ONLY during delivery hours:</b><br>• Mon–Thu: 10:00 AM – 08:00 PM PKT<br>• Fri: 10:00 AM – 06:00 PM (Break 01:00 PM – 02:00 PM) PKT<br>• Sat–Sun: 10:00 AM – 04:00 PM PKT<br><i>Hidden outside these hours</i></font> | Opens order confirmation dialog with map preview, silent retail pump rate, and tiered delivery fee breakdown. |
 | <font color="#10b981"><b>Confirm Fuel Order</b></font> | `confirm_order_dialog_btn` | Order Confirmation Modal | <font color="#10b981"><b>Enabled when address valid, order <= 15L, and delivery window open</b></font> | Confirms order, initiates rider search ("Searching for nearby rider..."), and records Room order entity. |
 | **Cancel Order** | `cancel_order_dialog_btn` | Order Confirmation Modal | Always Enabled | Closes order modal without placing order. |
 | <font color="#10b981"><b>Quantity Plus (+)</b></font> | `fuel_quantity_increment_btn` | Customer Fuel Selector | <font color="#10b981"><b>Disabled at 15 Liters</b> (Strict volume cap)</font> | Increments fuel volume by 1L up to 15L cap. |

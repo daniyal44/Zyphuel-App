@@ -8,9 +8,9 @@ import java.util.TimeZone
  * Manages official doorstep delivery operating hours for Zyphuel.
  *
  * Official Operating Schedule (Pakistan Standard Time, Asia/Karachi):
- * - Monday to Thursday: 08:00 AM – 08:00 PM (8:00 - 20:00)
- * - Friday:             08:00 AM – 01:00 PM (8:00 - 13:00)
- * - Saturday & Sunday:  10:00 AM – 06:00 PM (10:00 - 18:00)
+ * - Monday to Thursday: 10:00 AM – 08:00 PM (10:00 - 20:00)
+ * - Friday:             10:00 AM – 06:00 PM (10:00 - 18:00) — Lunch break: 01:00 PM – 02:00 PM
+ * - Saturday & Sunday:  10:00 AM – 04:00 PM (10:00 - 16:00)
  *
  * Outside these operating hours, orders cannot be placed and order actions are hidden in the UI.
  */
@@ -18,9 +18,9 @@ object DeliveryOperatingHoursManager {
 
     val PAKISTAN_TIMEZONE: TimeZone = TimeZone.getTimeZone("Asia/Karachi")
 
-    const val SCHEDULE_MON_THU = "Mon–Thu: 08:00 AM – 08:00 PM"
-    const val SCHEDULE_FRI = "Fri: 08:00 AM – 01:00 PM"
-    const val SCHEDULE_WEEKEND = "Sat–Sun: 10:00 AM – 06:00 PM"
+    const val SCHEDULE_MON_THU = "Mon–Thu: 10:00 AM – 08:00 PM"
+    const val SCHEDULE_FRI = "Fri: 10:00 AM – 06:00 PM (Break 01:00 PM – 02:00 PM)"
+    const val SCHEDULE_WEEKEND = "Sat–Sun: 10:00 AM – 04:00 PM"
 
     data class DeliveryStatus(
         val isOpen: Boolean,
@@ -38,16 +38,19 @@ object DeliveryOperatingHoursManager {
 
         return when (dayOfWeek) {
             Calendar.MONDAY, Calendar.TUESDAY, Calendar.WEDNESDAY, Calendar.THURSDAY -> {
-                // 08:00 AM (480 mins) to 08:00 PM (1200 mins)
-                minutesOfDay in 480 until 1200
+                // 10:00 AM (600 mins) to 08:00 PM (1200 mins)
+                minutesOfDay in 600 until 1200
             }
             Calendar.FRIDAY -> {
-                // 08:00 AM (480 mins) to 01:00 PM (780 mins)
-                minutesOfDay in 480 until 780
+                // 10:00 AM (600 mins) to 06:00 PM (1080 mins), excluding 13:00-14:00 break (780-840 mins)
+                // First check if in open range: 600-780 or 840-1080
+                val inMorning = minutesOfDay in 600 until 780
+                val inEvening = minutesOfDay in 840 until 1080
+                inMorning || inEvening
             }
             Calendar.SATURDAY, Calendar.SUNDAY -> {
-                // 10:00 AM (600 mins) to 06:00 PM (1080 mins)
-                minutesOfDay in 600 until 1080
+                // 10:00 AM (600 mins) to 04:00 PM (960 mins)
+                minutesOfDay in 600 until 960
             }
             else -> false
         }

@@ -109,7 +109,8 @@ class FuelPriceWorker(
             val octaneChanged = newOctane > 0f && abs(newOctane - oldOctane) > 0.01f
             val anyPriceChanged = petrolChanged || dieselChanged || octaneChanged
 
-            // Apply Rs. 5.00/L pump markup for display
+            // Website rates already include Rs. 5.00/L service margin (no double markup).
+            // Display prices include the margin explicitly so users see it in notification.
             val pumpMarkup = com.example.util.FeeConstants.PUMP_RATE_MARKUP_FLOAT
             val displayPetrol = newPetrol + pumpMarkup
             val displayDiesel = newDiesel + pumpMarkup
@@ -124,7 +125,8 @@ class FuelPriceWorker(
             val octaneStr = String.format("%.2f", displayOctane)
 
             val changeNote = if (anyPriceChanged) " 🔄 UPDATED" else ""
-            val message = "Petrol: Rs. $petrolStr/L  •  Diesel: Rs. $dieselStr/L  •  Hi-Octane: Rs. $octaneStr/L  ($displaySource)$changeNote"
+            val marginNote = "(incl. Rs. 5.00/L retail margin)"
+            val message = "Petrol: Rs. $petrolStr/L  •  Diesel: Rs. $dieselStr/L  •  Hi-Octane: Rs. $octaneStr/L  $marginNote  ($displaySource)$changeNote"
 
             if (allowSending) {
                 notifPrefs.edit().putString("last_sent_price_notif_date", todayDateStr).apply()

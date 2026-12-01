@@ -1,6 +1,6 @@
 # 02. Customer Order Placing & Operating Hours Gate Documentation ⛽
 
-**Last Updated:** <font color="#10b981"><b>2026-10-09</b></font> • **Application Version:** <font color="#10b981"><b>2.6.4.0.0.109 (Build 260400109)</b></font>
+**Last Updated:** <font color="#10b981"><b>2026-10-09</b></font> • **Application Version:** <font color="#10b981"><b>2.6.4.0.0.110 (Build 260400110)</b></font>
 
 ## 📌 Category
 **Customer Commerce & Order Management Engine**
@@ -12,9 +12,9 @@ The Order Placement engine allows customers to order doorstep fuel (Super Euro-V
 
 ## 🕒 Official Delivery Operating Hours & Checkout Gate (<font color="#10b981"><b>2026-10-09</b></font>)
 Doorstep deliveries operate strictly during official delivery windows (Pakistan Standard Time, UTC+5):
-- **Monday – Thursday**: <font color="#10b981"><b>08:00 AM – 08:00 PM PKT</b></font>
-- **Friday**: <font color="#10b981"><b>08:00 AM – 01:00 PM PKT</b></font>
-- **Saturday – Sunday**: <font color="#10b981"><b>10:00 AM – 06:00 PM PKT</b></font>
+- **Monday – Thursday**: <font color="#10b981"><b>10:00 AM – 08:00 PM PKT</b></font>
+- **Friday**: <font color="#10b981"><b>10:00 AM – 06:00 PM (Break 01:00 PM – 02:00 PM) PKT</b></font>
+- **Saturday – Sunday**: <font color="#10b981"><b>10:00 AM – 04:00 PM PKT</b></font>
 
 **UI Actions Suppressed Outside Operating Hours:**
 * **Floating Action Button**: The "Order Now" FAB (`home_fab`) on `CustomerHomeScreen` is completely omitted when closed.
@@ -37,7 +37,7 @@ Enforced in [`FeeConstants.kt`](file:///d:/Games/New%20folder-web/Claude/app/src
 ---
 
 ## ⛽ Fuel Types & Silent OGRA Pump Markup (<font color="#10b981"><b>2026-10-09</b></font>)
-- **Markup Constant**: `PUMP_RATE_MARKUP = 5.00` (Rs./Litre) applied over official OGRA ex-depot base rates (`finalRate = ograBase + 5.00`).
+- **Markup Constant**: `PUMP_RATE_MARKUP = 0.00` (Rs./Litre) — the authorized website publishes final retail rates that already include the Rs. 5.00/L margin, so no second markup is applied.
 - **Silent Background Math**: Only the final pump rate is shown across UI screens without debug or surcharge labels.
 - **Available Products**:
   - **Super Euro-V Petrol**: Retail pump rate calculated dynamically.
