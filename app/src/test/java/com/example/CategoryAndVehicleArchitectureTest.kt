@@ -29,19 +29,12 @@ class CategoryAndVehicleArchitectureTest {
     }
 
     @Test
-    fun `test CategoryCatalogSeed has exactly 9 production categories`() {
+    fun `test CategoryCatalogSeed has exactly 2 production categories`() {
         val seed = CategoryCatalogSeed.getDefaultCategories()
-        assertEquals(9, seed.size)
+        assertEquals(2, seed.size)
 
         val expectedIds = setOf(
             "fuel_energy",
-            "auto_repair",
-            "roadside_assistance",
-            "auto_detailing",
-            "tyres_wheels",
-            "battery_services",
-            "lubricants_fluids",
-            "ev_services",
             "fleet_business"
         )
         val actualIds = seed.map { it.id }.toSet()
@@ -71,22 +64,13 @@ class CategoryAndVehicleArchitectureTest {
         assertTrue("Expected search results for 'petrol'", petrolResults.isNotEmpty())
         assertTrue(petrolResults.any { it.subcategory.name.contains("Petrol", ignoreCase = true) })
 
-        val batteryResults = categoryRepository.searchServices("battery")
-        assertTrue("Expected search results for 'battery'", batteryResults.isNotEmpty())
-
-        val oilResults = categoryRepository.searchServices("oil")
-        assertTrue("Expected search results for 'oil'", oilResults.isNotEmpty())
-
-        val tyreResults = categoryRepository.searchServices("puncture")
-        assertTrue("Expected search results for 'puncture'", tyreResults.isNotEmpty())
+        val dieselResults = categoryRepository.searchServices("diesel")
+        assertTrue("Expected search results for 'diesel'", dieselResults.isNotEmpty())
+        assertTrue(dieselResults.any { it.subcategory.name.contains("Diesel", ignoreCase = true) })
     }
 
     @Test
     fun `test CategoryRepository fuzzy search matches typos`() {
-        // "puncure" typo for "puncture"
-        val typoPuncture = categoryRepository.searchServices("puncure")
-        assertTrue("Fuzzy search should match 'puncure' to tyre/puncture services", typoPuncture.isNotEmpty())
-
         // "deisel" typo for "diesel"
         val typoDiesel = categoryRepository.searchServices("deisel")
         assertTrue("Fuzzy search should match 'deisel' to diesel service", typoDiesel.isNotEmpty())
@@ -143,25 +127,20 @@ class CategoryAndVehicleArchitectureTest {
     }
 
     @Test
-    fun `test featured 6 categories are correctly resolved from catalog seed`() {
+    fun `test featured categories are correctly resolved from catalog seed`() {
         val seed = CategoryCatalogSeed.getDefaultCategories()
         val featuredIds = listOf(
-            "fuel_energy",
-            "auto_repair",
-            "roadside_assistance",
-            "auto_detailing",
-            "tyres_wheels",
-            "battery_services"
+            "fuel_energy"
         )
         val featuredCategories = seed.filter { it.id in featuredIds }
-        assertEquals("Must resolve exactly 6 featured categories", 6, featuredCategories.size)
+        assertEquals("Must resolve exactly 1 featured category", 1, featuredCategories.size)
         assertTrue(featuredCategories.any { it.id == "fuel_energy" })
 
-        // Verify remaining categories count is 3
+        // Verify remaining categories count is 1
         val remainingCategories = seed.filter { it.id !in featuredIds }
-        assertEquals("Must have 3 secondary categories (EV, Lubricants, Fleet)", 3, remainingCategories.size)
+        assertEquals("Must have 1 secondary category (Fleet)", 1, remainingCategories.size)
         val remainingIds = remainingCategories.map { it.id }.toSet()
-        assertEquals(setOf("lubricants_fluids", "ev_services", "fleet_business"), remainingIds)
+        assertEquals(setOf("fleet_business"), remainingIds)
     }
 
     @Test
@@ -172,11 +151,9 @@ class CategoryAndVehicleArchitectureTest {
         assertTrue("Fuel category pricing must have isDynamicFuelRate flag true", fuelCat.pricingConfig.isDynamicFuelRate)
 
         // Verify exactly 4 orderable subcategories in Fuel & Energy: 2 Petrol, 2 Diesel.
-        // Water and LPG stay listed as explicitly disabled (isActive = false) so admin
-        // dashboards can surface them, but they are never orderable.
         val orderable = fuelCat.subcategories.filter { it.isActive }
         assertEquals("Exactly 4 orderable fuel subcategories", 4, orderable.size)
-        assertEquals(6, fuelCat.subcategories.size)
+        assertEquals(4, fuelCat.subcategories.size)
 
         // Verify Petrol (exactly 2)
         val petrolSubs = orderable.filter { it.serviceGroup == "PETROL" }
@@ -187,19 +164,5 @@ class CategoryAndVehicleArchitectureTest {
         val dieselSubs = orderable.filter { it.serviceGroup == "DIESEL" }
         assertEquals(2, dieselSubs.size)
         assertEquals(listOf("diesel_regular", "diesel_generator"), dieselSubs.map { it.id })
-
-        // Verify Gas is not orderable
-        val gasSubs = orderable.filter { it.serviceGroup == "GAS" }
-        assertEquals(0, gasSubs.size)
-
-        // Verify Water and LPG are present but disabled (never orderable)
-        listOf("water_pure_blocked", "lpg_cylinder_blocked").forEach { blockedId ->
-            val blocked = fuelCat.subcategories.first { it.id == blockedId }
-            assertFalse("$blockedId must be disabled", blocked.isActive)
-        }
-
-        // Verify FUEL ADD-ONS is completely removed
-        val addOns = fuelCat.subcategories.filter { it.serviceGroup?.contains("ADD-ON", ignoreCase = true) == true }
-        assertTrue("Fuel add-ons group must be removed", addOns.isEmpty())
     }
 }

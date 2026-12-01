@@ -16472,7 +16472,7 @@ fun AdminRiderCard(rider: UserEntity, viewModel: MainViewModel) {
                 shape = RoundedCornerShape(10.dp),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .testTag("rider_credentials_box_${rider.email}")
+                    .testTag("rider_credentials_box_${rider.riderNumber ?: 1}")
             ) {
                 Column(modifier = Modifier.padding(12.dp)) {
                     Row(
@@ -16488,7 +16488,7 @@ fun AdminRiderCard(rider: UserEntity, viewModel: MainViewModel) {
 
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                         Text("Email Address:", style = MaterialTheme.typography.bodySmall, color = Color.Gray)
-                        Text(rider.email, style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Bold, color = ZyphuelBlueDark))
+                        Text("${rider.riderNumber ?: 1}", style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Bold, color = ZyphuelBlueDark))
                     }
 
                     Spacer(modifier = Modifier.height(4.dp))

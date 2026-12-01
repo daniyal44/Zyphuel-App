@@ -344,15 +344,7 @@ enum ServiceCatalog {
     /// Live catalog — fuel prices are updated at runtime by FuelPriceSyncManager.
     private(set) static var all: [ServiceCategory] = [
         fuel,
-        autoRepair,
-        roadside,
-        autoDetailing,
-        tyres,
-        battery,
-        lubricants,
-        ev,
-        fleet,
-        waterDelivery
+        fleet
     ]
 
     /// The 7 featured categories shown by default on the Android home screen.
@@ -535,20 +527,6 @@ enum ServiceCatalog {
     )
 
 
-    private static let waterDelivery = ServiceCategory(
-        id: "water_delivery",
-        name: "Water Delivery",
-        summary: "Water delivery service",
-        symbolName: "drop.fill",
-        sortOrder: 10,
-        availability: .available, isActive: false,
-        items: [
-            ServiceItem(id: "water_can", categoryId: "water_delivery", name: "Drinking Water Can (Unavailable)",
-                        detail: "Currently unavailable across all order flows",
-                        group: "UNAVAILABLE", isActive: false, basePrice: 0, unit: "Can",
-                        eta: "Unavailable", badge: "UNAVAILABLE", isEmergency: false),
-        ]
-    )
 
     private static func item(
         _ id: String, _ category: String, _ name: String, _ price: Double,

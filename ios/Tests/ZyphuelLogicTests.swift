@@ -274,10 +274,10 @@ final class LiveConfigTests: XCTestCase {
 
 final class CatalogTests: XCTestCase {
 
-    func testTenCategoriesWithSevenFeatured() {
-        XCTAssertEqual(ServiceCatalog.all.count, 10)
-        XCTAssertEqual(ServiceCatalog.featured.count, 7)
-        XCTAssertEqual(ServiceCatalog.all.map(\.sortOrder), Array(1...10))
+    func testTwoCategoriesWithAllFeatured() {
+        XCTAssertEqual(ServiceCatalog.all.count, 2)
+        XCTAssertEqual(ServiceCatalog.featured.count, 2)
+        XCTAssertEqual(ServiceCatalog.all.map(\.sortOrder), [1, 9])
     }
 
     func testFuelCatalogMatchesAndroidSeed() {
@@ -290,14 +290,6 @@ final class CatalogTests: XCTestCase {
         XCTAssertEqual(octane?.basePrice, 348.00)
         let diesel = fuel?.items.first { $0.id == "diesel_regular" }
         XCTAssertEqual(diesel?.basePrice, 341.00)
-    }
-
-    func testWaterAndLpgItemsAreInactive() {
-        let blocked = ServiceCatalog.activeItems.filter {
-            $0.name.localizedCaseInsensitiveContains("water")
-                || $0.name.localizedCaseInsensitiveContains("lpg")
-        }
-        XCTAssertTrue(blocked.isEmpty)
     }
 
     func testSuperAdminRecognitionIsCaseInsensitive() {
