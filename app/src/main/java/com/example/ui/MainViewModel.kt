@@ -4093,7 +4093,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 repository.notificationDao.insertNotification(
                     NotificationEntity(
                         title = "⚡ Live Fuel Rates Updated!",
-                        message = "We have updated Lahore fuel delivery rates: Petrol Rs.$petrol/L, Diesel Rs.$diesel/L, Octane Rs.$octane/L (incl. Rs. 5.00/L retail margin). Order now!",
+                        message = "We have updated Lahore fuel delivery rates: Petrol Rs.$petrol/L, Diesel Rs.$diesel/L, Octane Rs.$octane/L (incl. Rs. ${String.format("%.2f", com.example.util.FeeConstants.PETROL_PUMP_MARKUP)}/L retail margin). Order now!",
                         targetRole = "customer"
                     )
                 )
@@ -4101,7 +4101,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 repository.notificationDao.insertNotification(
                     NotificationEntity(
                         title = "New Earnings & Delivery Rates",
-                        message = "Lahore fuel delivery rates updated. Petrol Rs.$petrol/L, Diesel Rs.$diesel/L, Octane Rs.$octane/L (incl. Rs. 5.00/L retail margin). Adjust your travel logs accordingly.",
+                        message = "Lahore fuel delivery rates updated. Petrol Rs.$petrol/L, Diesel Rs.$diesel/L, Octane Rs.$octane/L (incl. Rs. ${String.format("%.2f", com.example.util.FeeConstants.PETROL_PUMP_MARKUP)}/L retail margin). Adjust your travel logs accordingly.",
                         targetRole = "rider"
                     )
                 )

@@ -125,7 +125,7 @@ class FuelPriceWorker(
             val octaneStr = String.format("%.2f", displayOctane)
 
             val changeNote = if (anyPriceChanged) " 🔄 UPDATED" else ""
-            val marginNote = "(incl. Rs. 5.00/L retail margin)"
+            val marginNote = "(incl. Rs. ${String.format("%.2f", com.example.util.FeeConstants.PETROL_PUMP_MARKUP)}/L retail margin)"
             val message = "Petrol: Rs. $petrolStr/L  •  Diesel: Rs. $dieselStr/L  •  Hi-Octane: Rs. $octaneStr/L  $marginNote  ($displaySource)$changeNote"
 
             if (allowSending) {
