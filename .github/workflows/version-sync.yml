@@ -2,10 +2,31 @@ name: Version Sync
 
 on:
   push:
+    paths:
+      - 'version.properties'
+      - 'app/build.gradle'
+      - 'app/build.gradle.kts'
+      - 'ios/**'
+      - 'scripts/sync_versions.py'
+      - 'README.md'
+      - 'FEATURES_DOCUMENTATION.md'
+      - '.github/workflows/version-sync.yml'
   pull_request:
+    paths:
+      - 'version.properties'
+      - 'app/build.gradle'
+      - 'app/build.gradle.kts'
+      - 'ios/**'
+      - 'scripts/sync_versions.py'
+      - 'README.md'
+      - 'FEATURES_DOCUMENTATION.md'
+      - '.github/workflows/version-sync.yml'
   workflow_dispatch:
   schedule:
     - cron: '0 6 * * *'  # Daily drift check at 6:00 UTC
+
+permissions:
+  contents: read
 
 concurrency:
   group: version-sync-${{ github.ref }}
@@ -15,7 +36,7 @@ jobs:
   check:
     name: Android and iOS versions must match (drift guard)
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
 
     steps:
       - name: Checkout
@@ -26,40 +47,64 @@ jobs:
         with:
           python-version: '3.12'
 
-      - name: Check shared version (drift guard)
-        run: python scripts/sync_versions.py --check || exit 1
-
-      - name: Ensure the version file is the only source
+      - name: Ensure single version source of truth
         run: |
-          test -f version.properties || { echo "version.properties missing"; exit 1; }
-          grep -q "version.properties" app/build.gradle.kts || { echo "Gradle does not read version.properties"; exit 1; }
+          set -euo pipefail
+          if [ ! -f version.properties ]; then
+            echo "::error title=Missing version.properties::version.properties is missing from repository root"
+            exit 1
+          fi
+          if [ ! -f scripts/sync_versions.py ]; then
+            echo "::error title=Missing sync script::scripts/sync_versions.py not found"
+            exit 1
+          fi
+          GRADLE_FILE=""
+          if [ -f app/build.gradle.kts ]; then
+            GRADLE_FILE="app/build.gradle.kts"
+          elif [ -f app/build.gradle ]; then
+            GRADLE_FILE="app/build.gradle"
+          else
+            echo "::error title=Missing Gradle file::Neither app/build.gradle.kts nor app/build.gradle found"
+            exit 1
+          fi
+          if ! grep -q "version.properties" "$GRADLE_FILE"; then
+            echo "::error title=Gradle version source::${GRADLE_FILE} does not reference version.properties"
+            exit 1
+          fi
+          if ! grep -Eq 'versionCode[[:space:]]*=' "$GRADLE_FILE" || ! grep -Eq 'versionName[[:space:]]*=' "$GRADLE_FILE"; then
+            echo "::error title=Gradle version fields::${GRADLE_FILE} is missing versionCode or versionName assignment"
+            exit 1
+          fi
+          echo "Verified ${GRADLE_FILE} reads versionCode and versionName from version.properties."
 
-      # Drift prevention guards
-      - name: Enforce version sync on version-bump workflows
-        if: github.workflow == 'version-bump'
-        run: |-
-          echo "Version bump triggered - sync check will run on next build"
+      - name: Check shared version (drift guard)
+        run: |
+          set -o pipefail
+          {
+            echo "=== Version Sync Drift Report ==="
+            echo "Event: ${{ github.event_name }}"
+            echo "Ref: ${{ github.ref_name }}"
+            echo "Commit: ${{ github.sha }}"
+            echo ""
+            echo "--- version.properties ---"
+            cat version.properties
+            echo ""
+            echo "--- sync_versions.py --check ---"
+          } > version-drift-report.txt
 
-      - name: Block pull requests with version drift
-        if: github.event_name == 'pull_request'
-        run: |-
-          echo "PR check: version sync must pass before merge"
-          python scripts/sync_versions.py --check || exit 1
-
-      - name: Block pushes with version drift
-        if: github.event_name == 'push'
-        run: |-
-          echo "Push check: version sync verified"
-          python scripts/sync_versions.py --check
+          if ! OUTPUT="$(python scripts/sync_versions.py --check 2>&1)"; then
+            echo "$OUTPUT" | tee -a version-drift-report.txt
+            CLEAN_MSG="$(printf '%s' "$OUTPUT" | tail -20 | tr '\n' '|' | tr -d '\r' | cut -c1-3500)"
+            echo "::error title=Version drift detected (${{ github.event_name }})::${CLEAN_MSG}"
+            exit 1
+          fi
+          echo "$OUTPUT" | tee -a version-drift-report.txt
 
       - name: Upload drift detection report
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: version-drift-report
-          path: scripts/sync_versions.py
-
-      - name: Verify Gradle reads version.properties
-        run: |
-          grep -q "versionCode = appVersionCode" app/build.gradle.kts || { echo "Gradle missing version.properties reference"; exit 1; }
-          grep -q "versionName = appVersionName" app/build.gradle.kts || { echo "Gradle missing versionName reference"; exit 1; }
+          path: version-drift-report.txt
+          if-no-files-found: ignore
+          retention-days: 7

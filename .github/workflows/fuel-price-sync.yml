@@ -20,6 +20,7 @@ on:
   push:
     paths:
       - 'scripts/sync_fuel_prices.py'
+      - '.github/workflows/fuel-price-sync.yml'
 
 concurrency:
   group: fuel-price-sync
@@ -45,26 +46,67 @@ jobs:
         with:
           python-version: '3.12'
 
-      - name: Sync fuel prices
+      - name: Install Python dependencies
         run: |
-          set -o pipefail
-          if [ -n "${{ inputs.petrol }}" ] && [ -n "${{ inputs.diesel }}" ] && [ -n "${{ inputs.high_octane }}" ]; then
-            echo "Manual price override: Petrol=${{ inputs.petrol }}, Diesel=${{ inputs.diesel }}, High-Octane=${{ inputs.high_octane }}"
-            python scripts/sync_fuel_prices.py --set ${{ inputs.petrol }} ${{ inputs.diesel }} ${{ inputs.high_octane }}
+          set -euo pipefail
+          python -m pip install --upgrade pip --quiet
+          if [ -f requirements.txt ]; then
+            pip install -r requirements.txt --quiet
           else
-            echo "Using default OGRA prices (310.00/341.00/348.00)"
-            python scripts/sync_fuel_prices.py
+            pip install requests beautifulsoup4 --quiet
+          fi
+
+      - name: Sync fuel prices
+        env:
+          INPUT_PETROL: ${{ inputs.petrol }}
+          INPUT_DIESEL: ${{ inputs.diesel }}
+          INPUT_HIGH_OCTANE: ${{ inputs.high_octane }}
+        run: |
+          set -euo pipefail
+          PETROL="$(printf '%s' "${INPUT_PETROL:-}" | tr -d '[:space:]')"
+          DIESEL="$(printf '%s' "${INPUT_DIESEL:-}" | tr -d '[:space:]')"
+          HIGH_OCTANE="$(printf '%s' "${INPUT_HIGH_OCTANE:-}" | tr -d '[:space:]')"
+
+          if [ -n "$PETROL" ] || [ -n "$DIESEL" ] || [ -n "$HIGH_OCTANE" ]; then
+            if [ -z "$PETROL" ] || [ -z "$DIESEL" ] || [ -z "$HIGH_OCTANE" ]; then
+              echo "::error title=Incomplete manual prices::When overriding prices manually, all three inputs (petrol, diesel, high_octane) must be provided."
+              exit 1
+            fi
+            echo "Manual price override: Petrol=${PETROL}, Diesel=${DIESEL}, High-Octane=${HIGH_OCTANE}"
+            python scripts/sync_fuel_prices.py --set "$PETROL" "$DIESEL" "$HIGH_OCTANE"
+          else
+            echo "Running automated OGRA fuel price sync..."
+            if ! OUTPUT="$(python scripts/sync_fuel_prices.py 2>&1)"; then
+              echo "$OUTPUT"
+              CLEAN_MSG="$(printf '%s' "$OUTPUT" | tail -20 | tr '\n' '|' | tr -d '\r' | cut -c1-3500)"
+              echo "::warning title=OGRA live fetch failed (using existing repo prices)::${CLEAN_MSG}"
+            else
+              echo "$OUTPUT"
+            fi
           fi
 
       - name: Verify sync
-        run: python scripts/sync_fuel_prices.py --check
+        run: |
+          set -o pipefail
+          if ! OUTPUT="$(python scripts/sync_fuel_prices.py --check 2>&1)"; then
+            echo "$OUTPUT"
+            CLEAN_MSG="$(printf '%s' "$OUTPUT" | tail -20 | tr '\n' '|' | tr -d '\r' | cut -c1-3500)"
+            echo "::error title=Fuel price sync verification failed::${CLEAN_MSG}"
+            exit 1
+          fi
+          echo "$OUTPUT"
 
       - name: Verify version sync
-        run: python scripts/sync_versions.py --check
+        run: |
+          set -o pipefail
+          if [ -f scripts/sync_versions.py ]; then
+            python scripts/sync_versions.py --check
+          fi
 
       - name: Commit and push if changes
         run: |
           set -euo pipefail
+          find . -type d -name "__pycache__" -exec rm -rf {} + 2>/dev/null || true
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
@@ -72,11 +114,12 @@ jobs:
             echo "No fuel price changes detected."
             exit 0
           fi
-          PRICES=$(python -c "import json; print('Petrol/Diesel/HOBC synced')")
           git commit -m "chore(fuel): auto-sync OGRA fuel prices [skip ci]"
-          git push origin HEAD:main
+          TARGET_BRANCH="${GITHUB_REF_NAME:-main}"
+          git pull --rebase origin "$TARGET_BRANCH" || true
+          git push origin "HEAD:${TARGET_BRANCH}"
           {
             echo "### Fuel prices synced"
             echo ""
-            echo "OGRA fuel prices updated and committed to main."
+            echo "OGRA fuel prices updated and committed to \`${TARGET_BRANCH}\`."
           } >> "$GITHUB_STEP_SUMMARY"
