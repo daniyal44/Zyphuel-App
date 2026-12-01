@@ -5,7 +5,7 @@ Run: python test_fuel_apis.py
 
 Fetches https://zyphuel.netlify.app/order, extracts the published petrol,
 diesel and high-octane retail rates, and verifies they match the values
-published on the authorized website (Petrol: 327.00 / Diesel: 360.00 / High-Octane: 350.00).
+published on the authorized website (Petrol: 310.00 / Diesel: 341.00 / High-Octane: 348.00).
 
 Only the authorized Zyphuel website is contacted. Fuel Track Mate, PSO,
 Shell and third-party aggregators are prohibited and never used.
@@ -17,7 +17,7 @@ import sys
 import urllib.request
 
 AUTHORIZED_URL = "https://zyphuel.netlify.app/order"
-EXPECTED = {"petrol": 327.00, "diesel": 360.00, "high_octane": 350.00}
+EXPECTED = {"petrol": 310.00, "diesel": 341.00, "high_octane": 348.00}
 
 PATTERNS = {
     "petrol": r"Petrol.{0,200}?Rs\.?\s*(\d{2,4}(?:\.\d{1,2})?)(?:<[^>]+>)*\s*/\s*L",
@@ -78,7 +78,7 @@ def main():
             print("FAIL: " + failure)
         return 1
     print("PASS: authorized website prices match the verified values")
-    print("      Petrol 327.00 / Diesel 360.00 / High-Octane 350.00")
+    print("      Petrol 310.00 / Diesel 341.00 / High-Octane 348.00")
     print("      Only the authorized Zyphuel website was contacted.")
     return 0
 

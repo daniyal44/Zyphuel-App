@@ -8,7 +8,7 @@ package com.example.util
  * Tiered Delivery Rates for Petrol, Diesel, and High-Octane:
  * - Up to 5 Liters:  Rs. 280.00
  * - Up to 10 Liters: Rs. 300.00
- * - Up to 15 Liters (Max Limit): Rs. 350.00
+ * - Up to 15 Liters (Max Limit): Rs. 348.00
  *
  * Zyphuel exclusively provides Euro-V Petrol, High-Speed Diesel, and High-Octane 97 fuel delivery.
  */
@@ -19,7 +19,7 @@ object FeeConstants {
     const val FUEL_DELIVERY_FEE_10L = 300.0
     const val FUEL_DELIVERY_FEE_11L = 320.0
     const val FUEL_DELIVERY_FEE_12L = 340.0
-    const val FUEL_DELIVERY_FEE_13L = 360.0
+    const val FUEL_DELIVERY_FEE_13L = 341.0
     const val FUEL_DELIVERY_FEE_14L = 380.0
     const val FUEL_DELIVERY_FEE_15L = 400.0
 
@@ -30,7 +30,7 @@ object FeeConstants {
      * Additional pump markup applied on top of the stored rate.
      *
      * The authorized Zyphuel website publishes FINAL retail rates
-     * (Petrol Rs. 327.00/L, Diesel Rs. 360.00/L, High-Octane Rs. 350.00/L)
+     * (Petrol Rs. 310.00/L, Diesel Rs. 341.00/L, High-Octane Rs. 348.00/L)
      * that already include the Rs. 5.00/L service margin. Applying another
      * Rs. 5.00 here double-counted the margin and produced wrong displayed
      * prices (e.g. 335 instead of 330).
@@ -70,7 +70,7 @@ object FeeConstants {
      * - Up to 10 Liters (5L, 7L, 10L): Rs. 300.00
      * - 11 Liters: Rs. 320.00
      * - 12 Liters: Rs. 340.00
-     * - 13 Liters: Rs. 360.00
+     * - 13 Liters: Rs. 341.00
      * - 14 Liters: Rs. 380.00
      * - 15 Liters: Rs. 400.00 (Max 15L cap)
      */

@@ -1,6 +1,6 @@
 # 02. Customer Order Placing & Operating Hours Gate Documentation ⛽
 
-**Last Updated:** <font color="#10b981"><b>2026-10-09</b></font> • **Application Version:** <font color="#10b981"><b>2.6.4.0.0.106 (Build 260400106)</b></font>
+**Last Updated:** <font color="#10b981"><b>2026-10-09</b></font> • **Application Version:** <font color="#10b981"><b>2.6.4.0.0.107 (Build 260400107)</b></font>
 
 ## 📌 Category
 **Customer Commerce & Order Management Engine**
@@ -29,7 +29,7 @@ Enforced in [`FeeConstants.kt`](file:///d:/Games/New%20folder-web/Claude/app/src
 - **1 to 10 Liters (including 5L, 7L, 10L)**: <font color="#10b981"><b>Rs. 300.00</b></font> (Flat Rs. 300 for up to 10L)
 - **11 Liters**: <font color="#10b981"><b>Rs. 320.00</b></font>
 - **12 Liters**: <font color="#10b981"><b>Rs. 340.00</b></font>
-- **13 Liters**: <font color="#10b981"><b>Rs. 360.00</b></font>
+- **13 Liters**: <font color="#10b981"><b>Rs. 341.00</b></font>
 - **14 Liters**: <font color="#10b981"><b>Rs. 380.00</b></font>
 - **15 Liters (Strict Max Cap)**: <font color="#10b981"><b>Rs. 400.00</b></font>
 - *Linear Step Formula:* `300.00 + (liters - 10) * 20.00` for $11 \le \text{liters} \le 15$.

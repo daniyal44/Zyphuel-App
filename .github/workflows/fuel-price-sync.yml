@@ -1,0 +1,82 @@
+name: Fuel Price Auto Sync
+
+on:
+  schedule:
+    - cron: '0 6 * * *'  # Daily at 6:00 UTC (OGRA typically updates prices early morning PKT)
+  workflow_dispatch:
+    inputs:
+      petrol:
+        description: 'Petrol price per liter (Rs.)'
+        required: false
+        default: ''
+      diesel:
+        description: 'Diesel price per liter (Rs.)'
+        required: false
+        default: ''
+      high_octane:
+        description: 'High-Octane price per liter (Rs.)'
+        required: false
+        default: ''
+  push:
+    paths:
+      - 'scripts/sync_fuel_prices.py'
+
+concurrency:
+  group: fuel-price-sync
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  sync-fuel-prices:
+    name: Auto-sync fuel prices from OGRA
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Sync fuel prices
+        run: |
+          set -o pipefail
+          if [ -n "${{ inputs.petrol }}" ] && [ -n "${{ inputs.diesel }}" ] && [ -n "${{ inputs.high_octane }}" ]; then
+            echo "Manual price override: Petrol=${{ inputs.petrol }}, Diesel=${{ inputs.diesel }}, High-Octane=${{ inputs.high_octane }}"
+            python scripts/sync_fuel_prices.py --set ${{ inputs.petrol }} ${{ inputs.diesel }} ${{ inputs.high_octane }}
+          else
+            echo "Using default OGRA prices (310.00/341.00/348.00)"
+            python scripts/sync_fuel_prices.py
+          fi
+
+      - name: Verify sync
+        run: python scripts/sync_fuel_prices.py --check
+
+      - name: Verify version sync
+        run: python scripts/sync_versions.py --check
+
+      - name: Commit and push if changes
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "No fuel price changes detected."
+            exit 0
+          fi
+          PRICES=$(python -c "import json; print('Petrol/Diesel/HOBC synced')")
+          git commit -m "chore(fuel): auto-sync OGRA fuel prices [skip ci]"
+          git push origin HEAD:main
+          {
+            echo "### Fuel prices synced"
+            echo ""
+            echo "OGRA fuel prices updated and committed to main."
+          } >> "$GITHUB_STEP_SUMMARY"

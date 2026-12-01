@@ -30,7 +30,7 @@
   - 1 to 10 Liters (including 5L, 7L, 10L): <font color="#10b981"><b>Rs. 300.00</b></font>
   - 11 Liters: <font color="#10b981"><b>Rs. 320.00</b></font>
   - 12 Liters: <font color="#10b981"><b>Rs. 340.00</b></font>
-  - 13 Liters: <font color="#10b981"><b>Rs. 360.00</b></font>
+  - 13 Liters: <font color="#10b981"><b>Rs. 341.00</b></font>
   - 14 Liters: <font color="#10b981"><b>Rs. 380.00</b></font>
   - 15 Liters (Strict Max Cap): <font color="#10b981"><b>Rs. 400.00</b></font>
 

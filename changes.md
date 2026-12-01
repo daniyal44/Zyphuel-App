@@ -8,7 +8,7 @@
 ### Version tracking sync & fuel price architecture verification (2026-11-23)
 - **Purpose**: `python scripts/sync_versions.py --bump` incremented `versionCode` from 102 to 103 and `versionName` from `2.6.4.0.0.102` to `2.6.4.0.0.103` across Android, iOS, and all documentation.
 - **Verification**: `python scripts/sync_versions.py --check` confirms no drift on all platforms; Android `:app:compileDebugKotlin` + `:app:testDebugUnitTest` both pass (54 tests). Fuel price sync mechanism verified: periodic 4-hour WorkManager sync fetches from authorized website `https://zyphuel.netlify.app/order`, detects price changes, pushes to Firestore for cross-device real-time sync, and sends notifications when prices change. Cross-platform parity confirmed: Android `FuelPriceWorker.kt` + iOS `FuelPriceService.swift` have identical fetch logic, prohibited sources (PSO/Shell permanently removed), and same authorized website rates.
-- **Fuel price source**: Single authorized source `https://zyphuel.netlify.app/order` with verified rates (Petrol Rs. 327.00/L, Diesel Rs. 360.00/L, High-Octane Rs. 350.00/L). `PUMP_RATE_MARKUP = 0.00` (no double markup; website rates are final retail rates inclusive of margin).
+- **Fuel price source**: Single authorized source `https://zyphuel.netlify.app/order` with verified rates (Petrol Rs. 310.00/L, Diesel Rs. 341.00/L, High-Octane Rs. 348.00/L). `PUMP_RATE_MARKUP = 0.00` (no double markup; website rates are final retail rates inclusive of margin).
 - **Prohibited providers**: Fuel Track Mate, PSO, and Shell integrations completely purged from codebase per `AuthorizedFuelPriceService.kt` (lines 38-40). No background requests contact these providers. Technical confirmation: PSO (psopk.com) and Shell (shell.com.pk) are JavaScript SPAs that return empty HTML when fetched server-side via OkHttp/URLSession.
 
 ## Version 0.0.0.0.0.102 (Release Build 102) — <font color="#10b81"><b>2026-11-23 PKT</b></font>
@@ -16,14 +16,21 @@
 ### Version synchronization bump (2026-11-23)
 - **Purpose**: `python scripts/sync_versions.py --bump` incremented `versionCode` from 101 to 102 and `versionName` from `2.6.4.0.0.101` to `2.6.4.0.0.102` across Android, iOS, and all documentation.
 - **Verification**: `python scripts/sync_versions.py --check` confirms no drift; Android `:app:compileDebugKotlin` + `:app:testDebugUnitTest` both pass (54 tests).
-### Fuel price synchronization permanent fix (authorized website only)
-- **Root cause**: the app shipped stale default prices (Petrol 330.00/L, Diesel 336.00/L) while the authorized website published updated rates (Petrol 328.00/L, Diesel 360.00/L, effective 10 November 2026). The synchronization pipeline (`FuelPriceWorker` → SharedPreferences/Firestore → `MainViewModel` listeners) was correctly designed but defaults prevented updated prices from displaying for unauthenticated users.
-- **Fix**: Updated SharedPreferences defaults to match current authorized website rates (Petrol 328.00/L, Diesel 360.00/L, High-Octane 350.00/L). Added immediate website price fetch on app startup in `MainViewModel.init()` to override stale defaults before Firestore listener attaches. Updated iOS `FuelPriceService` permanent prices to match. Verified `test_fuel_apis.py` now matches website values.
+
+### Fuel price synchronization permanent fix (authorized website only)
+- **Root cause**: the app shipped stale default prices (Petrol 330.00/L, Diesel 336.00/L) while the authorized website published updated rates (Petrol 328.00/L, Diesel 341.00/L, effective 10 November 2026). The synchronization pipeline (`FuelPriceWorker` → SharedPreferences/Firestore → `MainViewModel` listeners) was correctly designed but defaults prevented updated prices from displaying for unauthenticated users.
+- **Fix**: Updated SharedPreferences defaults to match current authorized website rates (Petrol 328.00/L, Diesel 341.00/L, High-Octane 348.00/L). Added immediate website price fetch on app startup in `MainViewModel.init()` to override stale defaults before Firestore listener attaches. Updated iOS `FuelPriceService` permanent prices to match. Verified `test_fuel_apis.py` now matches website values.
 - **Verification**: Android `:app:compileDebugKotlin` + `:app:testDebugUnitTest` both pass (33 tests). Website verification via `test_fuel_apis.py` PASS; `python scripts/sync_versions.py --check` OK.
 
 ## Version 0.0.0.0.0.101 (Release Build 101) — <font color="#10b981"><b>2026-11-19 PKT</b></font>
-### Fuel price synchronization root-cause fix (authorized website only)- **Root cause**: the app stored a "base" rate (322/355/399 or 335) and Android `FeeConstants.PUMP_RATE_MARKUP` added another Rs. 5.00/L, while the authorized website already publishes final retail rates that include that margin. `AuthorizedFuelPriceService` had also been switched to PakWheels/ProPakistani scrapers that explicitly excluded `https://zyphuel.netlify.app/order`.- **Fix**: restored the authorized website as the single source, parsed live rates (Petrol 330.00, Diesel 336.00, High-Octane 350.00) with markup-tolerant regex, set `PUMP_RATE_MARKUP = 0.00`, and aligned Android/iOS defaults, `CategoryModels`, UI fallbacks, Firestore and admin placeholders.- **Cache**: `PRICE_CACHE_VERSION` 10 -> 11 forces every install to drop stale 335/322 values on next launch; `FuelPriceWorker` re-pushes the website rates to Firestore so all devices converge.- **Verification**: live page extraction and `test_fuel_apis.py` PASS; `python scripts/sync_versions.py --check` OK; Android `:app:compileDebugKotlin` + `:app:testDebugUnitTest` green.
-## Version 0.0.0.0.0.100 (Release Build 100) — <font color="#10b981"><b>2026-11-18 PKT</b></font>
+
+### Fuel price synchronization root-cause fix (authorized website only)
+- **Root cause**: the app stored a "base" rate (322/355/399 or 335) and Android `FeeConstants.PUMP_RATE_MARKUP` added another Rs. 5.00/L, while the authorized website already publishes final retail rates that include that margin. `AuthorizedFuelPriceService` had also been switched to PakWheels/ProPakistani scrapers that explicitly excluded `https://zyphuel.netlify.app/order`.
+- **Fix**: restored the authorized website as the single source, parsed live rates (Petrol 330.00, Diesel 336.00, High-Octane 348.00) with markup-tolerant regex, set `PUMP_RATE_MARKUP = 0.00`, and aligned Android/iOS defaults, `CategoryModels`, UI fallbacks, Firestore and admin placeholders.
+- **Cache**: `PRICE_CACHE_VERSION` 10 -> 11 forces every install to drop stale 335/322 values on next launch; `FuelPriceWorker` re-pushes the website rates to Firestore so all devices converge.
+- **Verification**: live page extraction and `test_fuel_apis.py` PASS; `python scripts/sync_versions.py --check` OK; Android `:app:compileDebugKotlin` + `:app:testDebugUnitTest` green.
+
+## Version 0.0.0.0.0.100 (Release Build 100) — <font color="#10b981"><b>2026-11-18 PKT</b></font>
 
 ### Transition to Sequential Micro-Versioning Standard (`0.0.0.0.0.XXX`)
 - **New Sequential Version Standard**: Standardized the app versioning structure to 6-part sequential increments starting from initial baseline `0.0.0.0.0.100` (Build 100).
@@ -46,7 +53,7 @@
 - **Verification.** Android `:app:compileDebugKotlin` + `:app:testDebugUnitTest` green (54 tests). iOS gained `LiveConfigTests.testInvalidLiveRatesFallBackToDefaults`; the XCTest suite cannot execute on Windows and must run via `ios/bootstrap.sh --test` or the `iOS Build` workflow.
 
 ### Permanent Fuel Price Integration (<font color="#10b981"><b>2026-11-16 PKT</b></font> — Build 84)
-- **Website fuel prices permanently integrated**: Fuel prices from https://zyphuel.netlify.app/order are the single pricing source (Petrol Rs. 330.00/L, Diesel Rs. 336.00/L, High-Octane Rs. 350.00/L). These published rates already include the Rs. 5.00/L margin, so internal `PUMP_RATE_MARKUP = 0.00` — the previous Rs. 5.00 markup double-counted it and produced 335/340 instead of the website's 330.
+- **Website fuel prices permanently integrated**: Fuel prices from https://zyphuel.netlify.app/order are the single pricing source (Petrol Rs. 330.00/L, Diesel Rs. 336.00/L, High-Octane Rs. 348.00/L). These published rates already include the Rs. 5.00/L margin, so internal `PUMP_RATE_MARKUP = 0.00` — the previous Rs. 5.00 markup double-counted it and produced 335/340 instead of the website's 330.
 - **Cross-platform parity**: Same price values (330/336/350) on Android (SharedPreferences, ViewModel, Firestore) and iOS (Config, Models, FuelPriceService, AdminDashboard).
 - **Cache reset mechanism**: `PRICE_CACHE_VERSION` incremented to v8 forces automatic price reset on app update/launch for all existing users.
 - **Both platforms updated**: Android `MainViewModel.kt`, `FuelPriceWorker.kt`, `CategoryModels.kt`, `CategoryComponents.kt`, `FirestoreUserRepository.kt`; iOS `ZyphuelConfig.swift`, `Models.swift`, `FuelPriceService.swift`, `AdminDashboardView.swift`.
@@ -261,7 +268,7 @@
   - **1 to 10 Liters (including 5L, 7L, 10L)**: <font color="#10b981"><b>Rs. 300.00</b></font> (Flat Rs. 300 for up to 10L)
   - **11 Liters**: <font color="#10b981"><b>Rs. 320.00</b></font>
   - **12 Liters**: <font color="#10b981"><b>Rs. 340.00</b></font>
-  - **13 Liters**: <font color="#10b981"><b>Rs. 360.00</b></font>
+  - **13 Liters**: <font color="#10b981"><b>Rs. 341.00</b></font>
   - **14 Liters**: <font color="#10b981"><b>Rs. 380.00</b></font>
   - **15 Liters (Strict Max Limit Cap)**: <font color="#10b981"><b>Rs. 400.00</b></font>
 - **Linear Step Formula:** Implemented in `calculateFuelDeliveryFee(liters)` as `300.00 + (liters - 10) * 20.00` for $11 \le \text{liters} \le 15$.

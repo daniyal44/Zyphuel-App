@@ -19450,7 +19450,7 @@ fun FcmConsoleDialog(
                                 Text("⚡ Petrol Drop", fontSize = 11.sp, maxLines = 1)
                             }
                             Button(
-                                onClick = { viewModel.simulateFcmPriceDropAlert("High Octane 97", 350.00f, 345.00f) },
+                                onClick = { viewModel.simulateFcmPriceDropAlert("High Octane 97", 348.00f, 345.00f) },
                                 colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFD97706)),
                                 contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
                                 modifier = Modifier.weight(1f)

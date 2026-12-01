@@ -2,7 +2,7 @@
 
 **Effective Date:** <font color="#10b981"><b>2026-10-13</b></font> (October 2026)  
 **Last Updated:** <font color="#10b981"><b>2026-10-23</b></font>  
-**Application Version:** <font color="#10b981"><b>2.6.4.0.0.106 (Build 260400106)</b></font>  
+**Application Version:** <font color="#10b981"><b>2.6.4.0.0.107 (Build 260400107)</b></font>  
 **Package Name:** `com.aistudio.zyphuel.appv2`  
 **Official Website:** [https://zyphuel.netlify.app/privacy](https://zyphuel.netlify.app/privacy)  
 **Terms of Use & Privacy URL:** [https://zyphuel.netlify.app/privacy](https://zyphuel.netlify.app/privacy)  
@@ -55,7 +55,7 @@ Petroleum products are hazardous and flammable materials regulated under Pakista
   - **1 to 10 Liters (including 5L, 7L, 10L)**: Rs. 300.00
   - **11 Liters**: Rs. 320.00
   - **12 Liters**: Rs. 340.00
-  - **13 Liters**: Rs. 360.00
+  - **13 Liters**: Rs. 341.00
   - **14 Liters**: Rs. 380.00
   - **15 Liters (Strict Maximum Cap)**: Rs. 400.00
 * **Official Delivery Operating Hours:** Doorstep deliveries operate strictly during the following operational windows (Pakistan Standard Time, UTC+5):

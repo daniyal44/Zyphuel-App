@@ -1,6 +1,6 @@
 # Zyphuel System Architecture & Design Documentation 🏛️
 
-**Last Updated:** <font color="#10b981"><b>2026-10-09</b></font> • **Application Version:** <font color="#10b981"><b>2.6.4.0.0.106 (Build 260400106)</b></font>
+**Last Updated:** <font color="#10b981"><b>2026-10-09</b></font> • **Application Version:** <font color="#10b981"><b>2.6.4.0.0.107 (Build 260400107)</b></font>
 
 ---
 
@@ -104,7 +104,7 @@ app/src/main/java/com/example/
    - Order actions (Home FAB, Order Modal Confirm Button, Reorder button) are completely omitted when closed.
    - `MainViewModel.placeOrder()` enforces `isDeliveryOpen` check and rejects submissions outside operational hours.
 3. **Per-Liter Delivery Rates**:
-   - 1..10L: <font color="#10b981"><b>Rs. 300.00</b></font> | 11L: <font color="#10b981"><b>Rs. 320.00</b></font> | 12L: <font color="#10b981"><b>Rs. 340.00</b></font> | 13L: <font color="#10b981"><b>Rs. 360.00</b></font> | 14L: <font color="#10b981"><b>Rs. 380.00</b></font> | 15L (Max Cap): <font color="#10b981"><b>Rs. 400.00</b></font>.
+   - 1..10L: <font color="#10b981"><b>Rs. 300.00</b></font> | 11L: <font color="#10b981"><b>Rs. 320.00</b></font> | 12L: <font color="#10b981"><b>Rs. 340.00</b></font> | 13L: <font color="#10b981"><b>Rs. 341.00</b></font> | 14L: <font color="#10b981"><b>Rs. 380.00</b></font> | 15L (Max Cap): <font color="#10b981"><b>Rs. 400.00</b></font>.
    - Formula for 11..15L: `300.00 + (liters - 10) * 20.00`.
 4. **Pump Rate Markup Constant**:
    - `PUMP_RATE_MARKUP = 5.00` Rs./L added on top of official OGRA ex-depot base rates (`finalRate = ograBase + 5.00`), running silently in the background.

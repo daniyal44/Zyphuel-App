@@ -1,6 +1,6 @@
 # 🛡️ Zyphuel Security, Architecture & Operational Rules (`rule.md`)
 
-**Last Updated:** <font color="#10b981"><b>2026-11-18</b></font> • **Application Version:** <font color="#10b981"><b>2.6.4.0.0.106 (Build 260400106)</b></font>
+**Last Updated:** <font color="#10b981"><b>2026-11-18</b></font> • **Application Version:** <font color="#10b981"><b>2.6.4.0.0.107 (Build 260400107)</b></font>
 
 ---
 
@@ -50,7 +50,7 @@ Whenever any modification, fix, security update, or feature is applied:
   - **1 to 10 Liters (including 5L, 7L, 10L)**: <font color="#10b981"><b>Rs. 300.00 Delivery Fee</b></font> (Flat Rs. 300 for up to 10L)
   - **11 Liters**: <font color="#10b981"><b>Rs. 320.00 Delivery Fee</b></font>
   - **12 Liters**: <font color="#10b981"><b>Rs. 340.00 Delivery Fee</b></font>
-  - **13 Liters**: <font color="#10b981"><b>Rs. 360.00 Delivery Fee</b></font>
+  - **13 Liters**: <font color="#10b981"><b>Rs. 341.00 Delivery Fee</b></font>
   - **14 Liters**: <font color="#10b981"><b>Rs. 380.00 Delivery Fee</b></font>
   - **15 Liters (Strict Max Cap)**: <font color="#10b981"><b>Rs. 400.00 Delivery Fee</b></font>
 - **Strict Maximum Volume Cap**: Fuel doorstep mobile delivery is strictly capped at **15 Liters** per order. Any order exceeding 15L must be prevented.

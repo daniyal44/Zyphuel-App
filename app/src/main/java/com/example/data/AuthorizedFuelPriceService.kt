@@ -26,9 +26,9 @@ data class FuelPriceFetchResult(
  *   https://zyphuel.netlify.app/order
  *
  * Published official rates on website (10-Nov-2026):
- *   - Petrol (Premier Euro 5): Rs. 327.00/L
- *   - Diesel (Hi-Cetane Euro 5): Rs. 360.00/L
- *   - High-Octane (Euro 5): Rs. 350.00/L
+ *   - Petrol (Premier Euro 5): Rs. 310.00/L
+ *   - Diesel (Hi-Cetane Euro 5): Rs. 341.00/L
+ *   - High-Octane (Euro 5): Rs. 348.00/L
  *
  * These published rates are final customer retail rates (inclusive of service margin).
  * FeeConstants.PUMP_RATE_MARKUP is 0.00 (no double markup).
@@ -44,9 +44,9 @@ object AuthorizedFuelPriceService {
     const val AUTHORIZED_URL = "https://zyphuel.netlify.app/order"
 
     /** Values published on the authorized website (verified 10-Nov-2026). */
-    const val VERIFIED_PETROL_PRICE = 327.00f
-    const val VERIFIED_DIESEL_PRICE = 360.00f
-    const val VERIFIED_HIGH_OCTANE_PRICE = 350.00f
+    const val VERIFIED_PETROL_PRICE = 310.00f
+    const val VERIFIED_DIESEL_PRICE = 341.00f
+    const val VERIFIED_HIGH_OCTANE_PRICE = 348.00f
 
     private val httpClient by lazy {
         OkHttpClient.Builder()
@@ -59,8 +59,8 @@ object AuthorizedFuelPriceService {
     /**
      * Fetches the live retail rates from the authorized Zyphuel website.
      *
-     * Extracts "Petrol (Premier Euro 5): Rs. 327.00/L", "Diesel (Hi-Cetane Euro 5):
-     * Rs. 360.00/L" and "High-Octane (Euro 5): Rs. 350.00/L" from the page.
+     * Extracts "Petrol (Premier Euro 5): Rs. 310.00/L", "Diesel (Hi-Cetane Euro 5):
+     * Rs. 341.00/L" and "High-Octane (Euro 5): Rs. 348.00/L" from the page.
      * On network/parse failure it safely falls back to the last verified website rates
      * with isLive = false. It never contacts or falls back to any other provider.
      */

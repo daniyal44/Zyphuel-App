@@ -153,7 +153,7 @@ object CategoryCatalogSeed {
                 supportedVehicleTypes = listOf(VehicleType.BIKE, VehicleType.CAR, VehicleType.SUV, VehicleType.VAN, VehicleType.COMMERCIAL, VehicleType.EV),
                 locationCoverage = listOf("Gulberg", "DHA", "Model Town", "Johar Town", "All Lahore"),
                 estimatedResponseTime = "30-45 mins",
-                pricingConfig = PricingConfig(deliveryFee = 350.0, unitLabel = "Service"),
+                pricingConfig = PricingConfig(deliveryFee = 348.0, unitLabel = "Service"),
                 backendServiceMapping = "auto_repair_v1",
                 subcategories = listOf(
                     // General Service
@@ -211,7 +211,7 @@ object CategoryCatalogSeed {
                     Subcategory("bike_chain_lube", "auto_repair", "Chain Lubrication", "High-tack O-ring chain spray lubrication", "BIKE SERVICES", true, 250.0, "Service", "10 mins", supportedVehicleTypes = listOf(VehicleType.BIKE)),
                     Subcategory("bike_brake_service", "auto_repair", "Brake Service", "Drum shoe cleanup or disc pad replacement and cable oiling", "BIKE SERVICES", true, 400.0, "Service", "25 mins", supportedVehicleTypes = listOf(VehicleType.BIKE)),
                     Subcategory("bike_battery", "auto_repair", "Battery", "Bike dry battery testing, terminal cleaning & replacement", "BIKE SERVICES", true, 500.0, "Check", "15 mins", supportedVehicleTypes = listOf(VehicleType.BIKE)),
-                    Subcategory("bike_puncture", "auto_repair", "Tyre/Puncture", "Tube patching, valve core replacement or tubeless plug", "BIKE SERVICES", true, 350.0, "Puncture", "20 mins", supportedVehicleTypes = listOf(VehicleType.BIKE)),
+                    Subcategory("bike_puncture", "auto_repair", "Tyre/Puncture", "Tube patching, valve core replacement or tubeless plug", "BIKE SERVICES", true, 348.0, "Puncture", "20 mins", supportedVehicleTypes = listOf(VehicleType.BIKE)),
                     Subcategory("bike_electrical", "auto_repair", "Electrical", "Bike wiring loom, headlight, flasher and switch repair", "BIKE SERVICES", true, 500.0, "Job", "30 mins", supportedVehicleTypes = listOf(VehicleType.BIKE)),
                     Subcategory("bike_starting", "auto_repair", "Starting Problem", "Carburetor jet cleaning, CDI unit & spark ignition check", "BIKE SERVICES", true, 600.0, "Diagnosis", "30 mins", supportedVehicleTypes = listOf(VehicleType.BIKE)),
                     // Car Services

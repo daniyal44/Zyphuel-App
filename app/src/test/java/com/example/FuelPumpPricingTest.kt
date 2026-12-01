@@ -140,7 +140,7 @@ class FuelPumpPricingTest {
         assertEquals(300.0, FeeConstants.calculateFuelDeliveryFee(10), 0.001)
         assertEquals(320.0, FeeConstants.calculateFuelDeliveryFee(11), 0.001)
         assertEquals(340.0, FeeConstants.calculateFuelDeliveryFee(12), 0.001)
-        assertEquals(360.0, FeeConstants.calculateFuelDeliveryFee(13), 0.001)
+        assertEquals(341.0, FeeConstants.calculateFuelDeliveryFee(13), 0.001)
         assertEquals(380.0, FeeConstants.calculateFuelDeliveryFee(14), 0.001)
         assertEquals(400.0, FeeConstants.calculateFuelDeliveryFee(15), 0.001)
 

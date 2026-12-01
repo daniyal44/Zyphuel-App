@@ -47,7 +47,7 @@ Test reports land in `app/build/reports/tests/testDebugUnitTest/index.html`.
 
 ### Key data flows
 
-**Fuel prices**: OGRA-set defaults (SharedPreferences `zyphuel_prices`) → overwritten by Firestore real-time listener (`system_config/fuel_rates`) → background refresh via `FuelPriceWorker` (authorized website only). Prices are permanently synchronized from the authorized Zyphuel website (`https://zyphuel.netlify.app/order`). `PRICE_CACHE_VERSION` in MainViewModel init forces cache refresh on app update/launch. All prices (Petrol Rs. 327.00/L, Diesel Rs. 360.00/L, High-Octane Rs. 350.00/L) are the final retail rates published on the authorized website; the Rs. 5.00/L margin is already included, so `PUMP_RATE_MARKUP = 0.00`.
+**Fuel prices**: OGRA-set defaults (SharedPreferences `zyphuel_prices`) → overwritten by Firestore real-time listener (`system_config/fuel_rates`) → background refresh via `FuelPriceWorker` (authorized website only). Prices are permanently synchronized from the authorized Zyphuel website (`https://zyphuel.netlify.app/order`). `PRICE_CACHE_VERSION` in MainViewModel init forces cache refresh on app update/launch. All prices (Petrol Rs. 310.00/L, Diesel Rs. 341.00/L, High-Octane Rs. 348.00/L) are the final retail rates published on the authorized website; the Rs. 5.00/L margin is already included, so `PUMP_RATE_MARKUP = 0.00`.
 
 **Authentication**: Email+password only → PBKDF2-HMAC-SHA256 hashing in `SecurityCrypto.kt` → session stored in `EncryptedSharedPreferences` via `SecureStorageManager` → optional biometric unlock. Rate-limited by `SecurityRateLimiter` (4 attempts, 5-min cooldown).
 

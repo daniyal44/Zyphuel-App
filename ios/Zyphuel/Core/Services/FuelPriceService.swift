@@ -29,10 +29,10 @@ actor FuelPriceService {
     static let authorizedUrl = URL(string: "https://zyphuel.netlify.app/order")!
 
     // Verified published rates on authorized website (10-Nov-2026):
-    // Petrol: Rs. 327.00/L, Diesel: Rs. 360.00/L, High-Octane: Rs. 350.00/L
-    private let verifiedPetrolPrice = 327.0
-    private let verifiedDieselPrice = 360.0
-    private let verifiedHighOctanePrice = 350.0
+    // Petrol: Rs. 310.00/L, Diesel: Rs. 341.00/L, High-Octane: Rs. 348.00/L
+    private let verifiedPetrolPrice = 310.0
+    private let verifiedDieselPrice = 341.0
+    private let verifiedHighOctanePrice = 348.0
 
     // MARK: - Public API
 

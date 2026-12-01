@@ -864,7 +864,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     // Authorized website retail rates (https://zyphuel.netlify.app/order).
-    // The published rates are already final: Petrol 327.00, Diesel 360.00, High-Octane 350.00.
+    // The published rates are already final: Petrol 310.00, Diesel 341.00, High-Octane 348.00.
     // Effective 10 November 2026 (verified against authorized website).
     // FeeConstants.PUMP_RATE_MARKUP is 0.00 so no second markup is applied.
     // These defaults are only shown until the first live fetch/observation completes.
@@ -899,7 +899,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private val pricePrefsListener = android.content.SharedPreferences.OnSharedPreferenceChangeListener { prefs, key ->
         when (key) {
             "petrol" -> {
-                val v = prefs.getFloat("petrol", 327.00f)
+                val v = prefs.getFloat("petrol", 310.00f)
                 if (v > 0f && v != _petrolPrice.value) {
                     _petrolPrice.value = v
                     repository.categoryRepository.syncLiveFuelPrices(v, _dieselPrice.value, _highOctanePrice.value)
@@ -907,7 +907,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 }
             }
             "diesel" -> {
-                val v = prefs.getFloat("diesel", 360.00f)
+                val v = prefs.getFloat("diesel", 341.00f)
                 if (v > 0f && v != _dieselPrice.value) {
                     _dieselPrice.value = v
                     repository.categoryRepository.syncLiveFuelPrices(_petrolPrice.value, v, _highOctanePrice.value)
@@ -915,7 +915,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 }
             }
             "high_octane" -> {
-                val v = prefs.getFloat("high_octane", 350.00f)
+                val v = prefs.getFloat("high_octane", 348.00f)
                 if (v > 0f && v != _highOctanePrice.value) {
                     _highOctanePrice.value = v
                     repository.categoryRepository.syncLiveFuelPrices(_petrolPrice.value, _dieselPrice.value, v)

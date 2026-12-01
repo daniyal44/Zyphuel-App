@@ -25,6 +25,21 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Check version sync (drift guard)
+        run: |
+          set -o pipefail
+          python scripts/sync_versions.py --check || { echo "Version drift detected - aborting build"; exit 1; }
+
+      - name: Sync fuel prices from OGRA
+        run: |
+          set -o pipefail
+          python scripts/sync_fuel_prices.py --check || { echo "Fuel price sync failed"; exit 1; }
+
       - name: Show Xcode version
         run: xcodebuild -version
 

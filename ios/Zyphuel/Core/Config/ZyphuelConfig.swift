@@ -8,8 +8,8 @@ enum ZyphuelConfig {
 
     // MARK: Build identity (mirrors build.gradle.kts)
     static let bundleIdentifier = "com.aistudio.zyphuel.appv2"
-    static let marketingVersion = "2.6.4.0.0.106"
-    static let buildNumber = 260400106
+    static let marketingVersion = "2.6.4.0.0.107"
+    static let buildNumber = 260400107
 
     // MARK: Business identity
     static let brandName = "Zyphuel"
@@ -50,11 +50,11 @@ enum ZyphuelConfig {
 
     // MARK: Default fuel rates (overridden live by system_config/fuel_rates)
     /// Values match `MainViewModel` defaults (SharedPreferences fallbacks:
-    /// `petrol` 327.00, `diesel` 360.00, `high_octane` 350.00). These are only shown
+    /// `petrol` 310.00, `diesel` 341.00, `high_octane` 348.00). These are only shown
     /// until the first live `system_config/fuel_rates` snapshot arrives.
-    static let defaultPetrolRate = 327.00
-    static let defaultDieselRate = 360.00
-    static let defaultHighOctaneRate = 350.00
+    static let defaultPetrolRate = 310.00
+    static let defaultDieselRate = 341.00
+    static let defaultHighOctaneRate = 348.00
     static let defaultLpgRate = 0.0
 
     // MARK: Legal links (Android legal dialog uses the same web pages)

@@ -1,10 +1,10 @@
 # Zyphuel Persistent Project Memory & Feature Evolution Log 🧠
 
-## 📌 Project Identity (v2.6.4.0.0.106 Build 260400106)
+## 📌 Project Identity (v2.6.4.0.0.107 Build 260400107)
 * **App Name**: Zyphuel
 * **Description**: Pakistan's premier doorstep fuel & drinking water delivery platform operating in Lahore.
 * **Target Audience**: Residential customers, commercial fleet managers, bowser drivers, and platform administrators.
-* **Current Version**: **v2.6.4.0.0.106 (Build 260400106)** - Sequential micro-versioning transition to 6-part standard
+* **Current Version**: **v2.6.4.0.0.107 (Build 260400107)** - Sequential micro-versioning transition to 6-part standard
 
 ---
 
@@ -259,7 +259,7 @@
   - Standardized delivery fee structure in `FeeConstants.kt`:
     - Up to 5 Liters: Rs. 280.00 (`FUEL_DELIVERY_FEE_5L`)
     - Up to 10 Liters: Rs. 300.00 (`FUEL_DELIVERY_FEE_10L`)
-    - Up to 15 Liters: Rs. 350.00 (`FUEL_DELIVERY_FEE_15L`)
+    - Up to 15 Liters: Rs. 348.00 (`FUEL_DELIVERY_FEE_15L`)
   - Integrated across `MainViewModel`, `InvoiceGenerator`, and order history summaries.
 * **Complete Deprecation & Blocking of Pure Water and LPG Gas**:
   - Pure Water and LPG Gas are permanently unavailable and rejected.
@@ -298,7 +298,7 @@
     - 1 to 10 Liters (including 5L, 7L, 10L): Flat <font color="#10b981"><b>Rs. 300.00</b></font>
     - 11 Liters: <font color="#10b981"><b>Rs. 320.00</b></font>
     - 12 Liters: <font color="#10b981"><b>Rs. 340.00</b></font>
-    - 13 Liters: <font color="#10b981"><b>Rs. 360.00</b></font>
+    - 13 Liters: <font color="#10b981"><b>Rs. 341.00</b></font>
     - 14 Liters: <font color="#10b981"><b>Rs. 380.00</b></font>
     - 15 Liters (Strict Max Cap): <font color="#10b981"><b>Rs. 400.00</b></font>
   - Linear formula: `300.00 + (liters - 10) * 20.00` for liters in 11..15.

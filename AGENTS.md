@@ -1,6 +1,6 @@
 # Zyphuel Project Rules & Maintenance Guidelines
 
-**Last Updated:** <font color="#10b981"><b>2026-11-18</b></font> • **Application Version:** <font color="#10b981"><b>2.6.4.0.0.106 (Build 260400106)</b></font>
+**Last Updated:** <font color="#10b981"><b>2026-11-18</b></font> • **Application Version:** <font color="#10b981"><b>2.6.4.0.0.107 (Build 260400107)</b></font>
 
 ---
 
@@ -62,12 +62,12 @@ Whenever you create, modify, or update any feature, screen, ViewModel method, or
   - **1 to 10 Liters (including 5L, 7L, 10L)**: <font color="#10b981"><b>Rs. 300.00 Delivery Fee</b></font> (Flat Rs. 300 for up to 10L)
   - **11 Liters**: <font color="#10b981"><b>Rs. 320.00 Delivery Fee</b></font>
   - **12 Liters**: <font color="#10b981"><b>Rs. 340.00 Delivery Fee</b></font>
-  - **13 Liters**: <font color="#10b981"><b>Rs. 360.00 Delivery Fee</b></font>
+  - **13 Liters**: <font color="#10b981"><b>Rs. 341.00 Delivery Fee</b></font>
   - **14 Liters**: <font color="#10b981"><b>Rs. 380.00 Delivery Fee</b></font>
   - **15 Liters (Strict Max Limit)**: <font color="#10b981"><b>Rs. 400.00 Delivery Fee</b></font>
 - **Strict Maximum Volume Cap**: Fuel doorstep mobile delivery is capped at a maximum of **15 Liters** per order. Any order exceeding 15L must be prevented.
 - **Retail Pump Rate Markup**:
-  - `PUMP_RATE_MARKUP = 0.00` — the authorized website (`https://zyphuel.netlify.app/order`) publishes final retail rates (Petrol Rs. 327.00/L, Diesel Rs. 360.00/L, High-Octane Rs. 350.00/L) that already include the Rs. 5.00/L margin. A second markup double-counted it and produced wrong displayed prices.
+  - `PUMP_RATE_MARKUP = 0.00` — the authorized website (`https://zyphuel.netlify.app/order`) publishes final retail rates (Petrol Rs. 310.00/L, Diesel Rs. 341.00/L, High-Octane Rs. 348.00/L) that already include the Rs. 5.00/L margin. A second markup double-counted it and produced wrong displayed prices.
   - Formula: `finalRate = authorizedWebsiteRate`.
   - Math runs silently in background; only the final pump rate is displayed to the user (no debug/markup labels).
 - **Official Delivery Operating Hours & Order Gate**:

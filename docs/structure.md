@@ -1,6 +1,6 @@
 # Zyphuel Application - Codebase & Architecture Structure (`docs/structure.md`)
 
-**Last Updated:** <font color="#10b981"><b>2026-10-09</b></font> • **Application Version:** <font color="#10b981"><b>2.6.4.0.0.106 (Build 260400106)</b></font>
+**Last Updated:** <font color="#10b981"><b>2026-10-09</b></font> • **Application Version:** <font color="#10b981"><b>2.6.4.0.0.107 (Build 260400107)</b></font>
 
 ---
 
@@ -49,7 +49,7 @@ app/
  │    │         ├── mipmap-*/                            # Adaptive launcher icons
  │    │         └── values/                              # strings.xml, colors.xml, themes.xml
  │    └── test/                                          # Local JVM Unit Tests (FuelPumpPricingTest, ComprehensiveAppTest)
- ├── build.gradle.kts                                    # App gradle build configuration (shared version.properties: versionCode 260400106, versionName 2.6.4.0.0.106)
+ ├── build.gradle.kts                                    # App gradle build configuration (shared version.properties: versionCode 260400107, versionName 2.6.4.0.0.107)
  └── AndroidManifest.xml                                 # Manifest permissions, services, metadata
 ```
 
@@ -77,7 +77,7 @@ app/
   - Fri: <font color="#10b981"><b>08:00 AM – 01:00 PM PKT</b></font>
   - Sat–Sun: <font color="#10b981"><b>10:00 AM – 06:00 PM PKT</b></font>
 - **`FeeConstants.kt`**: Standardizes granular delivery fees:
-  - 1..10L: <font color="#10b981"><b>Rs. 300.00</b></font> | 11L: <font color="#10b981"><b>Rs. 320.00</b></font> | 12L: <font color="#10b981"><b>Rs. 340.00</b></font> | 13L: <font color="#10b981"><b>Rs. 360.00</b></font> | 14L: <font color="#10b981"><b>Rs. 380.00</b></font> | 15L (Strict Max Cap): <font color="#10b981"><b>Rs. 400.00</b></font>.
+  - 1..10L: <font color="#10b981"><b>Rs. 300.00</b></font> | 11L: <font color="#10b981"><b>Rs. 320.00</b></font> | 12L: <font color="#10b981"><b>Rs. 340.00</b></font> | 13L: <font color="#10b981"><b>Rs. 341.00</b></font> | 14L: <font color="#10b981"><b>Rs. 380.00</b></font> | 15L (Strict Max Cap): <font color="#10b981"><b>Rs. 400.00</b></font>.
   - Retail Pump Markup: `PUMP_RATE_MARKUP = 5.00` Rs./L.
 
 ### D. Pure Code-Based Trading-Style Velocity Engine (`scripts/generate_github_graph.js`)
