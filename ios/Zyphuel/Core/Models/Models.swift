@@ -344,14 +344,25 @@ enum ServiceCatalog {
     /// Live catalog — fuel prices are updated at runtime by FuelPriceSyncManager.
     private(set) static var all: [ServiceCategory] = [
         fuel,
-        fleet
+        autoRepair,
+        roadside,
+        autoDetailing,
+        tyres,
+        battery,
+        lubricants,
+        ev,
+        fleet,
+        waterDelivery
     ]
 
     /// The 7 featured categories shown by default on the Android home screen.
     static var featured: [ServiceCategory] { Array(all.prefix(7)) }
 
     static var activeItems: [ServiceItem] {
-        all.flatMap { $0.items }.filter { $0.isActive }
+        all.flatMap { category in
+            guard category.isActive else { return [] }
+            return category.items.filter { $0.isActive }
+        }
     }
 
     static func category(id: String) -> ServiceCategory? {
@@ -412,7 +423,7 @@ enum ServiceCatalog {
         id: "auto_repair", name: "Auto Repair & Care",
         summary: "Expert diagnosis, engine, brakes & maintenance",
         symbolName: "wrench.and.screwdriver.fill", sortOrder: 2,
-        availability: .available, isActive: true,
+        availability: .available, isActive: false,
         items: [
             item("gen_inspection", "auto_repair", "General Inspection", 1500, "Check", "45 mins", "GENERAL SERVICE"),
             item("gen_preventive", "auto_repair", "Preventive Maintenance", 2500, "Service", "60 mins", "GENERAL SERVICE"),
@@ -432,7 +443,7 @@ enum ServiceCatalog {
         id: "roadside_assistance", name: "Roadside Assistance",
         summary: "24/7 emergency SOS, jump start, flat tyre & towing",
         symbolName: "exclamationmark.triangle.fill", sortOrder: 3,
-        availability: .available, isActive: true,
+        availability: .available, isActive: false,
         items: [
             emergency("sos_fuel", "Fuel Emergency", 2000, "Delivery", "10-15 mins", "Rapid SOS"),
             emergency("sos_flat_tyre", "Flat Tyre", 1200, "Assistance", "15-20 mins", "24/7 SOS"),
@@ -450,7 +461,7 @@ enum ServiceCatalog {
     private static let autoDetailing = ServiceCategory(
         id: "auto_detailing", name: "Auto Care & Detailing",
         summary: "Car & bike wash, interior cleaning, wax & ceramic",
-        symbolName: "sparkles", sortOrder: 4, availability: .available, isActive: true,
+        symbolName: "sparkles", sortOrder: 4, availability: .available, isActive: false,
         items: [
             item("wash_car", "auto_detailing", "Car Wash", 1200, "Wash", "40 mins", "WASH"),
             item("wash_bike", "auto_detailing", "Bike Wash", 500, "Wash", "25 mins", "WASH"),
@@ -464,7 +475,7 @@ enum ServiceCatalog {
     private static let tyres = ServiceCategory(
         id: "tyres_wheels", name: "Tyres & Wheels",
         summary: "Puncture repair, replacement, balancing & rotation",
-        symbolName: "circle.dashed", sortOrder: 5, availability: .available, isActive: true,
+        symbolName: "circle.dashed", sortOrder: 5, availability: .available, isActive: false,
         items: [
             item("tyre_puncture", "tyres_wheels", "Tyre Puncture", 600, "Puncture", "20 mins", "REPAIR", badge: "Quick Fix"),
             emergency("tyre_emergency_repair", "Emergency Tyre Repair", 1000, "Repair", "15 mins", "SOS Priority", category: "tyres_wheels"),
@@ -478,7 +489,7 @@ enum ServiceCatalog {
     private static let battery = ServiceCategory(
         id: "battery_services", name: "Battery Services",
         summary: "Jump start, testing, replacement & fresh battery delivery",
-        symbolName: "battery.100percent.bolt", sortOrder: 6, availability: .available, isActive: true,
+        symbolName: "battery.100percent.bolt", sortOrder: 6, availability: .available, isActive: false,
         items: [
             emergency("bat_jump_start", "Battery Jump Start", 1000, "Jump", "15 mins", "SOS Quick Jump", category: "battery_services"),
             item("bat_testing", "battery_services", "Battery Testing", 500, "Test", "15 mins", "SERVICE"),
@@ -491,7 +502,7 @@ enum ServiceCatalog {
     private static let lubricants = ServiceCategory(
         id: "lubricants_fluids", name: "Lubricants & Fluids",
         summary: "Engine oil, transmission fluid, coolant & filters",
-        symbolName: "drop.fill", sortOrder: 7, availability: .available, isActive: true,
+        symbolName: "drop.fill", sortOrder: 7, availability: .available, isActive: false,
         items: [
             item("lub_engine_oil", "lubricants_fluids", "Engine Oil", 4200, "4L Can", "30 mins", "OILS"),
             item("lub_motorcycle_oil", "lubricants_fluids", "Motorcycle Oil", 1100, "1L Bottle", "20 mins", "OILS"),
@@ -504,7 +515,7 @@ enum ServiceCatalog {
     private static let ev = ServiceCategory(
         id: "ev_services", name: "EV Services",
         summary: "Mobile EV charging, station finder & EV assistance",
-        symbolName: "bolt.car.fill", sortOrder: 8, availability: .available, isActive: true,
+        symbolName: "bolt.car.fill", sortOrder: 8, availability: .available, isActive: false,
         items: [
             item("ev_charging", "ev_services", "EV Charging", 3500, "Boost", "30 mins", "CHARGING", badge: "Mobile DC Boost"),
             item("ev_station_finder", "ev_services", "Charging Station Finder", 0, "Free", "Instant", "NAVIGATION"),
@@ -523,6 +534,21 @@ enum ServiceCatalog {
         ]
     )
 
+
+    private static let waterDelivery = ServiceCategory(
+        id: "water_delivery",
+        name: "Water Delivery",
+        summary: "Water delivery service",
+        symbolName: "drop.fill",
+        sortOrder: 10,
+        availability: .available, isActive: false,
+        items: [
+            ServiceItem(id: "water_can", categoryId: "water_delivery", name: "Drinking Water Can (Unavailable)",
+                        detail: "Currently unavailable across all order flows",
+                        group: "UNAVAILABLE", isActive: false, basePrice: 0, unit: "Can",
+                        eta: "Unavailable", badge: "UNAVAILABLE", isEmergency: false),
+        ]
+    )
 
     private static func item(
         _ id: String, _ category: String, _ name: String, _ price: Double,
