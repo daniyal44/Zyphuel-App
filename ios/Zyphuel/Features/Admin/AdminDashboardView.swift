@@ -10,6 +10,7 @@ struct AdminDashboardView: View {
         case customers = "Customers"
         case rates = "Rates"
         case email = "Email"
+        case analytics = "Analytics"
         var id: String { rawValue }
     }
 
@@ -31,6 +32,7 @@ struct AdminDashboardView: View {
                         case .customers: AdminCustomersTab()
                         case .rates: AdminRatesTab()
                         case .email: AdminEmailTab()
+                        case .analytics: AdminAnalyticsTab()
                         }
                     }
                     .padding(16)
@@ -752,5 +754,73 @@ private struct AdminEmailTab: View {
         statusMessage = result.delivered
             ? "Test queued via \(result.channel.rawValue)."
             : "Test failed: \(result.detail)"
+    }
+}
+
+// MARK: - Analytics
+
+private struct AdminAnalyticsTab: View {
+    @EnvironmentObject private var appState: AppState
+
+    var body: some View {
+        VStack(spacing: 14) {
+            VStack(alignment: .leading, spacing: 9) {
+                SectionHeader(title: "📊 User Analytics Dashboard",
+                              subtitle: "Detailed user behavior tracking")
+                Text("Session duration, button clicks, service usage, app open/close times, and user satisfaction")
+                    .font(.system(size: 11))
+                    .foregroundStyle(ZyphuelColor.textSecondary)
+            }
+            .zyphuelCard()
+
+            HStack(spacing: 10) {
+                StatTile(title: "App Opens", value: "0", caption: "total")
+                StatTile(title: "Sessions", value: "0", caption: "tracked")
+            }
+            HStack(spacing: 10) {
+                StatTile(title: "Usage Hours", value: "0", caption: "total")
+                StatTile(title: "Avg Satisfaction", value: "0.0/5", caption: "rating")
+            }
+
+            VStack(alignment: .leading, spacing: 8) {
+                Text("🔥 Most Used Services")
+                    .font(.system(size: 12, weight: .semibold))
+                Text("Service usage data will appear here as users interact with the app.")
+                    .font(.system(size: 10))
+                    .foregroundStyle(ZyphuelColor.textSecondary)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .zyphuelCard()
+
+            VStack(alignment: .leading, spacing: 8) {
+                Text("🖱️ Most Clicked Buttons")
+                    .font(.system(size: 12, weight: .semibold))
+                Text("Button click data will appear here as users interact with the app.")
+                    .font(.system(size: 10))
+                    .foregroundStyle(ZyphuelColor.textSecondary)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .zyphuelCard()
+
+            VStack(alignment: .leading, spacing: 8) {
+                Text("⭐ User Satisfaction")
+                    .font(.system(size: 12, weight: .semibold))
+                Text("User satisfaction ratings will appear here after deliveries.")
+                    .font(.system(size: 10))
+                    .foregroundStyle(ZyphuelColor.textSecondary)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .zyphuelCard()
+
+            VStack(alignment: .leading, spacing: 8) {
+                Text("📱 Recent Sessions")
+                    .font(.system(size: 12, weight: .semibold))
+                Text("User session data (duration, open/close times) will appear here.")
+                    .font(.system(size: 10))
+                    .foregroundStyle(ZyphuelColor.textSecondary)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .zyphuelCard()
+        }
     }
 }

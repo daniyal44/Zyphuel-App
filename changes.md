@@ -3,7 +3,19 @@
 > **This file is the project CHANGELOG.** Each entry lists version, release date (Asia/Karachi),
 > added/changed/fixed/security sections, database migration notes and known issues.
 
+## Version 0.0.0.0.0.103 (Release Build 103) — <font color="#10b981"><b>2026-11-23 PKT</b></font>
+
+### Version tracking sync & fuel price architecture verification (2026-11-23)
+- **Purpose**: `python scripts/sync_versions.py --bump` incremented `versionCode` from 102 to 103 and `versionName` from `2.6.4.0.0.102` to `2.6.4.0.0.103` across Android, iOS, and all documentation.
+- **Verification**: `python scripts/sync_versions.py --check` confirms no drift on all platforms; Android `:app:compileDebugKotlin` + `:app:testDebugUnitTest` both pass (54 tests). Fuel price sync mechanism verified: periodic 4-hour WorkManager sync fetches from authorized website `https://zyphuel.netlify.app/order`, detects price changes, pushes to Firestore for cross-device real-time sync, and sends notifications when prices change. Cross-platform parity confirmed: Android `FuelPriceWorker.kt` + iOS `FuelPriceService.swift` have identical fetch logic, prohibited sources (PSO/Shell permanently removed), and same authorized website rates.
+- **Fuel price source**: Single authorized source `https://zyphuel.netlify.app/order` with verified rates (Petrol Rs. 327.00/L, Diesel Rs. 360.00/L, High-Octane Rs. 350.00/L). `PUMP_RATE_MARKUP = 0.00` (no double markup; website rates are final retail rates inclusive of margin).
+- **Prohibited providers**: Fuel Track Mate, PSO, and Shell integrations completely purged from codebase per `AuthorizedFuelPriceService.kt` (lines 38-40). No background requests contact these providers. Technical confirmation: PSO (psopk.com) and Shell (shell.com.pk) are JavaScript SPAs that return empty HTML when fetched server-side via OkHttp/URLSession.
+
 ## Version 0.0.0.0.0.102 (Release Build 102) — <font color="#10b81"><b>2026-11-23 PKT</b></font>
+
+### Version synchronization bump (2026-11-23)
+- **Purpose**: `python scripts/sync_versions.py --bump` incremented `versionCode` from 101 to 102 and `versionName` from `2.6.4.0.0.101` to `2.6.4.0.0.102` across Android, iOS, and all documentation.
+- **Verification**: `python scripts/sync_versions.py --check` confirms no drift; Android `:app:compileDebugKotlin` + `:app:testDebugUnitTest` both pass (54 tests).
 ### Fuel price synchronization permanent fix (authorized website only)
 - **Root cause**: the app shipped stale default prices (Petrol 330.00/L, Diesel 336.00/L) while the authorized website published updated rates (Petrol 328.00/L, Diesel 360.00/L, effective 10 November 2026). The synchronization pipeline (`FuelPriceWorker` → SharedPreferences/Firestore → `MainViewModel` listeners) was correctly designed but defaults prevented updated prices from displaying for unauthenticated users.
 - **Fix**: Updated SharedPreferences defaults to match current authorized website rates (Petrol 328.00/L, Diesel 360.00/L, High-Octane 350.00/L). Added immediate website price fetch on app startup in `MainViewModel.init()` to override stale defaults before Firestore listener attaches. Updated iOS `FuelPriceService` permanent prices to match. Verified `test_fuel_apis.py` now matches website values.

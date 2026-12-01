@@ -23,7 +23,7 @@ class AppRepository(context: Context) {
         AppDatabase::class.java,
         "zyphuel_database"
     )
-        .addMigrations(com.example.data.MIGRATION_12_TO_13)
+        .addMigrations(com.example.data.MIGRATION_12_TO_13, com.example.data.MIGRATION_13_TO_14)
         // Safety net: if user's DB is an ancient version (< 12) with no migration path,
         // wipe and recreate rather than crashing the app on startup.
         .fallbackToDestructiveMigration()
@@ -35,6 +35,9 @@ class AppRepository(context: Context) {
     val notificationDao = db.notificationDao()
     val markedLocationDao = db.markedLocationDao()
     val vehicleDao = db.vehicleDao()
+    val userSessionDao = db.userSessionDao()
+    val userEventDao = db.userEventDao()
+    val userSatisfactionDao = db.userSatisfactionDao()
     val categoryRepository = com.example.data.category.CategoryRepository(context)
     val firestoreOrderRepository = FirestoreOrderRepository(context)
     val firestoreUserRepository = FirestoreUserRepository(context)

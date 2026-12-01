@@ -1,6 +1,6 @@
 # 🛡️ Zyphuel Security, Architecture & Operational Rules (`rule.md`)
 
-**Last Updated:** <font color="#10b981"><b>2026-11-18</b></font> • **Application Version:** <font color="#10b981"><b>2.6.4.0.0.101 (Build 260400101)</b></font>
+**Last Updated:** <font color="#10b981"><b>2026-11-18</b></font> • **Application Version:** <font color="#10b981"><b>2.6.4.0.0.103 (Build 260400103)</b></font>
 
 ---
 

@@ -1,6 +1,6 @@
 # Zyphuel Project Rules & Maintenance Guidelines
 
-**Last Updated:** <font color="#10b981"><b>2026-11-18</b></font> • **Application Version:** <font color="#10b981"><b>2.6.4.0.0.101 (Build 260400101)</b></font>
+**Last Updated:** <font color="#10b981"><b>2026-11-18</b></font> • **Application Version:** <font color="#10b981"><b>2.6.4.0.0.103 (Build 260400103)</b></font>
 
 ---
 
@@ -67,7 +67,7 @@ Whenever you create, modify, or update any feature, screen, ViewModel method, or
   - **15 Liters (Strict Max Limit)**: <font color="#10b981"><b>Rs. 400.00 Delivery Fee</b></font>
 - **Strict Maximum Volume Cap**: Fuel doorstep mobile delivery is capped at a maximum of **15 Liters** per order. Any order exceeding 15L must be prevented.
 - **Retail Pump Rate Markup**:
-  - `PUMP_RATE_MARKUP = 0.00` — the authorized website (`https://zyphuel.netlify.app/order`) publishes final retail rates (Petrol Rs. 330.00/L, Diesel Rs. 336.00/L, High-Octane Rs. 350.00/L) that already include the Rs. 5.00/L margin. A second markup double-counted it and produced wrong displayed prices.
+  - `PUMP_RATE_MARKUP = 0.00` — the authorized website (`https://zyphuel.netlify.app/order`) publishes final retail rates (Petrol Rs. 327.00/L, Diesel Rs. 360.00/L, High-Octane Rs. 350.00/L) that already include the Rs. 5.00/L margin. A second markup double-counted it and produced wrong displayed prices.
   - Formula: `finalRate = authorizedWebsiteRate`.
   - Math runs silently in background; only the final pump rate is displayed to the user (no debug/markup labels).
 - **Official Delivery Operating Hours & Order Gate**:

@@ -15037,13 +15037,8 @@ fun AdminDashboardScreen(viewModel: MainViewModel) {
                     .padding(16.dp)
             ) {
                 when (activeTab) {
-                    0 -> { // Live Charts and Lahore demand visualization
-                        AdminAnalyticsDashboard(
-                            orders = orders,
-                            riders = riders,
-                            customers = customers,
-                            viewModel = viewModel
-                        )
+                    0 -> { // User Analytics: Session Duration, Button Clicks, Service Usage, App Open/Close Times, Satisfaction
+                        AdminUserAnalytics(viewModel = viewModel)
                     }
                     1 -> { // Registered Customers List
                         Column(modifier = Modifier.fillMaxSize()) {

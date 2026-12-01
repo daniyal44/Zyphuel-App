@@ -1,5 +1,7 @@
 package com.example.data
 
+import android.os.Build
+
 import android.content.Context
 import androidx.room.Dao
 import androidx.room.Database
@@ -259,7 +261,7 @@ interface MarkedLocationDao {
 
 // --- App Database definition ---
 
-@Database(entities = [UserEntity::class, OrderEntity::class, AuditLogEntity::class, NotificationEntity::class, MarkedLocationEntity::class, com.example.data.vehicle.VehicleEntity::class], version = 13, exportSchema = false)
+@Database(entities = [UserEntity::class, OrderEntity::class, AuditLogEntity::class, NotificationEntity::class, MarkedLocationEntity::class, com.example.data.vehicle.VehicleEntity::class, UserSessionEntity::class, UserEventEntity::class, UserSatisfactionEntity::class], version = 14, exportSchema = false)
 abstract class AppDatabase : RoomDatabase() {
     abstract fun userDao(): UserDao
     abstract fun orderDao(): OrderDao
@@ -267,6 +269,9 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun notificationDao(): NotificationDao
     abstract fun markedLocationDao(): MarkedLocationDao
     abstract fun vehicleDao(): com.example.data.vehicle.VehicleDao
+    abstract fun userSessionDao(): UserSessionDao
+    abstract fun userEventDao(): UserEventDao
+    abstract fun userSatisfactionDao(): UserSatisfactionDao
 
     companion object {
         @Volatile
@@ -279,7 +284,7 @@ abstract class AppDatabase : RoomDatabase() {
                     AppDatabase::class.java,
                     "zyphuel_database"
                 )
-                    .addMigrations(MIGRATION_12_TO_13)
+                    .addMigrations(MIGRATION_12_TO_13, MIGRATION_13_TO_14)
                     .fallbackToDestructiveMigration()
                     .build()
                 INSTANCE = instance
@@ -303,3 +308,232 @@ val MIGRATION_12_TO_13 = object : Migration(12, 13) {
         // All existing rows stay untouched.
     }
 }
+
+/**
+ * Migration 13 -> 14: Adds user analytics tables (user_sessions, user_events, user_satisfaction)
+ * for detailed user behavior tracking in the admin dashboard.
+ * Added: 2026-11-19
+ */
+val MIGRATION_13_TO_14 = object : Migration(13, 14) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        // Create user_sessions table
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS user_sessions (" +
+            "id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+            "userEmail TEXT NOT NULL, " +
+            "userName TEXT NOT NULL DEFAULT '', " +
+            "role TEXT NOT NULL DEFAULT 'customer', " +
+            "sessionStart INTEGER NOT NULL DEFAULT 0, " +
+            "sessionEnd INTEGER, " +
+            "totalDurationSeconds INTEGER NOT NULL DEFAULT 0, " +
+            "timesAppOpened INTEGER NOT NULL DEFAULT 1, " +
+            "totalTimeInForegroundSeconds INTEGER NOT NULL DEFAULT 0, " +
+            "totalTimeInBackgroundSeconds INTEGER NOT NULL DEFAULT 0, " +
+            "lastActivityAt INTEGER NOT NULL DEFAULT 0, " +
+            "currentScreen TEXT NOT NULL DEFAULT '', " +
+            "deviceId TEXT NOT NULL DEFAULT '', " +
+            "appVersion TEXT NOT NULL DEFAULT '', " +
+            "country TEXT NOT NULL DEFAULT 'Pakistan', " +
+            "city TEXT NOT NULL DEFAULT '', " +
+            "deviceModel TEXT NOT NULL DEFAULT '', " +
+            "osVersion TEXT NOT NULL DEFAULT '', " +
+            "timezone TEXT NOT NULL DEFAULT '', " +
+            "userSatisfied INTEGER NOT NULL DEFAULT 0, " +
+            "createdAt INTEGER NOT NULL DEFAULT 0, " +
+            "updatedAt INTEGER NOT NULL DEFAULT 0" +
+            ")"
+        )
+        // Create user_events table
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS user_events (" +
+            "id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+            "userEmail TEXT NOT NULL, " +
+            "userName TEXT NOT NULL DEFAULT '', " +
+            "sessionId INTEGER NOT NULL DEFAULT 0, " +
+            "eventType TEXT NOT NULL, " +
+            "eventName TEXT NOT NULL, " +
+            "eventDetails TEXT NOT NULL DEFAULT '', " +
+            "screenName TEXT NOT NULL DEFAULT '', " +
+            "timestamp INTEGER NOT NULL DEFAULT 0, " +
+            "durationMs INTEGER NOT NULL DEFAULT 0, " +
+            "deviceModel TEXT NOT NULL DEFAULT '', " +
+            "appVersion TEXT NOT NULL DEFAULT ''" +
+            ")"
+        )
+        // Create user_satisfaction table
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS user_satisfaction (" +
+            "id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+            "userEmail TEXT NOT NULL, " +
+            "userName TEXT NOT NULL DEFAULT '', " +
+            "satisfactionScore INTEGER NOT NULL DEFAULT 0, " +
+            "feedbackText TEXT NOT NULL DEFAULT '', " +
+            "feedbackCategory TEXT NOT NULL DEFAULT '', " +
+            "appVersion TEXT NOT NULL DEFAULT '', " +
+            "timestamp INTEGER NOT NULL DEFAULT 0, " +
+            "createdAt INTEGER NOT NULL DEFAULT 0" +
+            ")"
+        )
+    }
+}
+
+// 6. User Session Entity for detailed analytics tracking
+@Entity(tableName = "user_sessions")
+data class UserSessionEntity(
+    @PrimaryKey(autoGenerate = true) val id: Int = 0,
+    val userEmail: String,
+    val userName: String = "",
+    val role: String = "customer",
+    val sessionStart: Long = System.currentTimeMillis(),
+    val sessionEnd: Long? = null,
+    val totalDurationSeconds: Int = 0,
+    val timesAppOpened: Int = 1,
+    val totalTimeInForegroundSeconds: Long = 0,
+    val totalTimeInBackgroundSeconds: Long = 0,
+    val lastActivityAt: Long = System.currentTimeMillis(),
+    val currentScreen: String = "",
+    val deviceId: String = "",
+    val appVersion: String = "",
+    val country: String = "Pakistan",
+    val city: String = "",
+    val deviceModel: String = Build.MODEL,
+    val osVersion: String = Build.VERSION.SDK_INT.toString(),
+    val timezone: String = java.util.TimeZone.getDefault().getID(),
+    val userSatisfied: Boolean = false, // Post-delivery satisfaction flag
+    val createdAt: Long = System.currentTimeMillis(),
+    val updatedAt: Long = System.currentTimeMillis()
+)
+
+// 7. User Event Entity for granular user interaction tracking
+@Entity(tableName = "user_events")
+data class UserEventEntity(
+    @PrimaryKey(autoGenerate = true) val id: Int = 0,
+    val userEmail: String,
+    val userName: String = "",
+    val sessionId: Int = 0,
+    val eventType: String, // "APP_OPEN", "APP_CLOSE", "BUTTON_CLICK", "SERVICE_USED", "SCREEN_VIEW", "ORDER_PLACED", "SESSION_START", "SESSION_END"
+    val eventName: String, // e.g., "order_now_button", "fuel_price_screen", "petrol_service"
+    val eventDetails: String = "", // JSON string with extra details
+    val screenName: String = "",
+    val timestamp: Long = System.currentTimeMillis(),
+    val durationMs: Long = 0, // How long on screen before event
+    val deviceModel: String = Build.MODEL,
+    val appVersion: String = ""
+)
+
+// 8. User Satisfaction Entity for tracking user satisfaction with the app
+@Entity(tableName = "user_satisfaction")
+data class UserSatisfactionEntity(
+    @PrimaryKey(autoGenerate = true) val id: Int = 0,
+    val userEmail: String,
+    val userName: String = "",
+    val satisfactionScore: Int = 0, // 1-5 scale (1=Very Dissatisfied, 5=Very Satisfied)
+    val feedbackText: String = "",
+    val feedbackCategory: String = "", // "UI/UX", "Performance", "Pricing", "Delivery", "Customer Service", "Other"
+    val appVersion: String = "",
+    val timestamp: Long = System.currentTimeMillis(),
+    val createdAt: Long = System.currentTimeMillis()
+)
+
+// --- User Analytics DAOs ---
+
+@Dao
+interface UserSessionDao {
+    @Query("SELECT * FROM user_sessions ORDER BY sessionStart DESC")
+    fun getAllSessionsFlow(): Flow<List<UserSessionEntity>>
+
+    @Query("SELECT * FROM user_sessions WHERE userEmail = :email ORDER BY sessionStart DESC")
+    fun getSessionsForUserFlow(email: String): Flow<List<UserSessionEntity>>
+
+    @Query("SELECT * FROM user_sessions WHERE userEmail = :email AND sessionEnd IS NULL ORDER BY sessionStart DESC LIMIT 1")
+    suspend fun getActiveSession(email: String): UserSessionEntity?
+
+    @Query("SELECT COUNT(*) FROM user_sessions WHERE userEmail = :email")
+    suspend fun getSessionCountForUser(email: String): Int
+
+    @Query("SELECT SUM(totalDurationSeconds) FROM user_sessions WHERE userEmail = :email")
+    suspend fun getTotalUsageSecondsForUser(email: String): Int?
+
+    @Query("SELECT AVG(totalDurationSeconds) FROM user_sessions WHERE userEmail = :email")
+    suspend fun getAverageSessionDurationForUser(email: String): Double?
+
+    @Query("SELECT * FROM user_sessions WHERE sessionStart >= :startTime AND sessionStart <= :endTime ORDER BY sessionStart DESC")
+    fun getSessionsInRangeFlow(startTime: Long, endTime: Long): Flow<List<UserSessionEntity>>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertSession(session: UserSessionEntity): Long
+
+    @Update
+    suspend fun updateSession(session: UserSessionEntity)
+
+    @Query("UPDATE user_sessions SET sessionEnd = :end, totalDurationSeconds = :duration, updatedAt = :now WHERE id = :id")
+    suspend fun endSession(id: Int, end: Long, duration: Int, now: Long = System.currentTimeMillis())
+
+    @Query("UPDATE user_sessions SET userSatisfied = :satisfied, updatedAt = :now WHERE id = :id")
+    suspend fun updateSatisfaction(id: Int, satisfied: Boolean, now: Long = System.currentTimeMillis())
+
+    @Query("DELETE FROM user_sessions WHERE userEmail = :email")
+    suspend fun deleteSessionsForUser(email: String)
+}
+
+@Dao
+interface UserEventDao {
+    @Query("SELECT * FROM user_events ORDER BY timestamp DESC")
+    fun getAllEventsFlow(): Flow<List<UserEventEntity>>
+
+    @Query("SELECT * FROM user_events WHERE userEmail = :email ORDER BY timestamp DESC")
+    fun getEventsForUserFlow(email: String): Flow<List<UserEventEntity>>
+
+    @Query("SELECT * FROM user_events WHERE eventType = :type ORDER BY timestamp DESC")
+    fun getEventsByTypeFlow(type: String): Flow<List<UserEventEntity>>
+
+    @Query("SELECT eventName, COUNT(*) as count FROM user_events WHERE eventType = 'BUTTON_CLICK' GROUP BY eventName ORDER BY count DESC")
+    suspend fun getMostClickedButtons(): List<ButtonClickCount>
+
+    @Query("SELECT eventName, COUNT(*) as count FROM user_events WHERE eventType = 'SERVICE_USED' GROUP BY eventName ORDER BY count DESC")
+    suspend fun getMostUsedServices(): List<ServiceUsageCount>
+
+    @Query("SELECT COUNT(*) FROM user_events WHERE userEmail = :email AND eventType = 'APP_OPEN'")
+    suspend fun getAppOpenCountForUser(email: String): Int
+
+    @Query("SELECT COUNT(*) FROM user_events WHERE eventType = 'APP_OPEN'")
+    suspend fun getTotalAppOpens(): Int
+
+    @Query("SELECT * FROM user_events WHERE timestamp >= :startTime AND timestamp <= :endTime ORDER BY timestamp DESC")
+    fun getEventsInRangeFlow(startTime: Long, endTime: Long): Flow<List<UserEventEntity>>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertEvent(event: UserEventEntity): Long
+
+    @Query("DELETE FROM user_events WHERE userEmail = :email")
+    suspend fun deleteEventsForUser(email: String)
+}
+
+@Dao
+interface UserSatisfactionDao {
+    @Query("SELECT * FROM user_satisfaction ORDER BY timestamp DESC")
+    fun getAllSatisfactionFlow(): Flow<List<UserSatisfactionEntity>>
+
+    @Query("SELECT * FROM user_satisfaction WHERE userEmail = :email ORDER BY timestamp DESC")
+    fun getSatisfactionForUserFlow(email: String): Flow<List<UserSatisfactionEntity>>
+
+    @Query("SELECT AVG(satisfactionScore) FROM user_satisfaction")
+    suspend fun getAverageSatisfaction(): Double?
+
+    @Query("SELECT AVG(satisfactionScore) FROM user_satisfaction WHERE userEmail = :email")
+    suspend fun getAverageSatisfactionForUser(email: String): Double?
+
+    @Query("SELECT satisfactionScore, COUNT(*) as count FROM user_satisfaction GROUP BY satisfactionScore ORDER BY satisfactionScore DESC")
+    suspend fun getSatisfactionDistribution(): List<SatisfactionDistribution>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertSatisfaction(satisfaction: UserSatisfactionEntity): Long
+
+    @Query("DELETE FROM user_satisfaction WHERE userEmail = :email")
+    suspend fun deleteSatisfactionForUser(email: String)
+}
+
+// Projection classes for aggregate queries
+data class ButtonClickCount(val eventName: String, val count: Int)
+data class ServiceUsageCount(val eventName: String, val count: Int)
+data class SatisfactionDistribution(val satisfactionScore: Int, val count: Int)

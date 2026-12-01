@@ -214,9 +214,33 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
+    // ---- user_sessions/{id} (User Session Analytics) -----------------------
+    match /user_sessions/{id} {
+      allow read: if isAdmin();
+      allow create: if isSignedIn();
+      allow update: if isAdmin() || isOwnerEmail(resource.data.userEmail);
+      allow delete: if isAdmin();
+    }
+
+    // ---- user_events/{id} (User Event Analytics) ---------------------------
+    match /user_events/{id} {
+      allow read: if isAdmin();
+      allow create: if isSignedIn();
+      allow update: if isAdmin();
+      allow delete: if isAdmin();
+    }
+
+    // ---- user_satisfaction/{id} (User Satisfaction Ratings) ----------------
+    match /user_satisfaction/{id} {
+      allow read: if isAdmin();
+      allow create: if isSignedIn();
+      allow update: if isAdmin();
+      allow delete: if isAdmin();
+    }
+
     // ---- Default: Deny everything not explicitly matched --------------------
     match /{document=**} {
       allow read, write: if false;
     }
   }
-}
+}

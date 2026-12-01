@@ -30,7 +30,7 @@ object FeeConstants {
      * Additional pump markup applied on top of the stored rate.
      *
      * The authorized Zyphuel website publishes FINAL retail rates
-     * (Petrol Rs. 330.00/L, Diesel Rs. 336.00/L, High-Octane Rs. 350.00/L)
+     * (Petrol Rs. 327.00/L, Diesel Rs. 360.00/L, High-Octane Rs. 350.00/L)
      * that already include the Rs. 5.00/L service margin. Applying another
      * Rs. 5.00 here double-counted the margin and produced wrong displayed
      * prices (e.g. 335 instead of 330).
