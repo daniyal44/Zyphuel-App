@@ -344,15 +344,7 @@ enum ServiceCatalog {
     /// Live catalog — fuel prices are updated at runtime by FuelPriceSyncManager.
     private(set) static var all: [ServiceCategory] = [
         fuel,
-        autoRepair,
-        roadside,
-        autoDetailing,
-        tyres,
-        battery,
-        lubricants,
-        ev,
-        fleet,
-        waterDelivery
+        fleet
     ]
 
     /// The 7 featured categories shown by default on the Android home screen.
@@ -412,14 +404,7 @@ enum ServiceCatalog {
                         detail: "Backup Euro-V diesel for home and commercial generators • max 15L",
                         group: "DIESEL", isActive: true, basePrice: 341.00, unit: "L",
                         eta: "Scheduled Dispatch", badge: "CURRENT LIVE", isEmergency: false),
-            ServiceItem(id: "water_pure_blocked", categoryId: "fuel_energy", name: "Pure Water Delivery (Unavailable)",
-                        detail: "Currently unavailable across all order flows",
-                        group: "UNAVAILABLE", isActive: false, basePrice: 0, unit: "Can",
-                        eta: "Unavailable", badge: "UNAVAILABLE", isEmergency: false),
-            ServiceItem(id: "lpg_cylinder_blocked", categoryId: "fuel_energy", name: "LPG Gas Cylinders (Unavailable)",
-                        detail: "Currently unavailable across all order flows",
-                        group: "UNAVAILABLE", isActive: false, basePrice: 0, unit: "Cylinder",
-                        eta: "Unavailable", badge: "UNAVAILABLE", isEmergency: false)
+
         ]
     )
 
@@ -538,17 +523,6 @@ enum ServiceCatalog {
         ]
     )
 
-    private static let waterDelivery = ServiceCategory(
-        id: "water_delivery", name: "Water Delivery",
-        summary: "Drinking water cans, RO mineral bottles & bulk tankers",
-        symbolName: "waterbottle.fill", sortOrder: 10, availability: .closed, isActive: false,
-        items: [
-            ServiceItem(id: "water_can", categoryId: "water_delivery", name: "Drinking Water Can (Unavailable)",
-                        detail: "Currently unavailable across all order flows", group: "UNAVAILABLE",
-                        isActive: false, basePrice: 0, unit: "Can", eta: "Unavailable",
-                        badge: "UNAVAILABLE", isEmergency: false)
-        ]
-    )
 
     private static func item(
         _ id: String, _ category: String, _ name: String, _ price: Double,
