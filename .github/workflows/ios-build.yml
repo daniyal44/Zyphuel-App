@@ -60,8 +60,6 @@ jobs:
           fi
           echo "$OUTPUT"
 
-      # OGRA servers frequently time out or block CI IP ranges; keep non-blocking so external
-      # downtime does not break iOS builds while still surfacing drift warnings.
       - name: Check fuel prices sync from OGRA
         continue-on-error: true
         run: |
@@ -78,9 +76,6 @@ jobs:
           fi
           echo "$OUTPUT"
 
-      # Firebase iOS SDK 13.x declares `swift-tools-version:6.2`, which the macos-15
-      # default Xcode 16.4 toolchain (Swift 6.1) cannot read. The image also ships
-      # Xcode 26.x, so select the newest installed Xcode instead of the default.
       - name: Select newest Xcode
         run: |
           set -euo pipefail
@@ -106,9 +101,6 @@ jobs:
           set -euo pipefail
           xcodegen generate
 
-      # The app password has to be inside the bundle so the app can re-apply it to the
-      # Keychain on every launch. The file is git-ignored and produced here from the
-      # repository secret, so the value never lands in the tree, a commit or a log line.
       - name: Write packaged Email Gateway secret
         working-directory: ios
         env:
@@ -133,8 +125,6 @@ jobs:
         working-directory: ios
         run: |
           set -o pipefail
-          xcodebuild -version
-          swift --version || true
           if ! xcodebuild -project Zyphuel.xcodeproj -scheme Zyphuel \
                 -resolvePackageDependencies \
                 -clonedSourcePackagesDirPath .packages 2>&1 | tee resolve.log; then
@@ -158,7 +148,6 @@ jobs:
                   continue
               for d in devs:
                   if d.get("isAvailable") and "iPhone" in d.get("name", ""):
-                      # Prefer modern standard iPhones over SE models
                       score = 0 if "SE" in d["name"] else 1
                       candidates.append((score, runtime, d["name"], d["udid"]))
           candidates.sort(reverse=True)
@@ -223,9 +212,6 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
-      # The App Store build is a signed Release device archive. This repository holds no
-      # Apple certificate, so the archive is unsigned: it still proves the Release
-      # configuration compiles and gives the true device-IPA size. It cannot be installed.
       - name: Archive device build (unsigned)
         continue-on-error: true
         working-directory: ios
@@ -265,48 +251,6 @@ jobs:
           (cd ipa-staging && zip -qry ../Zyphuel-iOS-Device-unsigned.ipa Payload)
           ls -lh Zyphuel-iOS-Device-unsigned.ipa
 
-      - name: Report download size
-        working-directory: ios
-        run: |
-          set -euo pipefail
-          SIM_APP="build/Build/Products/Debug-iphonesimulator/Zyphuel.app"
-          ZIP="Zyphuel-iOS-Simulator.app.zip"
-          IPA="Zyphuel-iOS-Device-unsigned.ipa"
-          DEVICE_APP="Zyphuel.xcarchive/Products/Applications/Zyphuel.app"
-
-          ZIP_BYTES="$(stat -f%z "$ZIP")"
-          SIM_APP_KIB="$(du -sk "$SIM_APP" | cut -f1)"
-          MIB="$(awk -v bytes="${ZIP_BYTES}" 'BEGIN { printf "%.2f", bytes / 1048576 }')"
-          SIM_APP_MIB="$(awk -v kib="${SIM_APP_KIB}" 'BEGIN { printf "%.2f", kib / 1024 }')"
-
-          if [ -f "$IPA" ] && [ -d "$DEVICE_APP" ]; then
-            IPA_BYTES="$(stat -f%z "$IPA")"
-            DEVICE_APP_KIB="$(du -sk "$DEVICE_APP" | cut -f1)"
-            IPA_MIB="$(awk -v bytes="${IPA_BYTES}" 'BEGIN { printf "%.2f", bytes / 1048576 }')"
-            DEVICE_APP_MIB="$(awk -v kib="${DEVICE_APP_KIB}" 'BEGIN { printf "%.2f", kib / 1024 }')"
-            echo "::notice title=iOS download size::simulator zip ${ZIP_BYTES} bytes (${MIB} MiB) | unsigned device IPA ${IPA_BYTES} bytes (${IPA_MIB} MiB)"
-            {
-              echo "### iOS download"
-              echo ""
-              echo "| artifact | bytes | size |"
-              echo "| --- | --- | --- |"
-              echo "| ${ZIP} (simulator, installable on a Mac) | ${ZIP_BYTES} | ${MIB} MiB |"
-              echo "| ${IPA} (device, unsigned — size reference only) | ${IPA_BYTES} | ${IPA_MIB} MiB |"
-              echo "| Zyphuel.app (unzipped, simulator) | — | ${SIM_APP_MIB} MiB |"
-              echo "| Zyphuel.app (unzipped, Release device) | — | ${DEVICE_APP_MIB} MiB |"
-            } >> "$GITHUB_STEP_SUMMARY"
-          else
-            echo "::notice title=iOS download size::simulator zip ${ZIP_BYTES} bytes (${MIB} MiB) | unsigned device IPA skipped"
-            {
-              echo "### iOS download"
-              echo ""
-              echo "| artifact | bytes | size |"
-              echo "| --- | --- | --- |"
-              echo "| ${ZIP} (simulator, installable on a Mac) | ${ZIP_BYTES} | ${MIB} MiB |"
-              echo "| Zyphuel.app (unzipped, simulator) | — | ${SIM_APP_MIB} MiB |"
-            } >> "$GITHUB_STEP_SUMMARY"
-          fi
-
       - name: Upload unsigned device IPA
         uses: actions/upload-artifact@v4
         with:
@@ -344,21 +288,6 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
 
-      - name: Upload build logs on failure
-        if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: ios-build-logs
-          path: |
-            ios/resolve.log
-            ios/build.log
-            ios/archive.log
-            ios/test.log
-          if-no-files-found: ignore
-          retention-days: 7
-
-      # Email Gateway build-status notification: fires on every completed run so the
-      # admin inbox has a continuous audit trail of every CI build (pass or fail).
       - name: Notify Email Gateway (build status)
         if: always()
         env:

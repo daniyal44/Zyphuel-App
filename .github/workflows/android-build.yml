@@ -9,10 +9,9 @@ on:
       - '*.gradle.kts'
       - 'version.properties'
       - 'scripts/**'
-      # These templates are compiled into BuildConfig by the secrets plugin: an empty key
-      # in them has already broken compileDebugJavaWithJavac, so a change must be built.
       - '.env.example'
       - 'app/admin-credentials.properties.example'
+      - 'app/google-services.json.example'
       - '.github/workflows/android-build.yml'
   pull_request:
     paths:
@@ -24,6 +23,7 @@ on:
       - 'scripts/**'
       - '.env.example'
       - 'app/admin-credentials.properties.example'
+      - 'app/google-services.json.example'
       - '.github/workflows/android-build.yml'
   workflow_dispatch:
 
@@ -39,10 +39,6 @@ jobs:
     name: Build & test Zyphuel Android
     runs-on: ubuntu-latest
     timeout-minutes: 45
-    # Email Gateway app password: the build script hex-encodes it into
-    # BuildConfig.SMTP_APP_PASSWORD_HEX (raw text would break the generated Java literal),
-    # so it is never written to a file. Absent secret = build without a packaged credential
-    # (the app then relies on the admin-managed Firestore config), which is a valid state.
     env:
       SMTP_APP_PASSWORD: ${{ secrets.SMTP_APP_PASSWORD }}
       MASTER_ADMIN_HASH: ${{ secrets.MASTER_ADMIN_HASH }}
@@ -54,7 +50,6 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      # AGP 9.x requires a JDK 17+ toolchain; Gradle 9.5 also runs on 21.
       - name: Set up JDK
         uses: actions/setup-java@v4
         with:
@@ -84,37 +79,38 @@ jobs:
         with:
           cache-read-only: ${{ github.event_name == 'pull_request' }}
 
-      # The wrapper is committed from Windows, where git records no exec bit and may have CRLF.
       - name: Normalize line endings & make Gradle wrapper executable
         run: |
           set -euo pipefail
           sed -i 's/\r$//' gradlew
           chmod +x gradlew
 
-      # Ensure gitignored config templates exist in CI so BuildConfig/secrets plugin never fails
-      # on missing .env, admin-credentials.properties, or local.properties.
       - name: Prepare CI environment & template fallbacks
         run: |
           set -euo pipefail
+          # .env fallback
           if [ ! -f .env ] && [ -f .env.example ]; then
             cp .env.example .env
             echo "Created .env from .env.example"
           fi
+          # admin-credentials.properties fallback
           if [ ! -f app/admin-credentials.properties ] && [ -f app/admin-credentials.properties.example ]; then
             cp app/admin-credentials.properties.example app/admin-credentials.properties
             echo "Created app/admin-credentials.properties from .example"
           fi
-          if [ ! -f local.properties ]; then
-            if [ -f local.properties.example ]; then
-              cp local.properties.example local.properties
-            else
-              touch local.properties
-            fi
-            if [ -n "${ANDROID_HOME:-}" ] && ! grep -q '^sdk.dir=' local.properties; then
-              echo "sdk.dir=${ANDROID_HOME}" >> local.properties
-            fi
-            echo "Prepared local.properties"
+          # google-services.json fallback
+          if [ ! -f app/google-services.json ] && [ -f app/google-services.json.example ]; then
+            cp app/google-services.json.example app/google-services.json
+            echo "Created app/google-services.json from .example"
           fi
+          # local.properties fallback
+          if [ ! -f local.properties ]; then
+            touch local.properties
+          fi
+          if [ -n "${ANDROID_HOME:-}" ] && ! grep -q '^sdk.dir=' local.properties; then
+            echo "sdk.dir=${ANDROID_HOME}" >> local.properties
+          fi
+          echo "Prepared local.properties"
 
       - name: Check version sync (drift guard)
         run: |
@@ -131,8 +127,6 @@ jobs:
           fi
           echo "$OUTPUT"
 
-      # OGRA servers frequently time out or block CI IP ranges; keep this non-blocking so
-      # external downtime does not break Android builds while still surfacing drift warnings.
       - name: Check fuel prices sync from OGRA
         continue-on-error: true
         run: |
@@ -154,7 +148,6 @@ jobs:
           set -o pipefail
           if ! ./gradlew --no-daemon --stacktrace --console=plain \
                 :app:testDebugUnitTest :app:assembleDebug 2>&1 | tee gradle.log; then
-            # Public logs need auth, so publish the real diagnostics as annotations.
             MSG="$(grep -E '^e: file|error:|FAILED|Execution failed for task|Caused by:|^\* What went wrong' gradle.log \
               | awk '!seen[$0]++' | head -40 | tr '\n' '|' | tr -d '\r' | cut -c1-4000)"
             if [ -z "$MSG" ]; then
@@ -162,85 +155,6 @@ jobs:
             fi
             echo "::error title=Android compile, tests, or debug APK failed::${MSG}"
             exit 1
-          fi
-
-      # Diagnostics: the generated constant is the only place a build secret is interpolated,
-      # so on failure show its shape with the value redacted (cat -A exposes stray bytes).
-      - name: Show generated BuildConfig (redacted)
-        if: failure()
-        run: |
-          set -euo pipefail
-          if [ ! -d app/build/generated/source/buildConfig ]; then
-            echo "BuildConfig directory was not generated"
-            exit 0
-          fi
-          FILE="$(find app/build/generated/source/buildConfig -name BuildConfig.java 2>/dev/null | head -1 || true)"
-          if [ -z "$FILE" ]; then
-            echo "BuildConfig.java was not generated"
-            exit 0
-          fi
-          echo "--- ${FILE} ---"
-          REDACTED="$(sed -E 's/((SMTP_APP_PASSWORD_HEX|MASTER_ADMIN_HASH) = ")[^"]*/\1<redacted>/g' "$FILE" | nl -ba)"
-          printf '%s\n' "$REDACTED" | cat -A | sed -n '1,40p'
-          # Annotations are the only diagnostics readable without authenticated logs.
-          echo "::warning title=BuildConfig with line numbers::$(printf '%s' "$REDACTED" | tr '\n' '|' | tr -d '\r' | cut -c1-3800)"
-          # Belt and braces: never leave the unredacted file behind in the workspace.
-          rm -f "$FILE"
-
-      # Play ships the minified release bundle, so measure that too: it is the size a user
-      # actually downloads. It is signed with the fallback debug key, so it is only measured,
-      # never uploaded or published. Non-blocking so R8/release issues do not block debug APK upload.
-      - name: Build release bundle for size
-        continue-on-error: true
-        run: |
-          set -o pipefail
-          if ! ./gradlew --no-daemon --stacktrace --console=plain :app:bundleRelease 2>&1 | tee release.log; then
-            MSG="$(grep -E '^e: file|error:|FAILED|Execution failed for task|Caused by:|^\* What went wrong' release.log \
-              | awk '!seen[$0]++' | head -40 | tr '\n' '|' | tr -d '\r' | cut -c1-4000)"
-            if [ -z "$MSG" ]; then
-              MSG="$(tail -30 release.log | tr '\n' '|' | tr -d '\r' | cut -c1-4000)"
-            fi
-            echo "::warning title=Release bundle build failed (non-blocking)::${MSG}"
-            exit 1
-          fi
-
-      - name: Report download size
-        run: |
-          set -euo pipefail
-          APK="$(find app/build/outputs/apk/debug -name '*.apk' 2>/dev/null | head -1 || true)"
-          AAB="$(find app/build/outputs/bundle/release -name '*.aab' 2>/dev/null | head -1 || true)"
-
-          if [ -z "$APK" ]; then
-            echo "::error title=Missing APK::No debug APK found in app/build/outputs/apk/debug"
-            exit 1
-          fi
-
-          APK_BYTES="$(stat -c %s "$APK")"
-          APK_MIB="$(awk "BEGIN{printf \"%.2f\", ${APK_BYTES}/1048576}")"
-          ls -lh "$APK"
-
-          if [ -n "$AAB" ]; then
-            AAB_BYTES="$(stat -c %s "$AAB")"
-            AAB_MIB="$(awk "BEGIN{printf \"%.2f\", ${AAB_BYTES}/1048576}")"
-            ls -lh "$AAB"
-            echo "::notice title=Android download size::debug APK ${APK_BYTES} bytes (${APK_MIB} MiB) | release AAB ${AAB_BYTES} bytes (${AAB_MIB} MiB)"
-            {
-              echo "### Android download"
-              echo ""
-              echo "| artifact | bytes | MiB |"
-              echo "| --- | --- | --- |"
-              echo "| $(basename "$APK") (debug, installable) | ${APK_BYTES} | ${APK_MIB} |"
-              echo "| $(basename "$AAB") (release, minified) | ${AAB_BYTES} | ${AAB_MIB} |"
-            } >> "$GITHUB_STEP_SUMMARY"
-          else
-            echo "::notice title=Android download size::debug APK ${APK_BYTES} bytes (${APK_MIB} MiB) | release AAB skipped/unavailable"
-            {
-              echo "### Android download"
-              echo ""
-              echo "| artifact | bytes | MiB |"
-              echo "| --- | --- | --- |"
-              echo "| $(basename "$APK") (debug, installable) | ${APK_BYTES} | ${APK_MIB} |"
-            } >> "$GITHUB_STEP_SUMMARY"
           fi
 
       - name: Upload debug APK
@@ -260,19 +174,6 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
 
-      - name: Upload build logs on failure
-        if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: android-build-logs
-          path: |
-            gradle.log
-            release.log
-          if-no-files-found: ignore
-          retention-days: 7
-
-      # Email Gateway build-status notification: fires on every completed run so the
-      # admin inbox has a continuous audit trail of every CI build (pass or fail).
       - name: Notify Email Gateway (build status)
         if: always()
         env:
