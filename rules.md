@@ -83,4 +83,4 @@ Whenever you create, modify, or update any feature, screen, ViewModel method, or
 - Room DB: Retain `UserEntity`, `OrderEntity`, `AuditLogEntity`, and `NotificationEntity` definitions.
 
 ---
-*Last Updated: 2026-11-18* • *Version: v2.6.4.0.0.107 (Build 260400107)*
+*Last Updated: 2026-11-18* • *Version: v2.6.4.0.0.108 (Build 260400108)*
