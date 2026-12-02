@@ -16133,22 +16133,13 @@ fun AddCustomerDialog(viewModel: MainViewModel, onDismiss: () -> Unit) {
 }
 
 @Composable
+@Composable
 fun AdminCustomerCard(customer: UserEntity, orders: List<OrderEntity>, viewModel: MainViewModel) {
-    val context = LocalContext.current
-
-    val customerOrders = remember(orders, customer.email) {
-        orders.filter { it.customerEmail == customer.email || it.customerName == customer.name }
-    }
-
-    val ordersPlaced = customerOrders.size
-    val ordersCanceled = customerOrders.count {
-        it.status.contains("Cancel", ignoreCase = true) || it.status.contains("Reject", ignoreCase = true)
-    }
-
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .testTag("admin_customer_card_${customer.email}"),
+            .testTag("admin_customer_card_${customer.id}")
+        ,
         colors = CardDefaults.cardColors(containerColor = Color.White),
         border = BorderStroke(1.dp, Color(0xFFE2E8F0)),
         shape = RoundedCornerShape(16.dp),
@@ -16159,172 +16150,24 @@ fun AdminCustomerCard(customer: UserEntity, orders: List<OrderEntity>, viewModel
                 .fillMaxWidth()
                 .padding(16.dp)
         ) {
+            // Only show user number - no personal data
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    // Profile picture: show Google photo if available, else generic icon
-                    if (!customer.profilePictureUri.isNullOrBlank()) {
-                        androidx.compose.foundation.Image(
-                            painter = coil.compose.rememberAsyncImagePainter(
-                                model = customer.profilePictureUri,
-                                error = painterResource(id = R.drawable.ic_launcher_foreground)
-                            ),
-                            contentDescription = "${customer.name} profile photo",
-                            modifier = Modifier
-                                .size(44.dp)
-                                .clip(CircleShape)
-                                .border(2.dp, ZyphuelBluePrimary, CircleShape),
-                            contentScale = ContentScale.Crop
-                        )
-                    } else {
-                        Box(
-                            modifier = Modifier
-                                .size(44.dp)
-                                .background(Color(0xFF10B981).copy(alpha = 0.1f), CircleShape),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Icon(
-                                imageVector = Icons.Filled.Person,
-                                contentDescription = null,
-                                tint = Color(0xFF10B981),
-                                modifier = Modifier.size(24.dp)
-                            )
-                        }
-                    }
-                    Column {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(6.dp)
-                        ) {
-                            Text(
-                                text = customer.name,
-                                style = MaterialTheme.typography.titleMedium.copy(
-                                    fontWeight = FontWeight.Bold,
-                                    color = ZyphuelBlueDark
-                                )
-                            )
-                            // Auth Provider Badge
-                            val isGoogleUser = customer.authProvider.equals("Google", ignoreCase = true)
-                            Surface(
-                                color = if (isGoogleUser) Color(0xFF34A853).copy(alpha = 0.15f) else Color(0xFF94A3B8).copy(alpha = 0.15f),
-                                shape = RoundedCornerShape(6.dp)
-                            ) {
-                                Text(
-                                    text = if (isGoogleUser) "Google" else "Email",
-                                    style = MaterialTheme.typography.labelSmall.copy(
-                                        color = if (isGoogleUser) Color(0xFF1E7E34) else Color(0xFF64748B),
-                                        fontWeight = FontWeight.Bold,
-                                        fontSize = 9.sp
-                                    ),
-                                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
-                                )
-                            }
-                        }
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(4.dp)
-                        ) {
-                            Icon(Icons.Filled.Email, contentDescription = "Registered Email", tint = ZyphuelBluePrimary, modifier = Modifier.size(14.dp))
-                            Text(
-                                text = customer.email,
-                                style = MaterialTheme.typography.bodySmall.copy(
-                                    color = ZyphuelBluePrimary,
-                                    fontWeight = FontWeight.Bold
-                                )
-                            )
-                        }
-                        // Join date
-                        val joinDate = remember(customer.createdAt) {
-                            java.text.SimpleDateFormat("dd MMM yyyy", java.util.Locale.US).format(java.util.Date(customer.createdAt))
-                        }
-                        Text(
-                            text = "Joined: $joinDate",
-                            style = MaterialTheme.typography.labelSmall.copy(
-                                color = Color.Gray,
-                                fontSize = 10.sp
-                            )
-                        )
-                    }
-                }
-
-                Surface(
-                    color = Color(0xFF10B981).copy(alpha = 0.15f),
-                    shape = RoundedCornerShape(8.dp)
+                Box(
+                    modifier = Modifier
+                        .background(Color(0xFF10B981), RoundedCornerShape(8.dp))
+                        .padding(horizontal = 10.dp, vertical = 4.dp)
                 ) {
                     Text(
-                        text = "Registered Customer",
-                        style = MaterialTheme.typography.labelSmall.copy(
-                            color = Color(0xFF047857),
-                            fontWeight = FontWeight.Bold
-                        ),
-                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                        text = "CUSTOMER #${customer.id}",
+                        color = Color.White,
+                        fontWeight = FontWeight.Bold,
+                        style = MaterialTheme.typography.labelMedium
                     )
                 }
-            }
-
-            Spacer(modifier = Modifier.height(12.dp))
-            HorizontalDivider(color = Color.LightGray.copy(alpha = 0.3f))
-            Spacer(modifier = Modifier.height(12.dp))
-
-            // Order Statistics Grid: Phone, Orders Placed, Orders Canceled
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Column {
-                    Text("Phone Number", style = MaterialTheme.typography.labelSmall.copy(color = Color.Gray))
-                    Text(
-                        text = if (customer.phoneNumber.isBlank()) "Not provided" else customer.phoneNumber,
-                        style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Bold, color = ZyphuelBlueDark)
-                    )
-                }
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text("Orders Placed", style = MaterialTheme.typography.labelSmall.copy(color = Color.Gray))
-                    Text(
-                        text = "$ordersPlaced Placed",
-                        style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Bold, color = ZyphuelBluePrimary)
-                    )
-                }
-                Column(horizontalAlignment = Alignment.End) {
-                    Text("Orders Canceled", style = MaterialTheme.typography.labelSmall.copy(color = Color.Gray))
-                    Text(
-                        text = "$ordersCanceled Canceled",
-                        style = MaterialTheme.typography.bodySmall.copy(
-                            fontWeight = FontWeight.Bold,
-                            color = if (ordersCanceled > 0) Color.Red else Color.Gray
-                        )
-                    )
-                }
-            }
-
-            Spacer(modifier = Modifier.height(12.dp))
-
-            // Action Row: Send Email Notification to Registered Email (Read-Only Email Protection)
-            Button(
-                onClick = {
-                    viewModel.dispatchRealtimeEmail(
-                        recipientEmail = customer.email,
-                        subject = "⚡ Zyphuel - Registered Customer Status Alert",
-                        body = "Hello ${customer.name},\n\nThis is a status verification alert for your registered account (${customer.email}).\nTotal Orders Placed: $ordersPlaced\nTotal Orders Canceled: $ordersCanceled\n\nThank you for choosing Zyphuel!"
-                    )
-                    Toast.makeText(context, "Notification email sent to ${customer.email}", Toast.LENGTH_SHORT).show()
-                },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .testTag("send_customer_email_btn_${customer.email}"),
-                shape = RoundedCornerShape(10.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = ZyphuelBluePrimary)
-            ) {
-                Icon(Icons.Filled.Send, contentDescription = null, modifier = Modifier.size(16.dp), tint = Color.White)
-                Spacer(modifier = Modifier.width(6.dp))
-                Text("Send Email Alert", color = Color.White, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelMedium)
             }
         }
     }
@@ -16343,7 +16186,7 @@ fun AdminRiderCard(rider: UserEntity, viewModel: MainViewModel) {
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .testTag("admin_rider_card_${rider.email}"),
+            .testTag("admin_rider_card_${rider.riderNumber ?: 1}"),
         colors = CardDefaults.cardColors(containerColor = Color.White),
         border = BorderStroke(1.dp, Color(0xFFE2E8F0)),
         shape = RoundedCornerShape(16.dp),
@@ -16367,7 +16210,7 @@ fun AdminRiderCard(rider: UserEntity, viewModel: MainViewModel) {
                         .padding(horizontal = 10.dp, vertical = 4.dp)
                 ) {
                     Text(
-                        text = "RIDER #$riderSeqNum • $riderSeqId",
+                        text = "RIDER #{$rider.riderNumber ?: 1}",
                         color = Color.White,
                         fontWeight = FontWeight.Bold,
                         style = MaterialTheme.typography.labelMedium
