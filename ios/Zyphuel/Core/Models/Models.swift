@@ -411,111 +411,7 @@ enum ServiceCatalog {
         ]
     )
 
-    private static let autoRepair = ServiceCategory(
-        id: "auto_repair", name: "Auto Repair & Care",
-        summary: "Expert diagnosis, engine, brakes & maintenance",
-        symbolName: "wrench.and.screwdriver.fill", sortOrder: 2,
-        availability: .available, isActive: false,
-        items: [
-            item("gen_inspection", "auto_repair", "General Inspection", 1500, "Check", "45 mins", "GENERAL SERVICE"),
-            item("gen_preventive", "auto_repair", "Preventive Maintenance", 2500, "Service", "60 mins", "GENERAL SERVICE"),
-            item("gen_scheduled", "auto_repair", "Scheduled Service", 3500, "Service", "90 mins", "GENERAL SERVICE"),
-            item("eng_oil_change", "auto_repair", "Engine Oil Change", 1200, "Service", "25 mins", "ENGINE"),
-            item("eng_tuning", "auto_repair", "Engine Tuning", 2800, "Tuning", "60 mins", "ENGINE"),
-            item("brk_pads", "auto_repair", "Brake Pad Replacement", 2200, "Axle", "45 mins", "BRAKES"),
-            item("susp_wheel_alignment", "auto_repair", "Wheel Alignment", 1800, "Car", "40 mins", "SUSPENSION & STEERING"),
-            item("elec_diag", "auto_repair", "Electrical Diagnostics", 1800, "Diagnosis", "45 mins", "ELECTRICAL"),
-            item("ac_gas", "auto_repair", "AC Refrigerant Service", 3800, "Recharge", "45 mins", "AC & COOLING"),
-            item("bike_general", "auto_repair", "Bike General Service", 950, "Package", "45 mins", "BIKE SERVICES"),
-            item("car_general", "auto_repair", "Car General Service", 4500, "Package", "90 mins", "CAR SERVICES")
-        ]
     )
-
-    private static let roadside = ServiceCategory(
-        id: "roadside_assistance", name: "Roadside Assistance",
-        summary: "24/7 emergency SOS, jump start, flat tyre & towing",
-        symbolName: "exclamationmark.triangle.fill", sortOrder: 3,
-        availability: .available, isActive: false,
-        items: [
-            emergency("sos_fuel", "Fuel Emergency", 2000, "Delivery", "10-15 mins", "Rapid SOS"),
-            emergency("sos_flat_tyre", "Flat Tyre", 1200, "Assistance", "15-20 mins", "24/7 SOS"),
-            emergency("sos_jump_start", "Battery Jump Start", 1000, "Jump", "10-15 mins", "Instant Boost"),
-            emergency("sos_battery_replace", "Battery Replacement", 1500, "Install", "20-30 mins", nil),
-            emergency("sos_wont_start", "Vehicle Won't Start", 1500, "Diagnosis", "15-25 mins", nil),
-            emergency("sos_minor_repair", "Minor Roadside Repair", 1800, "Repair", "20-30 mins", nil),
-            emergency("sos_towing", "Towing", 4500, "Tow", "20-35 mins", "Flatbed Tow"),
-            emergency("sos_recovery", "Vehicle Recovery", 6000, "Recovery", "30-45 mins", nil),
-            emergency("sos_lockout", "Lockout Assistance", 2000, "Unlock", "15-25 mins", nil),
-            emergency("sos_mech_help", "Emergency Mechanical Help", 2200, "Dispatch", "15-25 mins", nil)
-        ]
-    )
-
-    private static let autoDetailing = ServiceCategory(
-        id: "auto_detailing", name: "Auto Care & Detailing",
-        summary: "Car & bike wash, interior cleaning, wax & ceramic",
-        symbolName: "sparkles", sortOrder: 4, availability: .available, isActive: false,
-        items: [
-            item("wash_car", "auto_detailing", "Car Wash", 1200, "Wash", "40 mins", "WASH"),
-            item("wash_bike", "auto_detailing", "Bike Wash", 500, "Wash", "25 mins", "WASH"),
-            item("detail_interior_clean", "auto_detailing", "Interior Cleaning", 3500, "Service", "75 mins", "CLEANING"),
-            item("detail_full", "auto_detailing", "Full Detailing", 8500, "Package", "180 mins", "DETAILING", badge: "Best Value"),
-            item("detail_wax", "auto_detailing", "Wax", 2500, "Coat", "45 mins", "POLISH & WAX"),
-            item("detail_ceramic", "auto_detailing", "Ceramic Coating", 28000, "Package", "360 mins", "COATINGS", badge: "9H Quartz")
-        ]
-    )
-
-    private static let tyres = ServiceCategory(
-        id: "tyres_wheels", name: "Tyres & Wheels",
-        summary: "Puncture repair, replacement, balancing & rotation",
-        symbolName: "circle.dashed", sortOrder: 5, availability: .available, isActive: false,
-        items: [
-            item("tyre_puncture", "tyres_wheels", "Tyre Puncture", 600, "Puncture", "20 mins", "REPAIR", badge: "Quick Fix"),
-            emergency("tyre_emergency_repair", "Emergency Tyre Repair", 1000, "Repair", "15 mins", "SOS Priority", category: "tyres_wheels"),
-            item("tyre_replacement", "tyres_wheels", "Tyre Replacement", 1200, "Tyre", "35 mins", "REPLACEMENT"),
-            item("tyre_rotation", "tyres_wheels", "Tyre Rotation", 1200, "Set", "30 mins", "MAINTENANCE"),
-            item("tyre_balancing", "tyres_wheels", "Wheel Balancing", 1500, "Set", "40 mins", "MAINTENANCE"),
-            item("tyre_alignment", "tyres_wheels", "Wheel Alignment", 1800, "Car", "40 mins", "MAINTENANCE")
-        ]
-    )
-
-    private static let battery = ServiceCategory(
-        id: "battery_services", name: "Battery Services",
-        summary: "Jump start, testing, replacement & fresh battery delivery",
-        symbolName: "battery.100percent.bolt", sortOrder: 6, availability: .available, isActive: false,
-        items: [
-            emergency("bat_jump_start", "Battery Jump Start", 1000, "Jump", "15 mins", "SOS Quick Jump", category: "battery_services"),
-            item("bat_testing", "battery_services", "Battery Testing", 500, "Test", "15 mins", "SERVICE"),
-            item("bat_replacement", "battery_services", "Battery Replacement", 1000, "Installation", "30 mins", "REPLACEMENT", badge: "Doorstep Install"),
-            item("bat_car", "battery_services", "Car Battery", 14500, "Unit", "30 mins", "PRODUCTS"),
-            item("bat_bike", "battery_services", "Bike Battery", 3200, "Unit", "20 mins", "PRODUCTS")
-        ]
-    )
-
-    private static let lubricants = ServiceCategory(
-        id: "lubricants_fluids", name: "Lubricants & Fluids",
-        summary: "Engine oil, transmission fluid, coolant & filters",
-        symbolName: "drop.fill", sortOrder: 7, availability: .available, isActive: false,
-        items: [
-            item("lub_engine_oil", "lubricants_fluids", "Engine Oil", 4200, "4L Can", "30 mins", "OILS"),
-            item("lub_motorcycle_oil", "lubricants_fluids", "Motorcycle Oil", 1100, "1L Bottle", "20 mins", "OILS"),
-            item("lub_coolant", "lubricants_fluids", "Coolant", 1400, "3L Bottle", "25 mins", "FLUIDS"),
-            item("lub_brake_fluid", "lubricants_fluids", "Brake Fluid", 750, "500ml", "20 mins", "FLUIDS"),
-            item("lub_oil_filters", "lubricants_fluids", "Oil Filters", 950, "Item", "20 mins", "FILTERS")
-        ]
-    )
-
-    private static let ev = ServiceCategory(
-        id: "ev_services", name: "EV Services",
-        summary: "Mobile EV charging, station finder & EV assistance",
-        symbolName: "bolt.car.fill", sortOrder: 8, availability: .available, isActive: false,
-        items: [
-            item("ev_charging", "ev_services", "EV Charging", 3500, "Boost", "30 mins", "CHARGING", badge: "Mobile DC Boost"),
-            item("ev_station_finder", "ev_services", "Charging Station Finder", 0, "Free", "Instant", "NAVIGATION"),
-            emergency("ev_emergency_assist", "Emergency EV Assistance", 5500, "Rescue", "25 mins", nil, category: "ev_services"),
-            item("ev_battery_diag", "ev_services", "EV Battery Diagnostics", 4500, "Scan", "40 mins", "DIAGNOSTICS")
-        ]
-    )
-
     private static let fleet = ServiceCategory(
         id: "fleet_business", name: "Fleet & Business",
         summary: "Bulk fuel, recurring corporate delivery & fleet tracking",
@@ -525,8 +421,6 @@ enum ServiceCatalog {
             item("fleet_contract", "fleet_business", "Corporate Contract", 0, "Quote", "Scheduled", "B2B")
         ]
     )
-
-
 
     private static func item(
         _ id: String, _ category: String, _ name: String, _ price: Double,
