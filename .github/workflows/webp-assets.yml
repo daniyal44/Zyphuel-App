@@ -1,0 +1,111 @@
+name: WebP Asset Validation
+
+on:
+  push:
+    paths:
+      - 'images/**'
+      - 'scripts/convert_images_to_webp.py'
+      - 'docs/IMAGE_WEBP_MASTER_PROMPT.md'
+      - '.github/workflows/webp-assets.yml'
+  pull_request:
+    paths:
+      - 'images/**'
+      - 'scripts/convert_images_to_webp.py'
+      - 'docs/IMAGE_WEBP_MASTER_PROMPT.md'
+      - '.github/workflows/webp-assets.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate-webp-assets:
+    name: Validate WebP-only image assets
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install Pillow
+        run: python -m pip install --quiet Pillow
+
+      - name: Verify images/ contains only valid WebP files
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          from PIL import Image
+
+          root = Path("images")
+          forbidden = {".png", ".jpg", ".jpeg", ".ico", ".bmp", ".tif", ".tiff"}
+          files = [p for p in root.rglob("*") if p.is_file()]
+          bad_format = [p for p in files if p.suffix.lower() in forbidden]
+          webps = [p for p in files if p.suffix.lower() == ".webp"]
+
+          errors = []
+          if bad_format:
+              errors.append("Non-WebP images remain: " + ", ".join(str(p) for p in bad_format))
+          if not webps:
+              errors.append("No .webp files found under images/")
+
+          for path in webps:
+              if path.stat().st_size <= 0:
+                  errors.append(f"Empty WebP: {path}")
+                  continue
+              header = path.read_bytes()[:12]
+              if header[:4] != b"RIFF" or header[8:12] != b"WEBP":
+                  errors.append(f"Invalid WebP signature: {path}")
+                  continue
+              try:
+                  with Image.open(path) as image:
+                      image.verify()
+              except Exception as exc:
+                  errors.append(f"Unreadable WebP: {path} ({exc})")
+
+          print(f"Checked {len(webps)} WebP files.")
+          if errors:
+              for error in errors:
+                  print(f"::error title=WebP asset check::{error}")
+              raise SystemExit(1)
+          print("All images are valid WebP files; no PNG/JPG/ICO originals remain.")
+          PY
+
+      - name: Verify code references point to .webp, not old formats
+        run: |
+          python - <<'PY'
+          import re
+          from pathlib import Path
+
+          roots = [Path("app/src"), Path("ios/Zyphuel")]
+          extra = [
+              Path("index.html"),
+              Path("SEOManager.js"),
+              Path("WEBSITE_SEO_MANAGER.jsx"),
+              Path("WEBSITE_SEO_AEO_GEO_META_TAGS.html"),
+          ]
+          files = [p for root in roots if root.exists() for p in root.rglob("*") if p.is_file()]
+          files += [p for p in extra if p.exists()]
+
+          pattern = re.compile(r"images/[^\s\"'()<>]+?\.(?:png|jpe?g|ico)\b", re.I)
+          problems = []
+          for path in files:
+              if path.suffix.lower() not in {".kt", ".swift", ".js", ".jsx", ".ts", ".tsx", ".html", ".json", ".xml", ".yml", ".yaml"}:
+                  continue
+              try:
+                  text = path.read_text(encoding="utf-8", errors="ignore")
+              except OSError:
+                  continue
+              for match in pattern.finditer(text):
+                  problems.append(f"{path}: {match.group(0)}")
+
+          if problems:
+              for problem in problems:
+                  print(f"::error title=Old image reference::{problem}")
+              raise SystemExit(1)
+          print("No code references to old image formats under images/.")
+          PY
