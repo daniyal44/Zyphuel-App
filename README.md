@@ -26,13 +26,14 @@
 ```text
 =================================================================================================================ZYPHUEL REAL-TIME TRADING-STYLE CODEBASE VELOCITY & MOVEMENT TERMINAL
 Engine: Dynamic Code Churn • Push Cadence Intervals • Scale of Change Classification (Major vs. Minor Shifts)
-=================================================================================================================APP VERSION: v2.6.4.0.0.115 (Build 260400115)   | TOTAL COMMITS: 268   | ACTIVE CODING DAYS: 58
-CODE CHURN : +122,326 / -48,534 lines  | GROSS IMPACT : 170,860 lines | MAJOR SHIFTS: 87 (32%)
-PUSH CADENCE: Avg ~14.5h per push     | FASTEST INTERVAL: 0m      | MAX COOLDOWN: 10.6d
+=================================================================================================================APP VERSION: v2.6.4.0.0.115 (Build 260400115)   | TOTAL COMMITS: 269   | ACTIVE CODING DAYS: 58
+CODE CHURN : +123,933 / -49,189 lines  | GROSS IMPACT : 173,122 lines | MAJOR SHIFTS: 88 (33%)
+PUSH CADENCE: Avg ~14.4h per push     | FASTEST INTERVAL: 0m      | MAX COOLDOWN: 10.6d
 MOMENTUM   : ▲ BULLISH ACCELERATION     | OPERATING GATE: Mon-Thu 8am-8pm, Fri 8am-1pm, Sat-Sun 10am-6pm PKT
 ------------------------------------------------------------------------------------------------------------------------
 SHA      DATE & TIME       INTERVAL  CHURN METER  SCALE OF CHANGE CHURN (+/-)    MOMENTUM TREND    COMMIT SUMMARY
 ------------------------------------------------------------------------------------------------------------------------
+d1a265c  2026-12-05 17:29  +6.5h     ██████████   MAJOR SHIFT     +1607/-655     ▲ BULLISH SURGE   chore: direct push update - Sat 12/05/20
 daa8193  2026-12-05 05:58  +17.0h    ███░░░░░░░   MINOR SHIFT     +18/-18        ◄ CONSOLIDATION   chore(dashboard): auto-update code-based
 15cf8b7  2026-12-04 12:55  +13.2h    ███░░░░░░░   MINOR SHIFT     +19/-19        ◄ CONSOLIDATION   chore(dashboard): auto-update code-based
 68ad162  2026-12-03 23:44  +1.2d     ███░░░░░░░   MINOR SHIFT     +14/-14        ◄ CONSOLIDATION   chore(dashboard): auto-update code-based
@@ -42,7 +43,6 @@ d4ffcf2  2026-12-02 13:15  +22m      ██████████   MAJOR SHIF
 8d13234  2026-12-02 07:53  Immediate ███░░░░░░░   MINOR SHIFT     +17/-17        ◄ CONSOLIDATION   chore(dashboard): auto-update code-based
 cc740cc  2026-12-02 12:55  +10.6h    ██████░░░░   MODERATE SHIFT  +0/-106        ▼ PRUNING/CLEANUP Remove unused iOS ServiceCategory consta
 b437a02  2026-12-01 21:18  Immediate ███░░░░░░░   MINOR SHIFT     +19/-19        ◄ CONSOLIDATION   chore(dashboard): auto-update code-based
-7cb4e37  2026-12-02 02:19  +35m      ██████████   MAJOR SHIFT     +19/-346       ▲ BULLISH SURGE   Permanently remove Water/LPG Gas and EV 
 =================================================================================================================```
 
 #### 📊 Dynamic Codebase Churn & Velocity Chart (Mermaid Vector Rendering)
@@ -51,8 +51,8 @@ xychart-beta
     title "Zyphuel Codebase Velocity & Change Magnitude (Daily Movement & Churn Trend)"
     x-axis ["08-11", "09-01", "09-08", "09-17", "10-03", "10-24", "11-08", "11-13", "11-18", "11-23", "11-28", "12-03", "12-05"]
     y-axis "Lines Changed (Gross Churn)" 0 --> 5000
-    bar [11, 3745, 665, 523, 1775, 2502, 753, 40, 333, 3877, 38, 28, 36]
-    line [11, 3971, 2162, 1800, 1729, 2506, 1656, 2400, 1939, 1720, 167, 1365, 515]
+    bar [11, 3745, 665, 523, 1775, 2502, 753, 40, 333, 3877, 38, 28, 2298]
+    line [11, 3971, 2162, 1800, 1729, 2506, 1656, 2400, 1939, 1720, 167, 1365, 1420]
 ```
 
 #### 🌿 Architectural Milestone Progression
@@ -85,13 +85,13 @@ gitGraph
 | :--- | :--- | :--- |
 | 🚀 **App Version** | **v2.6.4.0.0.115** | Production Build `260400115` |
 | 🛡️ **Target Android SDK** | **Android 15/16 Ready** | API Level `36` |
-| 📦 **Total Lifetime Commits** | **268 Commits** | Inception (<font color="#10b981"><b>2026-08-11</b></font>) to Present (<font color="#10b981"><b>2026-12-05</b></font>) |
-| 🔄 **Total Codebase Churn** | **+122,326 / -48,534** | Net Delta: `+73,792` lines across codebase |
-| ⚖️ **Shift Magnitude Ratio** | **87 Major • 32 Moderate • 149 Minor** | `32%` Major Architectural Shifts |
-| ⏱️ **Push Cadence & Intervals** | **~14.5h Active Cadence** | Min: `0m` • Max Cooldown: `10.6d` |
+| 📦 **Total Lifetime Commits** | **269 Commits** | Inception (<font color="#10b981"><b>2026-08-11</b></font>) to Present (<font color="#10b981"><b>2026-12-05</b></font>) |
+| 🔄 **Total Codebase Churn** | **+123,933 / -49,189** | Net Delta: `+74,744` lines across codebase |
+| ⚖️ **Shift Magnitude Ratio** | **88 Major • 32 Moderate • 149 Minor** | `33%` Major Architectural Shifts |
+| ⏱️ **Push Cadence & Intervals** | **~14.4h Active Cadence** | Min: `0m` • Max Cooldown: `10.6d` |
 | 📈 **Movement Momentum** | **▲ BULLISH EXPANSION** | High-velocity momentum across sprints |
 | 📅 **Total Active Coding Days** | **58 Days** | `4.6` Avg Commits / Active Day |
-| ⚡ **Latest Verified Push** | `daa8193` (<font color="#10b981"><b>2026-12-05</b></font> `05:58`) | `chore(dashboard): auto-update code-based enginee` |
+| ⚡ **Latest Verified Push** | `d1a265c` (<font color="#10b981"><b>2026-12-05</b></font> `17:29`) | `chore: direct push update - Sat 12/05/2026 17:29` |
 | 🟢 **Operational Delivery Gate** | **Mon–Thu 8am–8pm, Fri 8am–1pm, Sat–Sun 10am–6pm PKT** | Tiered Rates (Rs. 300–400), 15L Cap, Silent +Rs. 5/L Markup |
 
 <details>
@@ -101,15 +101,15 @@ gitGraph
 | Month | Commits | % Share | Churn (+/-) | Velocity Meter | Shift Classification | Sprint Focus & Core Milestones |
 | :--- | :---: | :---: | :---: | :--- | :--- | :--- |
 | <font color="#10b981"><b>August 2026</b></font> | `8` | **3.0%** | `+37,630 / -1,506` | `███████░░░░░` | 4 Major / 1 Minor | 🚀 **Genesis & Architecture**: Core Android MVP, Multi-Role Auth (Customer/Rider/Admin), Room DB v11 & Initial Fuel Dispatch |
-| <font color="#10b981"><b>September 2026</b></font> | `50` | **18.7%** | `+30,575 / -11,572` | `████████░░░░` | 28 Major / 9 Minor | 🔥 **Marketplace & Telematics**: 10-Category Catalog, Live Rider GPS Telematics, Dual SMTP Email Gateway, PDF Invoices & Interactive Tour |
-| <font color="#10b981"><b>October 2026</b></font> | `34` | **12.7%** | `+9,912 / -4,281` | `███░░░░░░░░░` | 14 Major / 16 Minor | ⚡ **Security & Operating Gate**: Secret Hardening, Tiered Delivery Fees (300-400 PKR), Silent OGRA Markup, Operating Hours Gate & Code-Based Graph |
-| <font color="#10b981"><b>November 2026</b></font> | `132` | **49.3%** | `+39,731 / -27,665` | `████████████` | 28 Major / 97 Minor | Sprint evolution & features |
-| <font color="#10b981"><b>December 2026</b></font> | `44` | **16.4%** | `+4,478 / -3,510` | `█░░░░░░░░░░░` | 13 Major / 26 Minor | Sprint evolution & features |
+| <font color="#10b981"><b>September 2026</b></font> | `50` | **18.6%** | `+30,575 / -11,572` | `████████░░░░` | 28 Major / 9 Minor | 🔥 **Marketplace & Telematics**: 10-Category Catalog, Live Rider GPS Telematics, Dual SMTP Email Gateway, PDF Invoices & Interactive Tour |
+| <font color="#10b981"><b>October 2026</b></font> | `34` | **12.6%** | `+9,912 / -4,281` | `███░░░░░░░░░` | 14 Major / 16 Minor | ⚡ **Security & Operating Gate**: Secret Hardening, Tiered Delivery Fees (300-400 PKR), Silent OGRA Markup, Operating Hours Gate & Code-Based Graph |
+| <font color="#10b981"><b>November 2026</b></font> | `132` | **49.1%** | `+39,731 / -27,665` | `████████████` | 28 Major / 97 Minor | Sprint evolution & features |
+| <font color="#10b981"><b>December 2026</b></font> | `45` | **16.7%** | `+6,085 / -4,165` | `██░░░░░░░░░░` | 14 Major / 26 Minor | Sprint evolution & features |
 
 ##### 📅 1W Weekly Velocity & Momentum Breakdown
 | Week | Commits | Active Days | Churn (+/-) | Velocity Meter | Shift Breakdown | Momentum Trend |
 | :--- | :---: | :---: | :---: | :--- | :--- | :--- |
-| <font color="#10b981"><b>2026-W50</b></font> | `1` | `1 days` | `+18/-18` | `█░░░░░░░░░` | 0 Major, 1 Minor | **▲ ACTIVE EXPANSION** |
+| <font color="#10b981"><b>2026-W50</b></font> | `2` | `1 days` | `+1625/-673` | `█░░░░░░░░░` | 1 Major, 1 Minor | **▲ ACTIVE EXPANSION** |
 | <font color="#10b981"><b>2026-W49</b></font> | `46` | `7 days` | `+4515/-3547` | `██░░░░░░░░` | 13 Major, 28 Minor | **▲ ACTIVE EXPANSION** |
 | <font color="#10b981"><b>2026-W48</b></font> | `9` | `7 days` | `+1525/-2558` | `█░░░░░░░░░` | 1 Major, 8 Minor | **▲ ACTIVE EXPANSION** |
 | <font color="#10b981"><b>2026-W47</b></font> | `35` | `7 days` | `+5549/-2643` | `██░░░░░░░░` | 14 Major, 21 Minor | **▲ ACTIVE EXPANSION** |
@@ -119,7 +119,7 @@ gitGraph
 ##### 📅 1D Daily Push Cadence & Incline/Decline Trends (Recent 12 Active Days)
 | Date | Commits | Churn (+/-) | Velocity Meter | Shift Scale Breakdown | Timing of Pushes | Movement Trend |
 | :--- | :---: | :---: | :--- | :--- | :--- | :--- |
-| <font color="#10b981"><b>2026-12-05</b></font> | `1` | `+18/-18` | `█░░░░░░░░░` | 0 Major, 0 Mod, 1 Min | At `05:58` | **▼ CONSOLIDATION** |
+| <font color="#10b981"><b>2026-12-05</b></font> | `2` | `+1625/-673` | `█░░░░░░░░░` | 1 Major, 0 Mod, 1 Min | From `05:58` to `17:29` | **▲ BULLISH SURGE** |
 | <font color="#10b981"><b>2026-12-04</b></font> | `1` | `+19/-19` | `█░░░░░░░░░` | 0 Major, 0 Mod, 1 Min | At `12:55` | **▼ CONSOLIDATION** |
 | <font color="#10b981"><b>2026-12-03</b></font> | `1` | `+14/-14` | `█░░░░░░░░░` | 0 Major, 0 Mod, 1 Min | At `23:44` | **▼ CONSOLIDATION** |
 | <font color="#10b981"><b>2026-12-02</b></font> | `13` | `+733/-1357` | `█░░░░░░░░░` | 4 Major, 4 Mod, 5 Min | From `00:42` to `20:02` | **◄ ACCUMULATION** |
