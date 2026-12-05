@@ -25,24 +25,26 @@
 
 | Area | Old (before 2026-12-05) | New (2026-12-05) |
 |---|---|---|
-| Pump markup | `PUMP_RATE_MARKUP = 0.00` / iOS `0.00` | `5.00` / iOS `5.00` |
-| Displayed Petrol | Rs. 310.00/L | Rs. 315.00/L |
-| Displayed Diesel | Rs. 341.00/L | Rs. 346.00/L |
-| Displayed High-Octane | Rs. 348.00/L | Rs. 353.00/L |
+| Pump markup | App added `5.00` on top of website's already-final price | App `0.00`; website keeps `5.00` |
+| Website base | 310/341/348 | 312/331/345 (04-Dec-2026 JSON) |
+| Website final / app display | 322/341/355 (double markup) | **317.00 / 336.00 / 350.00** |
+| Search-engine JSON-LD | 315/346/353 | **317/336/350** |
+| Cache migration | v13 base-rate cache | v14 transforms old base cache to final once |
 | Offline cache | Fallback constants could overwrite fresh cache | Only live fetches persist; cache never regressed |
 | Reconnect | Waited for next periodic run | Immediate sync on network restore |
 | Startup | Fuel sync launched before price StateFlows existed | Moved after initialization; safer Firestore timestamp parse |
 | Notifications | Sent on every worker run | Honours the admin interval |
 | Android launch | Duplicate WorkManager/network triggers | Deduplicated startup work |
 
+- **Double-markup root cause**: the website (`zyphuel-react`) already adds Rs. 5.00/L (`base + 5`). The app parsed the displayed final price and added another Rs. 5.00, producing 322/341/355. Fixed by using the website's `fuelPricesLive.json` base + one website markup, or `/order` final prices as-is.
 - **Offline access**: Android persists the last live authorized-website rates in SharedPreferences `zyphuel_prices`; iOS persists the same keys in UserDefaults. A failed or partial fetch never overwrites a valid cache, so prices remain visible without a connection.
 - **Automatic resync**: Added `FuelPriceConnectivityMonitor` (Android `NetworkCallback` → unique throttled WorkManager job) and `FuelPriceSyncManager` (iOS `NWPathMonitor` + 4-hour loop). A restored connection triggers an immediate fetch instead of waiting for the periodic interval.
-- **Non-destructive cache migration**: `PRICE_CACHE_VERSION` (now 13) only seeds missing/invalid values; existing cached rates survive app updates. Startup no longer writes fallback constants over fresh cached prices or pushes them to Firestore.
+- **Non-destructive cache migration**: `PRICE_CACHE_VERSION` (now 14) transforms the old base-rate cache to final website prices once and seeds missing/invalid values; existing data is never deleted.
 - **iOS parity fix**: Added the previously missing `FuelPriceSyncManager.swift` referenced by `AppState`; `SystemConfigService` now starts from cached rates and persists Firestore snapshots.
-- **Tooling/docs**: Rewrote `scripts/sync_fuel_prices.py` to use the authorized website only (`--fetch|--check|--set`), updated `sync_fuel_prices.bat`, `CLAUDE.md`, `FEATURES_DOCUMENTATION.md`, the fuel-price CI paths, and added `docs/12_FUEL_PRICE_SYNC_AND_OFFLINE_CACHE.md`.
-- **Website/SEO price parity (2026-12-05)**: replaced the fake `"price": "0.00"` structured-data entry with real fuel offers (Petrol Rs. 315.00, Diesel Rs. 346.00, High-Octane Rs. 353.00) in `index.html`, `SEOManager.js`, `WEBSITE_SEO_MANAGER.jsx`, `WEBSITE_SEO_AEO_GEO_META_TAGS.html`, and the in-app Google Indexing/GEO schema cards. Removed stale LPG/water copy and added a no-JavaScript price block for crawlers.
-- **No fake seed prices**: `CategoryRepository` now initializes the fuel catalog from the last cached/live website rates + Rs. 5 markup, so raw 310/341/348 seed values cannot appear in search/category cards.
-- **Source policy unchanged**: `https://zyphuel.netlify.app/order` remains the only authorized source; Shell/PSO/aggregators remain prohibited.
+- **Tooling/docs**: Rewrote `scripts/sync_fuel_prices.py`, updated `sync_fuel_prices.bat`, `CLAUDE.md`, `FEATURES_DOCUMENTATION.md`, the fuel-price CI paths, and added `docs/12_FUEL_PRICE_SYNC_AND_OFFLINE_CACHE.md` + `docs/FUEL_PRICE_COMPARISON.md`.
+- **Website/SEO price parity (2026-12-05)**: SEO offers now use the website's exact final prices (Petrol Rs. 317.00, Diesel Rs. 336.00, High-Octane Rs. 350.00) in `index.html`, `SEOManager.js`, `WEBSITE_SEO_MANAGER.jsx`, `WEBSITE_SEO_AEO_GEO_META_TAGS.html`, and the in-app Google Indexing/GEO schema cards. Removed stale LPG/water copy and added a no-JavaScript price block for crawlers.
+- **No fake seed prices**: `CategoryRepository` initializes the fuel catalog from the final cached/live website prices (317/336/350); no raw 310/341/348 seed can appear.
+- **Source policy unchanged**: the authorized Zyphuel website (`/order` and its `fuelPricesLive.json`) remains the only source; Shell/PSO/aggregators remain prohibited.
 
 ## Version 0.0.0.0.0.103 (Release Build 103) — <font color="#10b981"><b>2026-11-23 PKT</b></font>
 

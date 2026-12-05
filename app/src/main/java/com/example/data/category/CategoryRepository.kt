@@ -29,19 +29,20 @@ class CategoryRepository(private val context: Context) {
         loadSavedCategoryOverrides()
 
         // Seed the fuel catalog with the customer pump rate immediately, using the
-        // last live/cached website rates. This prevents raw seed values (310/341/348)
-        // from appearing as a fake price before the first network sync completes.
+        // last live/cached website rates. Old v13 caches stored BASE rates and could
+        // show 310/341/348; if the cached value is lower than the final fallback we
+        // use the current final website fallback instead.
         try {
             syncLiveFuelPrices(
-                petrol = pricePrefs.getFloat(
+                petrol = finalCachedPrice(
                     com.example.data.AuthorizedFuelPriceService.KEY_PETROL,
                     com.example.data.AuthorizedFuelPriceService.VERIFIED_PETROL_PRICE
                 ),
-                diesel = pricePrefs.getFloat(
+                diesel = finalCachedPrice(
                     com.example.data.AuthorizedFuelPriceService.KEY_DIESEL,
                     com.example.data.AuthorizedFuelPriceService.VERIFIED_DIESEL_PRICE
                 ),
-                octane = pricePrefs.getFloat(
+                octane = finalCachedPrice(
                     com.example.data.AuthorizedFuelPriceService.KEY_HIGH_OCTANE,
                     com.example.data.AuthorizedFuelPriceService.VERIFIED_HIGH_OCTANE_PRICE
                 )
@@ -49,6 +50,11 @@ class CategoryRepository(private val context: Context) {
         } catch (e: Exception) {
             DebugLogger.w("CategoryRepository", "Initial fuel pump price sync failed: ${e.message}")
         }
+    }
+
+    private fun finalCachedPrice(key: String, fallback: Float): Float {
+        val cached = pricePrefs.getFloat(key, fallback)
+        return if (cached in 150f..600f && cached >= fallback - 0.5f) cached else fallback
     }
 
     private fun loadSavedCategoryOverrides() {

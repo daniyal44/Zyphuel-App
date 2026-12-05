@@ -1,6 +1,6 @@
 # 02. Customer Order Placing & Operating Hours Gate Documentation ⛽
 
-**Last Updated:** <font color="#10b981"><b>2026-10-09</b></font> • **Application Version:** <font color="#10b981"><b>2.6.4.0.0.115 (Build 260400115)</b></font>
+**Last Updated:** <font color="#10b981"><b>2026-10-09</b></font> • **Application Version:** <font color="#10b981"><b>2.6.4.0.0.116 (Build 260400116)</b></font>
 
 ## 📌 Category
 **Customer Commerce & Order Management Engine**
@@ -37,7 +37,7 @@ Enforced in [`FeeConstants.kt`](file:///d:/Games/New%20folder-web/Claude/app/src
 ---
 
 ## ⛽ Fuel Types & Silent OGRA Pump Markup (<font color="#10b981"><b>2026-12-05</b></font>)
-- **Markup Constant**: `PUMP_RATE_MARKUP = 5.00` (Rs./Litre) — added once to every authorized-website base rate (Petrol 310 + 5 = 315, Diesel 341 + 5 = 346, High-Octane 348 + 5 = 353). *Old value (before 2026-12-05): 0.00.*
+- **Markup Constants**: the authorized website applies `WEBSITE_PUMP_MARKUP = 5.00` (base 312/331/345 → final **317 / 336 / 350**). The app uses `PUMP_RATE_MARKUP = 0.00` and displays those final prices as-is, so the Rs. 5.00/L is never added twice. *Corrected 2026-12-05: previous app-side +5 caused 322/341/355.*
 - **Silent Background Math**: Only the final pump rate is shown across UI screens without debug or surcharge labels.
 - **Available Products**:
   - **Super Euro-V Petrol**: Retail pump rate calculated dynamically.

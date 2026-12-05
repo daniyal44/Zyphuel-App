@@ -828,21 +828,21 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    // Authorized website base rates (https://zyphuel.netlify.app/order):
-    // Petrol 310.00, Diesel 341.00, High-Octane 348.00.
-    // Effective 10 November 2026 (verified against authorized website).
-    // FeeConstants.PUMP_RATE_MARKUP = Rs. 5.00 is added once for the customer pump rate.
-    // Change (2026-12-05): markup 0.00 -> 5.00; final rates 315 / 346 / 353.
+    // Final customer prices published by the authorized website:
+    // Petrol 317.00, Diesel 336.00, High-Octane 350.00
+    // (website base 312/331/345 + website's own Rs. 5.00/L markup).
+    // The app displays these values as-is; app-side PUMP_RATE_MARKUP is 0.00
+    // to prevent double counting. Updated 2026-12-05.
     // These defaults are only shown until the first live fetch/observation completes.
     // On app startup, we immediately fetch from the authorized website to ensure
     // prices are always current, even before Firestore listener attaches.
-    private val _petrolPrice = MutableStateFlow(sharedPrefs.getFloat("petrol", 310.00f))
+    private val _petrolPrice = MutableStateFlow(sharedPrefs.getFloat("petrol", 317.00f))
     val petrolPrice = _petrolPrice.asStateFlow()
 
-    private val _dieselPrice = MutableStateFlow(sharedPrefs.getFloat("diesel", 341.00f))
+    private val _dieselPrice = MutableStateFlow(sharedPrefs.getFloat("diesel", 336.00f))
     val dieselPrice = _dieselPrice.asStateFlow()
 
-    private val _highOctanePrice = MutableStateFlow(sharedPrefs.getFloat("high_octane", 348.00f))
+    private val _highOctanePrice = MutableStateFlow(sharedPrefs.getFloat("high_octane", 350.00f))
     val highOctanePrice = _highOctanePrice.asStateFlow()
 
     // --- Retail Petrol Pump Rates (Base OGRA Rate + Rs. 5.00/L Petrol Pump Margin/Markup) ---
@@ -865,7 +865,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private val pricePrefsListener = android.content.SharedPreferences.OnSharedPreferenceChangeListener { prefs, key ->
         when (key) {
             "petrol" -> {
-                val v = prefs.getFloat("petrol", 310.00f)
+                val v = prefs.getFloat("petrol", 317.00f)
                 if (v > 0f && v != _petrolPrice.value) {
                     _petrolPrice.value = v
                     repository.categoryRepository.syncLiveFuelPrices(v, _dieselPrice.value, _highOctanePrice.value)
@@ -873,7 +873,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 }
             }
             "diesel" -> {
-                val v = prefs.getFloat("diesel", 341.00f)
+                val v = prefs.getFloat("diesel", 336.00f)
                 if (v > 0f && v != _dieselPrice.value) {
                     _dieselPrice.value = v
                     repository.categoryRepository.syncLiveFuelPrices(_petrolPrice.value, v, _highOctanePrice.value)
@@ -881,7 +881,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 }
             }
             "high_octane" -> {
-                val v = prefs.getFloat("high_octane", 348.00f)
+                val v = prefs.getFloat("high_octane", 350.00f)
                 if (v > 0f && v != _highOctanePrice.value) {
                     _highOctanePrice.value = v
                     repository.categoryRepository.syncLiveFuelPrices(_petrolPrice.value, _dieselPrice.value, v)
@@ -1202,31 +1202,27 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             DebugLogger.e("MainViewModel", "evaluateOutdatedAppVersion failed: ${e.message}", e)
         }
 
-        // ── Fuel Price Cache Seeding (additive, never destructive) ──
-        // A valid cached price always wins. Defaults are seeded only when the cache is
-        // missing or corrupt, so an offline launch after an app update keeps the last
-        // synced rates instead of regressing to hardcoded values.
+        // ── Fuel Price Cache Migration (additive/transformative, never destructive) ──
+        // v13 and earlier cached the website BASE rate and added Rs. 5 at display time.
+        // v14 stores the website's FINAL price (base + Rs. 5) and displays it as-is.
         try {
-            val PRICE_CACHE_VERSION = 13
+            val PRICE_CACHE_VERSION = 14
             val cachedVersion = sharedPrefs.getInt("price_cache_version", 0)
-            val cachedPetrol = sharedPrefs.getFloat("petrol", 0f)
-            val cachedDiesel = sharedPrefs.getFloat("diesel", 0f)
-            val cachedOctane = sharedPrefs.getFloat("high_octane", 0f)
-            val cacheValid = cachedPetrol in 150f..600f &&
-                cachedDiesel in 150f..600f && cachedOctane in 150f..600f
 
             if (cachedVersion < PRICE_CACHE_VERSION) {
-                val editor = sharedPrefs.edit().putInt("price_cache_version", PRICE_CACHE_VERSION)
-                if (!cacheValid) {
-                    editor.putFloat("petrol", 310.00f)
-                        .putFloat("diesel", 341.00f)
-                        .putFloat("high_octane", 348.00f)
-                        .putString("last_sync_time", "Website Rates (Default)")
-                }
-                editor.apply()
+                // v13 cached base rates (310/341/348) and added Rs. 5 at display time.
+                // v14 stores the website's final prices directly; seed the current
+                // final values and let the live fetch update them immediately.
+                sharedPrefs.edit()
+                    .putInt("price_cache_version", PRICE_CACHE_VERSION)
+                    .putFloat("petrol", 317.00f)
+                    .putFloat("diesel", 336.00f)
+                    .putFloat("high_octane", 350.00f)
+                    .putString("last_sync_time", "Website Rates (Final)")
+                    .apply()
                 DebugLogger.i(
                     "MainViewModel",
-                    "Price cache v$PRICE_CACHE_VERSION applied (preserved existing=$cacheValid)"
+                    "Price cache v$PRICE_CACHE_VERSION migrated to final website prices (317/336/350)"
                 )
             }
         } catch (e: Exception) {
@@ -1234,9 +1230,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
 
         // Always read from SharedPreferences (now guaranteed to be current defaults or live data)
-        _petrolPrice.value = sharedPrefs.getFloat("petrol", 310.00f)
-        _dieselPrice.value = sharedPrefs.getFloat("diesel", 341.00f)
-        _highOctanePrice.value = sharedPrefs.getFloat("high_octane", 348.00f)
+        _petrolPrice.value = sharedPrefs.getFloat("petrol", 317.00f)
+        _dieselPrice.value = sharedPrefs.getFloat("diesel", 336.00f)
+        _highOctanePrice.value = sharedPrefs.getFloat("high_octane", 350.00f)
         _lastPriceSyncTime.value = sharedPrefs.getString("last_sync_time", "Website Rates") ?: "Website Rates"
 
         // Startup website sync — delayed until every price StateFlow above exists.
@@ -4567,9 +4563,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             } catch (e: Exception) {
                 e.printStackTrace()
                 // Fallback: last good local cache
-                val cachedPetrol = sharedPrefs.getFloat("petrol", 310.00f)
-                val cachedDiesel = sharedPrefs.getFloat("diesel", 341.00f)
-                val cachedOctane = sharedPrefs.getFloat("high_octane", 348.00f)
+                val cachedPetrol = sharedPrefs.getFloat("petrol", 317.00f)
+                val cachedDiesel = sharedPrefs.getFloat("diesel", 336.00f)
+                val cachedOctane = sharedPrefs.getFloat("high_octane", 350.00f)
                 _petrolPrice.value = cachedPetrol
                 _dieselPrice.value = cachedDiesel
                 _highOctanePrice.value = cachedOctane

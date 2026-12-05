@@ -30,23 +30,27 @@ object FeeConstants {
     const val FUEL_DELIVERY_FEE = 300.0
 
     /**
-     * Retail pump markup applied on top of the stored authorized-website rate.
+     * The authorized website already publishes FINAL customer prices
+     * (base + Rs. 5.00/L). The app must display those values as-is, so the
+     * additional app-side markup is 0.00 to prevent double counting.
      *
-     * Customer requirement (2026-12-05): Rs. 5.00/L on Petrol, Diesel and
-     * High-Octane. Old value: 0.00 (before 2026-12-05). The website rate is the
-     * base; the customer-facing pump rate is `base + 5.00`.
-     *
-     * Formula: finalRate = authorizedWebsiteRate + Rs. 5.00
+     * Website markup (applied by the website, not the app): Rs. 5.00/L.
+     * Change (2026-12-05): app-side markup 5.00 -> 0.00 to fix the
+     * website/app/search-engine price mismatch.
      */
-    const val PUMP_RATE_MARKUP = 5.00
-    const val PUMP_RATE_MARKUP_FLOAT = 5.00f
+    const val PUMP_RATE_MARKUP = 0.00
+    const val PUMP_RATE_MARKUP_FLOAT = 0.00f
+
+    /** Markup already included in the authorized website's final prices. */
+    const val WEBSITE_PUMP_MARKUP = 5.00
+    const val WEBSITE_PUMP_MARKUP_FLOAT = 5.00f
 
     /**
-     * Petrol Pump Retail Margin (Rs. 5.00/L) applied to every fuel type.
+     * Petrol Pump Retail Margin (Rs. 5.00/L) included in website prices.
      * Kept as a display alias for notifications and receipts.
      */
-    const val PETROL_PUMP_MARKUP = PUMP_RATE_MARKUP
-    const val PETROL_PUMP_MARKUP_FLOAT = PUMP_RATE_MARKUP_FLOAT
+    const val PETROL_PUMP_MARKUP = WEBSITE_PUMP_MARKUP
+    const val PETROL_PUMP_MARKUP_FLOAT = WEBSITE_PUMP_MARKUP_FLOAT
 
     // Compatibility aliases
     const val PETROL_PUMP_RATE_SURCHARGE = PUMP_RATE_MARKUP
@@ -63,7 +67,7 @@ object FeeConstants {
 
     /**
      * Computes the final petrol pump price.
-     * Formula: finalRate = authorizedWebsiteRate + Rs. 5.00
+     * Formula: finalRate = authorizedWebsiteRate (already includes Rs. 5.00/L)
      */
     fun getPumpRate(basePrice: Double, serviceType: String?): Double {
         return if (isPumpRateApplicable(serviceType)) basePrice + PUMP_RATE_MARKUP else basePrice

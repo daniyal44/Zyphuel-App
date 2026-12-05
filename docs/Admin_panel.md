@@ -1,6 +1,6 @@
 # Zyphuel Application - Admin Panel Documentation (`docs/Admin_panel.md`)
 
-> **Current App Version:** `2.6.4.0.0.115 (Build 260400115)`  
+> **Current App Version:** `2.6.4.0.0.116 (Build 260400116)`  
 > **Last Synchronized:** <font color="#10b981"><b>2026-10-09</b></font>  
 > **Status:** <font color="#10b981"><b>Production Verified (100% Tests Passing)</b></font>
 
@@ -16,10 +16,10 @@ The Admin Panel serves as the central mission control hub for Zyphuel operations
 ## 2. Key Modules & Administrative Controls
 
 ### A. Centralized Fuel Pricing & OGRA Markup Engine
-- **Base Rate & Silent Markup**: Oversees official OGRA ex-depot base rates. `PUMP_RATE_MARKUP = 5.00` (2026-12-05; previously `0.00`) adds Rs. 5.00/L once to each authorized-website base rate for:
-  - Super Euro-V Petrol (310 + 5 = 315/L)
-  - Euro-V Diesel (341 + 5 = 346/L)
-  - High-Octane 97 (348 + 5 = 353/L)
+- **Base Rate & Markup**: The authorized website applies Rs. 5.00/L (`WEBSITE_PUMP_MARKUP = 5.00`): base 312/331/345 → final **317 / 336 / 350**. App-side `PUMP_RATE_MARKUP = 0.00`; the app displays the website's final prices as-is for:
+  - Super Euro-V Petrol (317/L)
+  - Euro-V Diesel (336/L)
+  - High-Octane 97 (350/L)
 - **Auto-Broadcast Schedule Configurator**:
   - Sets the exact hour interval after which fuel price update notifications automatically broadcast to all users (1h, 2h, 4h, 6h, 12h, 24h).
   - Integrates directly with `FuelPriceWorker` WorkManager.

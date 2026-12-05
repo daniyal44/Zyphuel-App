@@ -5,10 +5,14 @@ import Foundation
 enum PricingEngine {
 
     static let maxLiters = 15
-    /// Customer requirement (2026-12-05): Rs. 5.00/L markup on Petrol, Diesel
-    /// and High-Octane. Old value: 0.00 (before 2026-12-05). The authorized
-    /// website rate is the base; the customer-facing pump rate is `base + 5.00`.
-    static let pumpRateMarkup = 5.00
+    /// The authorized website already publishes FINAL customer prices
+    /// (base + Rs. 5.00/L). The app must display them as-is, so the
+    /// app-side markup is 0.00 to prevent double counting.
+    /// Change (2026-12-05): 5.00 -> 0.00.
+    static let pumpRateMarkup = 0.00
+
+    /// Markup already included in the authorized website's final prices.
+    static let websitePumpMarkup = 5.00
     static let baseDeliveryFee = 300.00
 
     /// Volume → delivery fee tiers. `upTo` is inclusive.

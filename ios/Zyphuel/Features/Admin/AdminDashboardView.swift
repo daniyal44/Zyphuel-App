@@ -576,11 +576,11 @@ private struct AdminRatesTab: View {
             VStack(alignment: .leading, spacing: 9) {
                 SectionHeader(title: "Live authorized website rates",
                               subtitle: "Retail rates published on zyphuel.netlify.app/order")
-                LabeledField(label: "Super Euro-V Petrol", placeholder: "310.00", text: $petrol,
+                LabeledField(label: "Super Euro-V Petrol", placeholder: "317.00", text: $petrol,
                              keyboard: .decimalPad)
-                LabeledField(label: "High-Speed Diesel", placeholder: "341.00", text: $diesel,
+                LabeledField(label: "High-Speed Diesel", placeholder: "336.00", text: $diesel,
                              keyboard: .decimalPad)
-                LabeledField(label: "High-Octane 97", placeholder: "348.00", text: $octane,
+                LabeledField(label: "High-Octane 97", placeholder: "350.00", text: $octane,
                              keyboard: .decimalPad)
             }
             .zyphuelCard()

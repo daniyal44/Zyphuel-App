@@ -198,19 +198,20 @@ jobs:
             fi
           fi
 
-      - name: Verify PUMP_RATE_MARKUP is 5.00
+      - name: Verify app markup is 0.00 (website already adds Rs. 5.00)
         run: |
           set -euo pipefail
           FEE_FILE="app/src/main/java/com/example/util/FeeConstants.kt"
           if [ ! -f "$FEE_FILE" ]; then
-            echo "::warning title=FeeConstants missing::${FEE_FILE} not found — skipping PUMP_RATE_MARKUP check"
+            echo "::warning title=FeeConstants missing::${FEE_FILE} not found — skipping markup check"
             exit 0
           fi
           grep "PUMP_RATE_MARKUP" "$FEE_FILE" || true
-          if grep -Eq 'PUMP_RATE_MARKUP[[:space:]]*=[[:space:]]*5\.00' "$FEE_FILE"; then
-            echo "::notice title=Markup check::PUMP_RATE_MARKUP = 5.00 confirmed"
+          if grep -Eq 'PUMP_RATE_MARKUP[[:space:]]*=[[:space:]]*0\.00' "$FEE_FILE" &&
+             grep -Eq 'WEBSITE_PUMP_MARKUP[[:space:]]*=[[:space:]]*5\.00' "$FEE_FILE"; then
+            echo "::notice title=Markup check::app markup 0.00, website markup 5.00 confirmed"
           else
-            echo "::error title=Markup mismatch::PUMP_RATE_MARKUP is not 5.00 in ${FEE_FILE}"
+            echo "::error title=Markup mismatch::app markup must be 0.00 and website markup 5.00 in ${FEE_FILE}"
             exit 1
           fi
 

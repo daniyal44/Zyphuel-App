@@ -1,6 +1,6 @@
 # Zyphuel Application - Features Documentation (`docs/Feature.md`)
 
-**Last Updated:** <font color="#10b981"><b>2026-10-09</b></font> • **Application Version:** <font color="#10b981"><b>2.6.4.0.0.115 (Build 260400115)</b></font>
+**Last Updated:** <font color="#10b981"><b>2026-10-09</b></font> • **Application Version:** <font color="#10b981"><b>2.6.4.0.0.116 (Build 260400116)</b></font>
 
 ---
 
@@ -18,7 +18,7 @@
 ---
 
 ## 2. Standardized Silent Pump Rate Markup Constant (<font color="#10b981"><b>2026-12-05</b></font>)
-- **Markup Constant**: `FeeConstants.PUMP_RATE_MARKUP = 5.00` (Rs./Litre) — added once to each authorized-website base rate (`finalRate = authorizedWebsiteRate + 5.00`). Old value before 2026-12-05: `0.00`.
+- **Markup Constants**: website `WEBSITE_PUMP_MARKUP = 5.00` (base 312/331/345 → final **317/336/350**); app `PUMP_RATE_MARKUP = 0.00` so the final website price is displayed as-is. *Corrected 2026-12-05: the earlier app-side +5 double-counted the website markup.*
 - **Silent Background Processing**: The math runs silently in the background; UI screens, dialogs, cards, and tax invoices display strictly the final pump rate without debug labels or surcharge annotations.
 
 ---

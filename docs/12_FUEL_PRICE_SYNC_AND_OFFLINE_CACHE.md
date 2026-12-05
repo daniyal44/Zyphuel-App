@@ -12,18 +12,19 @@ Shell, PSO, Fuel Track Mate and third-party aggregators are prohibited and are n
 contacted. They are JavaScript SPAs that return empty HTML to server-side requests and
 are not a dependable integration target.
 
-Authorized website base rates. The customer-facing pump rate adds Rs. 5.00/L to each
-(`FeeConstants.PUMP_RATE_MARKUP` / iOS `PricingEngine.pumpRateMarkup = 5.00`):
+The website publishes a self-hosted JSON (base rates) and renders final prices with its
+own Rs. 5.00/L markup (`WEBSITE_PUMP_MARKUP = 5.00`). The app displays those final
+prices as-is (`PUMP_RATE_MARKUP = 0.00`).
 
-| Fuel | Website base | Customer pump rate |
+| Fuel | Website base (JSON) | Website final / app display |
 |---|---|---|
-| Petrol (Premier Euro 5) | Rs. 310.00/L | Rs. 315.00/L |
-| Diesel (Hi-Cetane Euro 5) | Rs. 341.00/L | Rs. 346.00/L |
-| High-Octane (Euro 5) | Rs. 348.00/L | Rs. 353.00/L |
+| Petrol (Premier Euro 5) | Rs. 312.00/L | Rs. 317.00/L |
+| Diesel (Hi-Cetane Euro 5) | Rs. 331.00/L | Rs. 336.00/L |
+| High-Octane (Euro 5) | Rs. 345.00/L | Rs. 350.00/L |
 
-**Change history (2026-12-05):** `PUMP_RATE_MARKUP` changed from `0.00` to `5.00` on
-Android and iOS, per the customer requirement to charge Rs. 5.00/L on all three fuels.
-The website rates remain the unmodified base values in the cache and Firestore.
+**Change history (2026-12-05):** the app originally added a second Rs. 5.00/L, producing
+322/341/355. That double markup was removed: the website owns the markup, and the app
+now mirrors the website's final 317/336/350 exactly.
 
 ## Offline-first behaviour
 
@@ -71,7 +72,7 @@ sync_fuel_prices.bat
 python scripts/sync_fuel_prices.py --check
 
 # Manual values (all three required, range 150–600)
-python scripts/sync_fuel_prices.py --set 310.00 341.00 348.00
+python scripts/sync_fuel_prices.py --set 317.00 336.00 350.00
 ```
 
 After a price change, bump the app version with
