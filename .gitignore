@@ -73,6 +73,10 @@ desktop/.gradle/
 .cxx
 .claude/
 
+# Image conversion work folders (never publish backups or temporary output)
+images/_originals_backup/
+images/webp_output/
+
 # Email Gateway app password (Gmail App Password) — must NEVER be public.
 # The real password is injected only at build time from:
 #   Android: SMTP_APP_PASSWORD env var / local.properties / admin-credentials.properties

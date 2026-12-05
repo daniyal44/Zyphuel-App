@@ -5,6 +5,22 @@
 
 ## Version 2.6.4.0.0.115 (Build 115) — <font color="#10b981"><b>2026-12-05 PKT</b></font>
 
+### Image asset optimization — WebP migration (2026-12-05)
+
+| Area | Old | New |
+|---|---|---|
+| Image formats | `.png`, `.jpg`, `.jpeg`, `.ico` originals | `.webp` only (quality 85, method 6) |
+| Total assets | 121 raster sources | 121 WebP files |
+| Transparency | PNG alpha mixed | RGBA preserved |
+| Orientation | Camera EXIF may rotate | Normalized via `ImageOps.exif_transpose` |
+| README logo | `company .png` (deleted path) | `images/company .webp` |
+| Collision | `fuel.png` vs `fuel.jpg` | `fuel.jpg` → `fuel.webp`; `fuel.png` → `fuel_png.webp` |
+
+- Every original was deleted only after its WebP verified as non-empty and readable.
+- Added `scripts/convert_images_to_webp.py`, `convert_images_to_webp.bat`, `delete-originals-after-webp.bat`, and `docs/IMAGE_WEBP_MASTER_PROMPT.md`.
+- `.gitignore` now excludes `images/_originals_backup/` and `images/webp_output/`.
+- Added `.github/workflows/webp-assets.yml` to fail CI if any PNG/JPG/ICO returns, if a WebP is empty/unreadable, or if app/website code references an old-format image under `images/`.
+
 ### Fuel price offline cache & automatic reconnect sync (2026-12-05)
 
 | Area | Old (before 2026-12-05) | New (2026-12-05) |
