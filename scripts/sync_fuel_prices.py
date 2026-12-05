@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 """Zyphuel fuel price sync (authorized website only).
 
-The single authorized source is https://zyphuel.netlify.app/order. Shell, PSO,
-Fuel Track Mate and third-party aggregators are prohibited and are never contacted.
+The single authorized source is https://zyphuel.netlify.app/order (final displayed
+prices) and its https://zyphuel.netlify.app/fuelPricesLive.json (base rates + website
+Rs. 5.00/L markup). Shell, PSO, Fuel Track Mate and third-party aggregators are
+prohibited and are never contacted.
 
 Usage:
     python scripts/sync_fuel_prices.py --fetch          # fetch website + update files
@@ -24,22 +26,28 @@ from pathlib import Path
 
 AUTHORIZED_URL = "https://zyphuel.netlify.app/order"
 
-# Values published on the authorized website (verified 10-Nov-2026).
+# Final customer prices displayed on the authorized website (verified 2026-12-05).
+# Website base 312/331/345 + website markup 5.00 = 317/336/350.
 DEFAULT_PRICES = {
-    "petrol": 310.00,
-    "diesel": 341.00,
-    "high_octane": 348.00,
+    "petrol": 317.00,
+    "diesel": 336.00,
+    "high_octane": 350.00,
 }
 
-# Customer-facing markup added once to every fuel base rate (2026-12-05).
-PUMP_RATE_MARKUP = 5.00
+# The website already applies Rs. 5.00/L; the app adds 0.00 to avoid double markup.
+PUMP_RATE_MARKUP = 0.00
+WEBSITE_PUMP_MARKUP = 5.00
 
 # Must stay in sync on both platforms.
 MARKUP_CHECKS = [
     ("app/src/main/java/com/example/util/FeeConstants.kt",
-     r"PUMP_RATE_MARKUP\s*=\s*([\d.]+)", "Android PUMP_RATE_MARKUP"),
+     r"PUMP_RATE_MARKUP\s*=\s*([\d.]+)", "Android app markup", PUMP_RATE_MARKUP),
     ("ios/Zyphuel/Core/Pricing/PricingEngine.swift",
-     r"pumpRateMarkup\s*=\s*([\d.]+)", "iOS pumpRateMarkup"),
+     r"pumpRateMarkup\s*=\s*([\d.]+)", "iOS app markup", PUMP_RATE_MARKUP),
+    ("app/src/main/java/com/example/util/FeeConstants.kt",
+     r"WEBSITE_PUMP_MARKUP\s*=\s*([\d.]+)", "Android website markup", WEBSITE_PUMP_MARKUP),
+    ("ios/Zyphuel/Core/Pricing/PricingEngine.swift",
+     r"websitePumpMarkup\s*=\s*([\d.]+)", "iOS website markup", WEBSITE_PUMP_MARKUP),
 ]
 
 PATTERNS = {
@@ -68,9 +76,6 @@ CANONICAL_CHECKS = [
      r"defaultDieselRate\s*=\s*([\d.]+)", "diesel"),
     ("ios/Zyphuel/Core/Config/ZyphuelConfig.swift",
      r"defaultHighOctaneRate\s*=\s*([\d.]+)", "high_octane"),
-    ("test_fuel_apis.py", r'EXPECTED\s*=\s*\{[^}]*"petrol"\s*:\s*([\d.]+)', "petrol"),
-    ("test_fuel_apis.py", r'EXPECTED\s*=\s*\{[^}]*"diesel"\s*:\s*([\d.]+)', "diesel"),
-    ("test_fuel_apis.py", r'EXPECTED\s*=\s*\{[^}]*"high_octane"\s*:\s*([\d.]+)', "high_octane"),
 ]
 
 FILE_PATTERNS = ["**/*.kt", "**/*.swift", "**/*.md", "**/*.py", "**/*.bat", "**/*.yml"]
@@ -98,7 +103,7 @@ def is_skipped(path: Path) -> bool:
 
 
 def number_variants(value: float) -> dict[str, str]:
-    """Formatting variants used across Kotlin/Swift/docs, e.g. 310.00 / 310.0 / 310."""
+    """Formatting variants used across Kotlin/Swift/docs, e.g. 317.00 / 317.0 / 317."""
 
     return {
         f"{value:.2f}": f"{value:.2f}",
@@ -215,7 +220,7 @@ def check_sync() -> list[str]:
                 f"{relative}: {fuel} {value:.2f} != {DEFAULT_PRICES[fuel]:.2f}"
             )
 
-    for relative, pattern, label in MARKUP_CHECKS:
+    for relative, pattern, label, expected in MARKUP_CHECKS:
         path = base / relative
         if not path.is_file():
             issues.append(f"{relative}: missing")
@@ -223,9 +228,9 @@ def check_sync() -> list[str]:
         match = re.search(pattern, path.read_text(encoding="utf-8", errors="ignore"))
         if not match:
             issues.append(f"{relative}: {label} not found")
-        elif abs(float(match.group(1)) - PUMP_RATE_MARKUP) > 0.001:
+        elif abs(float(match.group(1)) - expected) > 0.001:
             issues.append(
-                f"{relative}: {label} {float(match.group(1)):.2f} != {PUMP_RATE_MARKUP:.2f}"
+                f"{relative}: {label} {float(match.group(1)):.2f} != {expected:.2f}"
             )
     return issues
 

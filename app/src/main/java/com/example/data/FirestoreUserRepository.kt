@@ -377,7 +377,7 @@ class FirestoreUserRepository(private val context: Context) {
                     if (error != null || snapshot == null || !snapshot.exists()) return@addSnapshotListener
                     val petrol = snapshot.getDouble("petrol")?.toFloat() ?: return@addSnapshotListener
                     val diesel = snapshot.getDouble("diesel")?.toFloat() ?: return@addSnapshotListener
-                    val highOctane = snapshot.getDouble("highOctane")?.toFloat() ?: 348.00f
+                    val highOctane = snapshot.getDouble("highOctane")?.toFloat() ?: 350.00f
                     // `updatedAt` may be a millisecond Long (Android/iOS worker) or a
                     // Firestore Timestamp (iOS push). Never let a type mismatch throw
                     // inside this listener and crash the app at launch.

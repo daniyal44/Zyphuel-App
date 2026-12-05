@@ -18876,23 +18876,23 @@ private fun GoogleIndexingTab(context: android.content.Context) {
     {
       "@type": "Offer",
       "name": "Super Euro-V Petrol Delivery",
-      "price": "315.00",
+      "price": "317.00",
       "priceCurrency": "PKR"
     },
     {
       "@type": "Offer",
       "name": "High-Speed Diesel Delivery",
-      "price": "346.00",
+      "price": "336.00",
       "priceCurrency": "PKR"
     },
     {
       "@type": "Offer",
       "name": "High-Octane 97 Delivery",
-      "price": "353.00",
+      "price": "350.00",
       "priceCurrency": "PKR"
     }
   ],
-  "description": "On-demand fuel delivery for Petrol (Rs. 315.00/L), Diesel (Rs. 346.00/L), and High-Octane (Rs. 353.00/L) in Lahore & global cities."
+  "description": "On-demand fuel delivery for Petrol (Rs. 317.00/L), Diesel (Rs. 336.00/L), and High-Octane (Rs. 350.00/L) in Lahore & global cities."
 }"""
 
     Column(
@@ -19312,7 +19312,7 @@ fun FcmConsoleDialog(
                                 Text("⚡ Petrol Drop", fontSize = 11.sp, maxLines = 1)
                             }
                             Button(
-                                onClick = { viewModel.simulateFcmPriceDropAlert("High Octane 97", 348.00f, 345.00f) },
+                                onClick = { viewModel.simulateFcmPriceDropAlert("High Octane 97", 350.00f, 347.00f) },
                                 colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFD97706)),
                                 contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
                                 modifier = Modifier.weight(1f)
@@ -19497,30 +19497,30 @@ private fun GeoAndOnPageTab(context: android.content.Context) {
     {
       "@type": "Offer",
       "name": "Super Euro-V Petrol Delivery",
-      "price": "315.00",
+      "price": "317.00",
       "priceCurrency": "PKR"
     },
     {
       "@type": "Offer",
       "name": "High-Speed Diesel Delivery",
-      "price": "346.00",
+      "price": "336.00",
       "priceCurrency": "PKR"
     },
     {
       "@type": "Offer",
       "name": "High-Octane 97 Delivery",
-      "price": "353.00",
+      "price": "350.00",
       "priceCurrency": "PKR"
     }
   ],
-  "description": "On-demand doorstep mobile fuel delivery for Petrol (Rs. 315.00/L), Diesel (Rs. 346.00/L), and High-Octane (Rs. 353.00/L) in Lahore & global cities."
+  "description": "On-demand doorstep mobile fuel delivery for Petrol (Rs. 317.00/L), Diesel (Rs. 336.00/L), and High-Octane (Rs. 350.00/L) in Lahore & global cities."
 }"""
 
     val llmTxt = """# Zyphuel Knowledge Base (/llms.txt)
 Title: Zyphuel Fuel Delivery
 Entity: On-Demand Mobile Fuel Logistics Service
 Locations: Lahore, Islamabad, Karachi, Pakistan
-Services: Super Euro-V Petrol (Rs. 315.00/L), High Speed Diesel (Rs. 346.00/L), High Octane 97 (Rs. 353.00/L)
+Services: Super Euro-V Petrol (Rs. 317.00/L), High Speed Diesel (Rs. 336.00/L), High Octane 97 (Rs. 350.00/L)
 Key Feature: Real-time authorized-website price integration, offline price cache, Bowser GPS tracking, touchless biometric checkout, 15L doorstep safety cap.
 API Endpoint: https://zyphuel.com/api/v1/fuel-rates"""
 

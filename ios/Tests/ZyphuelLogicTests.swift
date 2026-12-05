@@ -20,27 +20,27 @@ final class PricingEngineTests: XCTestCase {
         XCTAssertEqual(PricingEngine.deliveryFee(liters: 16), 400)
     }
 
-    func testPumpMarkupIsFivePerLitre() {
-        // Rs. 5.00/L markup on Petrol, Diesel and High-Octane.
-        XCTAssertEqual(PricingEngine.pumpRate(base: 330.00, serviceType: "Super Euro-V Petrol"),
-                       335.00, accuracy: 0.0001)
+    func testPumpMarkupIsZeroBecauseWebsitePricesAreFinal() {
+        // The website already adds Rs. 5.00/L; the app must not add it again.
+        XCTAssertEqual(PricingEngine.pumpRate(base: 317.00, serviceType: "Super Euro-V Petrol"),
+                       317.00, accuracy: 0.0001)
         XCTAssertEqual(PricingEngine.pumpRate(base: 336.00, serviceType: "High-Speed Diesel"),
-                       341.00, accuracy: 0.0001)
-        XCTAssertEqual(PricingEngine.pumpRate(base: 348.00, serviceType: "High-Octane (RON 97)"),
-                       353.00, accuracy: 0.0001)
+                       336.00, accuracy: 0.0001)
+        XCTAssertEqual(PricingEngine.pumpRate(base: 350.00, serviceType: "High-Octane (RON 97)"),
+                       350.00, accuracy: 0.0001)
         // Non-fuel services are never marked up.
         XCTAssertEqual(PricingEngine.pumpRate(base: 1500, serviceType: "General Inspection"), 1500)
     }
 
     func testPriceBreakdownForTenLitres() throws {
         let breakdown = try PricingEngine.price(
-            baseRate: 328.00, liters: 10, serviceType: "Super Euro-V Petrol"
+            baseRate: 317.00, liters: 10, serviceType: "Super Euro-V Petrol"
         )
-        // Base 328.00 + Rs. 5.00 markup = 333.00/L.
-        XCTAssertEqual(breakdown.unitPrice, 333.00, accuracy: 0.0001)
-        XCTAssertEqual(breakdown.subtotal, 3330.00, accuracy: 0.01)
+        // Website final price is used as-is.
+        XCTAssertEqual(breakdown.unitPrice, 317.00, accuracy: 0.0001)
+        XCTAssertEqual(breakdown.subtotal, 3170.00, accuracy: 0.01)
         XCTAssertEqual(breakdown.deliveryFee, 300, accuracy: 0.0001)
-        XCTAssertEqual(breakdown.total, 3630.00, accuracy: 0.01)
+        XCTAssertEqual(breakdown.total, 3470.00, accuracy: 0.01)
     }
 
     func testPriceRejectsOverLimitAndZero() {
@@ -73,9 +73,9 @@ final class PricingEngineTests: XCTestCase {
     // Android `MainViewModel` fallbacks instead of showing 0.
     func testFuelRateFallbacksMatchAndroidDefaults() {
         let fallback = FuelRates.fallback
-        XCTAssertEqual(fallback.petrol, 310.00, accuracy: 0.0001)
-        XCTAssertEqual(fallback.diesel, 341.00, accuracy: 0.0001)
-        XCTAssertEqual(fallback.highOctane, 348.00, accuracy: 0.0001)
+        XCTAssertEqual(fallback.petrol, 317.00, accuracy: 0.0001)
+        XCTAssertEqual(fallback.diesel, 336.00, accuracy: 0.0001)
+        XCTAssertEqual(fallback.highOctane, 350.00, accuracy: 0.0001)
         XCTAssertEqual(fallback.lpg, 0)
     }
 
@@ -85,9 +85,9 @@ final class PricingEngineTests: XCTestCase {
         let diesel = PricingEngine.pumpRate(base: rates.diesel, serviceType: "diesel")
         let octane = PricingEngine.pumpRate(base: rates.highOctane, serviceType: "octane")
 
-        XCTAssertEqual(petrol, 315.00, accuracy: 0.0001)
-        XCTAssertEqual(diesel, 346.00, accuracy: 0.0001)
-        XCTAssertEqual(octane, 353.00, accuracy: 0.0001)
+        XCTAssertEqual(petrol, 317.00, accuracy: 0.0001)
+        XCTAssertEqual(diesel, 336.00, accuracy: 0.0001)
+        XCTAssertEqual(octane, 350.00, accuracy: 0.0001)
 
         // A missing/denied live document must never surface as a Rs. 0/L ticker.
         for rate in [petrol, diesel, octane] {
@@ -284,12 +284,12 @@ final class CatalogTests: XCTestCase {
         let fuel = ServiceCatalog.category(id: "fuel_energy")
         XCTAssertNotNil(fuel)
         let petrol = fuel?.items.first { $0.id == "petrol_regular" }
-        XCTAssertEqual(petrol?.basePrice, 310.00)
+        XCTAssertEqual(petrol?.basePrice, 317.00)
         XCTAssertEqual(petrol?.unit, "L")
         let octane = fuel?.items.first { $0.id == "petrol_octane" }
-        XCTAssertEqual(octane?.basePrice, 348.00)
+        XCTAssertEqual(octane?.basePrice, 350.00)
         let diesel = fuel?.items.first { $0.id == "diesel_regular" }
-        XCTAssertEqual(diesel?.basePrice, 341.00)
+        XCTAssertEqual(diesel?.basePrice, 336.00)
     }
 
     func testSuperAdminRecognitionIsCaseInsensitive() {

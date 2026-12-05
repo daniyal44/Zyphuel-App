@@ -53,7 +53,7 @@ Whenever you create, modify, or update any feature, screen, ViewModel method, or
   - **15 Liters (Strict Max Limit)**: `<font color="#10b981"><b>Rs. 400.00 Delivery Fee</b></font>`
 - **Strict Maximum Volume Cap**: Fuel doorstep mobile delivery is capped at a maximum of **15 Liters** per order. Any order exceeding 15L must be prevented.
 - **Retail Pump Rate Markup**: 
-  - `PUMP_RATE_MARKUP = 0.00` — the authorized website (`https://zyphuel.netlify.app/order`) publishes final retail rates (Petrol Rs. 310.00/L, Diesel Rs. 341.00/L, High-Octane Rs. 348.00/L) that already include the Rs. 5.00/L margin. A second markup double-counted it and produced wrong displayed prices.
+  - Website applies `WEBSITE_PUMP_MARKUP = 5.00` (base 312/331/345 → final **317.00 / 336.00 / 350.00**). App `PUMP_RATE_MARKUP = 0.00`; display the website's final price as-is. Never add Rs. 5.00 twice.
   - Formula: `finalRate = authorizedWebsiteRate`.
   - Math runs silently in background; only the final pump rate is displayed to the user (no debug/markup labels).
 - **Official Delivery Operating Hours & Order Gate**: 
@@ -83,4 +83,4 @@ Whenever you create, modify, or update any feature, screen, ViewModel method, or
 - Room DB: Retain `UserEntity`, `OrderEntity`, `AuditLogEntity`, and `NotificationEntity` definitions.
 
 ---
-*Last Updated: 2026-11-18* • *Version: v2.6.4.0.0.115 (Build 260400115)*
+*Last Updated: 2026-11-18* • *Version: v2.6.4.0.0.116 (Build 260400116)*

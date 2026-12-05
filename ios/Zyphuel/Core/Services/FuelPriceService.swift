@@ -31,18 +31,25 @@ actor FuelPriceService {
     static let shared = FuelPriceService()
 
     static let authorizedUrl = URL(string: "https://zyphuel.netlify.app/order")!
+    static let liveJsonUrl = URL(string: "https://zyphuel.netlify.app/fuelPricesLive.json")!
 
-    // Verified published rates on authorized website (10-Nov-2026):
-    // Petrol: Rs. 310.00/L, Diesel: Rs. 341.00/L, High-Octane: Rs. 348.00/L
-    private let verifiedPetrolPrice = 310.0
-    private let verifiedDieselPrice = 341.0
-    private let verifiedHighOctanePrice = 348.0
+    // Final customer prices displayed on the authorized website
+    // (base 312/331/345 + website's Rs. 5.00/L markup).
+    private let verifiedPetrolPrice = 317.0
+    private let verifiedDieselPrice = 336.0
+    private let verifiedHighOctanePrice = 350.0
+    private let websiteMarkup = 5.0
 
     // MARK: - Public API
 
     /// Fetches live rates from the authorized Zyphuel website.
-    /// Falls back safely to verified rates on network/parse failure.
+    /// JSON base rates + website markup first; `/order` visible (already final)
+    /// prices second; verified constants only when both fail.
     func fetchAuthorizedPrices() async -> FuelPriceFetchResult {
+        if let live = await fetchLiveJsonPrices() {
+            return live
+        }
+
         var request = URLRequest(url: Self.authorizedUrl)
         request.setValue("Mozilla/5.0 (Zyphuel iOS Official)", forHTTPHeaderField: "User-Agent")
         request.setValue("text/html,application/xhtml+xml,*/*", forHTTPHeaderField: "Accept")
@@ -85,9 +92,51 @@ actor FuelPriceService {
             diesel: verifiedDieselPrice,
             highOctane: verifiedHighOctanePrice,
             source: "Website: zyphuel.netlify.app/order (last verified)",
-            effectiveDate: "10 November 2026 (Verified)",
+            effectiveDate: "04 December 2026 (Verified)",
             isLive: false
         )
+    }
+
+    /// Reads the website's published JSON base rates and applies the website's
+    /// Rs. 5.00/L markup once. Returns nil on any failure.
+    private func fetchLiveJsonPrices() async -> FuelPriceFetchResult? {
+        var request = URLRequest(url: Self.liveJsonUrl)
+        request.setValue("Mozilla/5.0 (Zyphuel iOS Official)", forHTTPHeaderField: "User-Agent")
+        request.setValue("application/json", forHTTPHeaderField: "Accept")
+        request.timeoutInterval = 15
+
+        do {
+            let (data, response) = try await URLSession.shared.data(for: request)
+            guard let http = response as? HTTPURLResponse, http.statusCode == 200,
+                  let root = try JSONSerialization.jsonObject(with: data) as? [String: Any],
+                  let prices = root["prices"] as? [String: Any],
+                  let petrolBase = (prices["petrol"] as? NSNumber)?.doubleValue,
+                  let dieselBase = (prices["diesel"] as? NSNumber)?.doubleValue,
+                  let octaneBase = (prices["highOctane"] as? NSNumber)?.doubleValue else {
+                return nil
+            }
+
+            let petrol = petrolBase + websiteMarkup
+            let diesel = dieselBase + websiteMarkup
+            let octane = octaneBase + websiteMarkup
+            guard petrol >= 150, petrol <= 600,
+                  diesel >= 150, diesel <= 600,
+                  octane >= 150, octane <= 600 else {
+                return nil
+            }
+
+            let updated = (root["lastUpdated"] as? String).flatMap { $0.isEmpty ? nil : $0 }
+            return FuelPriceFetchResult(
+                petrol: petrol,
+                diesel: diesel,
+                highOctane: octane,
+                source: "Website live JSON (+Rs.5/L)",
+                effectiveDate: updated.map { "Website updated \($0)" } ?? "Live website JSON",
+                isLive: true
+            )
+        } catch {
+            return nil
+        }
     }
 
     private func extractPublishedDate(from html: String) -> String? {

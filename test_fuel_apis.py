@@ -3,21 +3,28 @@ Zyphuel Authorized Fuel Price Verification
 ==========================================
 Run: python test_fuel_apis.py
 
-Fetches https://zyphuel.netlify.app/order, extracts the published petrol,
-diesel and high-octane retail rates, and verifies they match the values
-published on the authorized website (Petrol: 310.00 / Diesel: 341.00 / High-Octane: 348.00).
+Verifies that the authorized Zyphuel website is internally consistent:
+
+1. Reads the website's live JSON base rates:
+   https://zyphuel.netlify.app/fuelPricesLive.json
+2. Applies the website's own Rs. 5.00/L markup.
+3. Fetches the visible customer prices from:
+   https://zyphuel.netlify.app/order
+4. Confirms the displayed final prices match base + Rs. 5.00/L exactly.
 
 Only the authorized Zyphuel website is contacted. Fuel Track Mate, PSO,
 Shell and third-party aggregators are prohibited and never used.
 """
 
+import json
 import re
 import ssl
 import sys
 import urllib.request
 
 AUTHORIZED_URL = "https://zyphuel.netlify.app/order"
-EXPECTED = {"petrol": 310.00, "diesel": 341.00, "high_octane": 348.00}
+LIVE_JSON_URL = "https://zyphuel.netlify.app/fuelPricesLive.json"
+WEBSITE_MARKUP = 5.00
 
 PATTERNS = {
     "petrol": r"Petrol.{0,200}?Rs\.?\s*(\d{2,4}(?:\.\d{1,2})?)(?:<[^>]+>)*\s*/\s*L",
@@ -26,8 +33,6 @@ PATTERNS = {
 }
 
 ctx = ssl.create_default_context()
-ctx.check_hostname = False
-ctx.verify_mode = ssl.CERT_NONE
 
 HEADERS = {
     "User-Agent": "Mozilla/5.0 (Zyphuel Official App)",
@@ -43,21 +48,40 @@ def fetch(url):
 
 
 def main():
-    print("=" * 60)
+    print("=" * 64)
     print("  ZYPHUEL AUTHORIZED FUEL PRICE VERIFICATION")
     print("  Source: " + AUTHORIZED_URL)
-    print("=" * 60)
+    print("=" * 64)
+
+    try:
+        live = json.loads(fetch(LIVE_JSON_URL))
+        base = live["prices"]
+        expected = {
+            "petrol": float(base["petrol"]) + WEBSITE_MARKUP,
+            "diesel": float(base["diesel"]) + WEBSITE_MARKUP,
+            "high_octane": float(base["highOctane"]) + WEBSITE_MARKUP,
+        }
+        print("  Website JSON base: petrol=%.2f diesel=%.2f high_octane=%.2f"
+              % (base["petrol"], base["diesel"], base["highOctane"]))
+        print("  Website markup:    +Rs. %.2f/L" % WEBSITE_MARKUP)
+        print("  Expected display:  petrol=%.2f diesel=%.2f high_octane=%.2f"
+              % (expected["petrol"], expected["diesel"], expected["high_octane"]))
+        print("  JSON lastUpdated:  %s" % live.get("lastUpdated", "not published"))
+    except Exception as exc:
+        print("FAILED to read live JSON: %s" % exc)
+        return 1
+
     try:
         html = fetch(AUTHORIZED_URL)
     except Exception as exc:
-        print("FAILED to fetch authorized website: %s" % exc)
+        print("FAILED to fetch authorized /order page: %s" % exc)
         return 1
-    print("Response length: %d chars" % len(html))
+
+    print("  /order response length: %d chars" % len(html))
     failures = []
     for fuel, pattern in PATTERNS.items():
         match = re.search(pattern, html, re.I | re.S)
         if not match:
-            # Fallback to secondary pattern
             fallback = rf"{fuel}.{{0,300}}?Rs\.?\s*(\d{{2,4}}(?:\.\d{{1,2}})?)\s*/\s*L"
             match = re.search(fallback, html, re.I | re.S)
         if not match:
@@ -65,20 +89,22 @@ def main():
             failures.append("%s not found on authorized website" % fuel)
             continue
         value = float(match.group(1))
-        ok = abs(value - EXPECTED[fuel]) < 0.001
-        print("  %s: Rs. %.2f/L (authorized website expects %.2f) -> %s"
-              % (fuel, value, EXPECTED[fuel], "OK" if ok else "MISMATCH"))
+        ok = abs(value - expected[fuel]) < 0.001
+        print("  %s: displayed Rs. %.2f/L (expected %.2f) -> %s"
+              % (fuel, value, expected[fuel], "OK" if ok else "MISMATCH"))
         if not ok:
-            failures.append("%s: website %.2f != expected %.2f" % (fuel, value, EXPECTED[fuel]))
-    date_match = re.search(r"Last updated:?.{0,200}?(\d{1,2}\s+[A-Za-z]+\s+\d{4})", html, re.I | re.S)
-    print("  Effective date: %s" % (date_match.group(1) if date_match else "not published"))
-    print("=" * 60)
+            failures.append(
+                "%s: displayed %.2f != base %.2f + markup %.2f"
+                % (fuel, value, expected[fuel] - WEBSITE_MARKUP, WEBSITE_MARKUP)
+            )
+
+    print("=" * 64)
     if failures:
         for failure in failures:
             print("FAIL: " + failure)
         return 1
-    print("PASS: authorized website prices match the verified values")
-    print("      Petrol 310.00 / Diesel 341.00 / High-Octane 348.00")
+    print("PASS: website display = JSON base + Rs. %.2f/L markup" % WEBSITE_MARKUP)
+    print("      The app displays the same final values as-is (no second markup).")
     print("      Only the authorized Zyphuel website was contacted.")
     return 0
 

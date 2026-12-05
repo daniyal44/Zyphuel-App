@@ -1,11 +1,11 @@
 # 🚀 Zyphuel App Features & Technical Documentation
-**App Version:** `v2.6.4.0.0.115 (Build 260400115)` | **Target SDK:** `36` (Android 15/16 Ready) | **Last Updated:** <font color="#10b981"><b>2026-11-23</b></font>
+**App Version:** `v2.6.4.0.0.116 (Build 260400116)` | **Target SDK:** `36` (Android 15/16 Ready) | **Last Updated:** <font color="#10b981"><b>2026-11-23</b></font>
 
 Welcome to the complete architectural and functional guide for the **Zyphuel** Android application. This document outlines every single feature, function, database entity, and user flow from start to finish.
 
 > [!NOTE]
 > **Latest Updates (<font color="#10b981"><b>2026-12-05</b></font> — Build 115): Rs. 5.00/L pump markup, offline cache, reconnect sync and launch hardening.**
-> 1. **Pump markup changed `0.00` → `5.00`** on Android (`FeeConstants.PUMP_RATE_MARKUP`) and iOS (`PricingEngine.pumpRateMarkup`). Final customer rates: Petrol **315.00/L**, Diesel **346.00/L**, High-Octane **353.00/L** (website base 310/341/348 + Rs. 5.00).
+> 1. **Price mismatch fixed — no double markup.** The authorized website already applies `WEBSITE_PUMP_MARKUP = 5.00` (base 312/331/345 → final **317.00 / 336.00 / 350.00**). The app now uses `PUMP_RATE_MARKUP = 0.00` and displays those final website prices as-is on Android and iOS. The earlier app-side +5 produced **322/341/355** and has been removed.
 > 2. **Offline cache is non-destructive**: only live fetches are persisted; failed/partial fetches never overwrite the last good rates. Prices stay visible offline and sync immediately when the connection returns (`FuelPriceConnectivityMonitor` / `NWPathMonitor`).
 > 3. **Launch stability/performance**: startup fuel sync moved after all price StateFlows initialize; Firestore `updatedAt` is parsed safely for both numeric and Timestamp values; duplicate startup triggers removed; admin notification interval is now honored instead of notifying on every worker run.
 > 4. **Docs/scripts**: `.md`, `.py` and `.bat` files updated, including the dated old→new comparison in `changes.md`.
@@ -85,7 +85,7 @@ Below is the complete index of all **dedicated documentation files** (including 
 
 ---
 
-## 0. iOS Application — Native SwiftUI Port (v2.6.4.0.0.115)
+## 0. iOS Application — Native SwiftUI Port (v2.6.4.0.0.116)
 **Location:** [`ios/`](ios/README.md) • **Bundle ID:** `com.aistudio.zyphuel.appv2` • **Minimum iOS:** 17.0
 
 Zyphuel now ships as a native iOS app that shares the Android Firebase project, Firestore collections and business rules. It is a separate Swift codebase (not a web wrapper) under `ios/`.

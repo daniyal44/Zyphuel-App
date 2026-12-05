@@ -37,9 +37,9 @@ class FuelPriceWorker(
 
             // Last successfully synced prices. These remain the source of truth offline.
             val cached = AuthorizedFuelPriceService.readCachedPrices(sharedPrefs)
-            val oldPetrol = cached?.petrol ?: sharedPrefs.getFloat(AuthorizedFuelPriceService.KEY_PETROL, 310.00f)
-            val oldDiesel = cached?.diesel ?: sharedPrefs.getFloat(AuthorizedFuelPriceService.KEY_DIESEL, 341.00f)
-            val oldOctane = cached?.highOctane ?: sharedPrefs.getFloat(AuthorizedFuelPriceService.KEY_HIGH_OCTANE, 348.00f)
+            val oldPetrol = cached?.petrol ?: sharedPrefs.getFloat(AuthorizedFuelPriceService.KEY_PETROL, 317.00f)
+            val oldDiesel = cached?.diesel ?: sharedPrefs.getFloat(AuthorizedFuelPriceService.KEY_DIESEL, 336.00f)
+            val oldOctane = cached?.highOctane ?: sharedPrefs.getFloat(AuthorizedFuelPriceService.KEY_HIGH_OCTANE, 350.00f)
 
             // Fetch authorized website retail rates (https://zyphuel.netlify.app/order).
             // On failure this returns the cached prices marked not live.
@@ -113,8 +113,8 @@ class FuelPriceWorker(
             val octaneChanged = newOctane > 0f && abs(newOctane - oldOctane) > 0.01f
             val anyPriceChanged = petrolChanged || dieselChanged || octaneChanged
 
-            // Website rates are the base; add the Rs. 5.00/L customer markup once.
-            // Display prices therefore show the final pump rate in notifications.
+            // The authorized website already includes Rs. 5.00/L in its final prices.
+            // App markup is 0.00; display the fetched final price unchanged.
             val pumpMarkup = com.example.util.FeeConstants.PUMP_RATE_MARKUP_FLOAT
             val displayPetrol = newPetrol + pumpMarkup
             val displayDiesel = newDiesel + pumpMarkup
