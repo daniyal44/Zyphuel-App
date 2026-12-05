@@ -47,7 +47,7 @@ Test reports land in `app/build/reports/tests/testDebugUnitTest/index.html`.
 
 ### Key data flows
 
-**Fuel prices**: OGRA-set defaults (SharedPreferences `zyphuel_prices`) → overwritten by Firestore real-time listener (`system_config/fuel_rates`) → background refresh via `FuelPriceWorker` (authorized website only). Prices are permanently synchronized from the authorized Zyphuel website (`https://zyphuel.netlify.app/order`). `PRICE_CACHE_VERSION` in MainViewModel init forces cache refresh on app update/launch. All prices (Petrol Rs. 310.00/L, Diesel Rs. 341.00/L, High-Octane Rs. 348.00/L) are the final retail rates published on the authorized website; the Rs. 5.00/L margin is already included, so `PUMP_RATE_MARKUP = 0.00`.
+**Fuel prices**: SharedPreferences cache (`zyphuel_prices`) → live fetch from the authorized Zyphuel website (`https://zyphuel.netlify.app/order`) → Firestore real-time listener (`system_config/fuel_rates`) → background `FuelPriceWorker` every 4h. Only live fetches are persisted, so the last good rates stay available offline and are never regressed by a failed fetch. `FuelPriceConnectivityMonitor` (Android) and `FuelPriceSyncManager` + `NWPathMonitor` (iOS) trigger an immediate sync when connectivity returns. `PRICE_CACHE_VERSION` only seeds missing/invalid cache values; it never overwrites existing cached prices. Authorized website base rates are Petrol Rs. 310.00/L, Diesel Rs. 341.00/L, High-Octane Rs. 348.00/L; the customer-facing pump rate adds `FeeConstants.PUMP_RATE_MARKUP = Rs. 5.00/L` to each (315.00 / 346.00 / 353.00). See `docs/12_FUEL_PRICE_SYNC_AND_OFFLINE_CACHE.md`.
 
 **Authentication**: Email+password only → PBKDF2-HMAC-SHA256 hashing in `SecurityCrypto.kt` → session stored in `EncryptedSharedPreferences` via `SecureStorageManager` → optional biometric unlock. Rate-limited by `SecurityRateLimiter` (4 attempts, 5-min cooldown).
 
@@ -77,7 +77,7 @@ AGP 9.1.1, Kotlin 2.2.10, Compose BOM 2024.09.00, Room 2.7.0, Firebase BOM 34.15
 
 `MainViewModel.kt` has three `init {}` blocks: (1) security + fuel price cache init, (2) Firestore cloud sync + session restore, (3) category price sync + cross-device order sync.
 
-`AuthorizedFuelPriceService.kt` provides permanent fuel prices from the authorized Zyphuel website (`https://zyphuel.netlify.app/order`). Prices are final retail rates (inclusive of Rs. 5.00/L pump markup) with no external API calls needed.
+`AuthorizedFuelPriceService.kt` fetches prices from the authorized Zyphuel website (`https://zyphuel.netlify.app/order`) and owns the offline cache (`readCachedPrices` / `persistPrices`). Only live fetches are persisted; `FuelPriceWorker` + `FuelPriceConnectivityMonitor` refresh every 4h and immediately when connectivity returns. Prices are final retail rates (inclusive of Rs. 5.00/L pump markup) with no external API calls needed.
 
 `CategoryRepository.kt` / `CategoryModels.kt` define the service catalog (fuel types, pricing tiers). Prices are computed from base OGRA rate + `FeeConstants.PETROL_PUMP_RATE_SURCHARGE`.
 

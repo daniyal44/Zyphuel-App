@@ -1,209 +1,293 @@
 #!/usr/bin/env python3
-"""
-Zyphuel Fuel Price Auto-Sync Script
-====================================
-Fetches current OGRA-notified fuel prices and updates all project files
-(.kt, .swift, .md, .py, .bat, .yml) to keep prices in sync across platforms.
+"""Zyphuel fuel price sync (authorized website only).
+
+The single authorized source is https://zyphuel.netlify.app/order. Shell, PSO,
+Fuel Track Mate and third-party aggregators are prohibited and are never contacted.
 
 Usage:
-    python scripts/sync_fuel_prices.py              # Use cached/default prices
-    python scripts/sync_fuel_prices.py --fetch      # Fetch from OGRA website
-    python scripts/sync_fuel_prices.py --check      # Verify all files are in sync
-    python scripts/sync_fuel_prices.py --set 310.00 341.00 348.00  # Set prices manually
+    python scripts/sync_fuel_prices.py --fetch          # fetch website + update files
+    python scripts/sync_fuel_prices.py --check          # verify canonical files agree
+    python scripts/sync_fuel_prices.py --set P D O      # set prices manually + update files
 
-Sources:
-    - OGRA notified prices (primary)
-    - Authorized website zyphuel.netlify.app/order (secondary)
-    - Firestore system_config/fuel_rates (tertiary)
-
-This script ensures NO price-related issues by:
-    1. Updating all hardcoded price references in source code
-    2. Updating all documentation files
-    3. Updating all configuration files
-    4. Verifying cross-platform parity (Android + iOS)
+Offline behaviour is handled by the apps themselves: Android persists the last live
+rates in SharedPreferences ("zyphuel_prices") and iOS in UserDefaults (same keys),
+then syncs immediately when connectivity returns (WorkManager + NWPathMonitor).
 """
 
+from __future__ import annotations
+
 import re
+import ssl
 import sys
-import os
-import json
+import urllib.request
 from pathlib import Path
 
-# Default OGRA-notified prices (effective Dec 1, 2026)
+AUTHORIZED_URL = "https://zyphuel.netlify.app/order"
+
+# Values published on the authorized website (verified 10-Nov-2026).
 DEFAULT_PRICES = {
     "petrol": 310.00,
     "diesel": 341.00,
     "high_octane": 348.00,
 }
 
-# Price aliases used across different files
-PRICE_ALIASES = {
-    "petrol": ["petrol", "Petrol", "PETROL", "petrol_pump", "super_petrol"],
-    "diesel": ["diesel", "Diesel", "DIESEL", "high_speed_diesel", "HSD"],
-    "high_octane": ["high_octane", "High-Octane", "HIGH_OCTANE", "octane", "HOBC", "high_octane_97"],
-}
+# Customer-facing markup added once to every fuel base rate (2026-12-05).
+PUMP_RATE_MARKUP = 5.00
 
-# File patterns to update
-FILE_PATTERNS = [
-    "**/*.kt",
-    "**/*.swift",
-    "**/*.md",
-    "**/*.py",
-    "**/*.bat",
-    "**/*.yml",
-    "**/*.yaml",
+# Must stay in sync on both platforms.
+MARKUP_CHECKS = [
+    ("app/src/main/java/com/example/util/FeeConstants.kt",
+     r"PUMP_RATE_MARKUP\s*=\s*([\d.]+)", "Android PUMP_RATE_MARKUP"),
+    ("ios/Zyphuel/Core/Pricing/PricingEngine.swift",
+     r"pumpRateMarkup\s*=\s*([\d.]+)", "iOS pumpRateMarkup"),
 ]
 
-# Price replacement patterns (old -> new)
-OLD_PRICES = {
-    "327.00": "310.00",
-    "360.00": "341.00",
-    "350.00": "348.00",
-    "327.0": "310.0",
-    "360.0": "341.0",
-    "350.0": "348.0",
-    "327f": "310f",
-    "360f": "341f",
-    "350f": "348f",
+PATTERNS = {
+    "petrol": r"Petrol.{0,200}?Rs\.?\s*(\d{2,4}(?:\.\d{1,2})?)(?:<[^>]+>)*\s*/\s*L",
+    "diesel": r"Diesel.{0,200}?Rs\.?\s*(\d{2,4}(?:\.\d{1,2})?)(?:<[^>]+>)*\s*/\s*L",
+    "high_octane": r"High-?Octane.{0,200}?Rs\.?\s*(\d{2,4}(?:\.\d{1,2})?)(?:<[^>]+>)*\s*/\s*L",
 }
 
-def get_project_root():
-    """Get the project root directory."""
-    return Path(__file__).parent.parent
+# Canonical constants that must always match the authorized website.
+CANONICAL_CHECKS = [
+    ("app/src/main/java/com/example/data/AuthorizedFuelPriceService.kt",
+     r"VERIFIED_PETROL_PRICE\s*=\s*([\d.]+)f", "petrol"),
+    ("app/src/main/java/com/example/data/AuthorizedFuelPriceService.kt",
+     r"VERIFIED_DIESEL_PRICE\s*=\s*([\d.]+)f", "diesel"),
+    ("app/src/main/java/com/example/data/AuthorizedFuelPriceService.kt",
+     r"VERIFIED_HIGH_OCTANE_PRICE\s*=\s*([\d.]+)f", "high_octane"),
+    ("ios/Zyphuel/Core/Services/FuelPriceService.swift",
+     r"verifiedPetrolPrice\s*=\s*([\d.]+)", "petrol"),
+    ("ios/Zyphuel/Core/Services/FuelPriceService.swift",
+     r"verifiedDieselPrice\s*=\s*([\d.]+)", "diesel"),
+    ("ios/Zyphuel/Core/Services/FuelPriceService.swift",
+     r"verifiedHighOctanePrice\s*=\s*([\d.]+)", "high_octane"),
+    ("ios/Zyphuel/Core/Config/ZyphuelConfig.swift",
+     r"defaultPetrolRate\s*=\s*([\d.]+)", "petrol"),
+    ("ios/Zyphuel/Core/Config/ZyphuelConfig.swift",
+     r"defaultDieselRate\s*=\s*([\d.]+)", "diesel"),
+    ("ios/Zyphuel/Core/Config/ZyphuelConfig.swift",
+     r"defaultHighOctaneRate\s*=\s*([\d.]+)", "high_octane"),
+    ("test_fuel_apis.py", r'EXPECTED\s*=\s*\{[^}]*"petrol"\s*:\s*([\d.]+)', "petrol"),
+    ("test_fuel_apis.py", r'EXPECTED\s*=\s*\{[^}]*"diesel"\s*:\s*([\d.]+)', "diesel"),
+    ("test_fuel_apis.py", r'EXPECTED\s*=\s*\{[^}]*"high_octane"\s*:\s*([\d.]+)', "high_octane"),
+]
 
-def fetch_ogra_prices():
-    """Fetch current OGRA prices from web."""
+FILE_PATTERNS = ["**/*.kt", "**/*.swift", "**/*.md", "**/*.py", "**/*.bat", "**/*.yml"]
+SKIP_DIRS = {"node_modules", ".git", ".gradle", "build", "DerivedData", "Pods"}
+
+# Lines containing delivery-fee/tier amounts must never be treated as fuel prices.
+# Example: FUEL_DELIVERY_FEE_13L = 341.0 would otherwise collide with the diesel rate.
+SKIP_LINE_MARKERS = (
+    "FUEL_DELIVERY_FEE",
+    "deliveryFee",
+    "Delivery Fee",
+    "delivery fee",
+    "fuelTiers",
+    "tiered",
+    "delivery tier",
+)
+
+
+def root() -> Path:
+    return Path(__file__).resolve().parents[1]
+
+
+def is_skipped(path: Path) -> bool:
+    return any(part in SKIP_DIRS for part in path.parts)
+
+
+def number_variants(value: float) -> dict[str, str]:
+    """Formatting variants used across Kotlin/Swift/docs, e.g. 310.00 / 310.0 / 310."""
+
+    return {
+        f"{value:.2f}": f"{value:.2f}",
+        f"{value:.1f}": f"{value:.1f}",
+    }
+
+
+def fetch_authorized_prices() -> dict[str, float] | None:
+    context = ssl.create_default_context()
+    request = urllib.request.Request(
+        AUTHORIZED_URL,
+        headers={
+            "User-Agent": "Mozilla/5.0 (Zyphuel Official App)",
+            "Accept": "text/html,application/xhtml+xml,*/*",
+        },
+    )
     try:
-        import urllib.request
-        # OGRA publishes prices on their website
-        url = "https://www.ogra.org.pk/notified-petroleum-prices"
-        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
-        with urllib.request.urlopen(req, timeout=10) as response:
-            html = response.read().decode("utf-8")
-            # Parse prices from HTML (basic extraction)
-            prices = {}
-            for fuel, patterns in PRICE_ALIASES.items():
-                for pattern in patterns:
-                    match = re.search(rf"{pattern}.*?Rs\.?\s*(\d+\.?\d*)", html, re.IGNORECASE)
-                    if match:
-                        prices[fuel] = float(match.group(1))
-                        break
-            return prices if prices else DEFAULT_PRICES
-    except Exception as e:
-        print(f"Warning: Could not fetch OGRA prices: {e}")
-        print("Using default prices from last known notification.")
-        return DEFAULT_PRICES
+        with urllib.request.urlopen(request, timeout=20, context=context) as response:
+            html = response.read().decode("utf-8", errors="replace")
+    except Exception as exc:  # noqa: BLE001 - offline must be non-fatal
+        print(f"Warning: authorized website unreachable ({exc}). Keeping current prices.")
+        return None
 
-def check_sync():
-    """Check if all files have consistent prices."""
-    root = get_project_root()
-    issues = []
+    prices: dict[str, float] = {}
+    for fuel, pattern in PATTERNS.items():
+        match = re.search(pattern, html, re.I | re.S)
+        if not match:
+            print(f"Warning: could not parse {fuel} from the authorized website.")
+            return None
+        value = float(match.group(1))
+        if not 150 <= value <= 600:
+            print(f"Warning: {fuel} value {value} is out of range.")
+            return None
+        prices[fuel] = value
+    return prices
+
+
+def current_prices() -> dict[str, float]:
+    """Read the canonical values from the Android service."""
+
+    path = root() / "app/src/main/java/com/example/data/AuthorizedFuelPriceService.kt"
+    try:
+        text = path.read_text(encoding="utf-8", errors="ignore")
+    except OSError:
+        return dict(DEFAULT_PRICES)
+    keys = {
+        "petrol": r"VERIFIED_PETROL_PRICE\s*=\s*([\d.]+)f",
+        "diesel": r"VERIFIED_DIESEL_PRICE\s*=\s*([\d.]+)f",
+        "high_octane": r"VERIFIED_HIGH_OCTANE_PRICE\s*=\s*([\d.]+)f",
+    }
+    prices = dict(DEFAULT_PRICES)
+    for fuel, pattern in keys.items():
+        match = re.search(pattern, text)
+        if match:
+            prices[fuel] = float(match.group(1))
+    return prices
+
+
+def update_files(new_prices: dict[str, float], old_prices: dict[str, float]) -> int:
+    base = root()
+    updated = 0
     for pattern in FILE_PATTERNS:
-        for filepath in root.glob(pattern):
-            if "node_modules" in str(filepath) or ".git" in str(filepath):
+        for path in base.glob(pattern):
+            if not path.is_file() or is_skipped(path):
                 continue
             try:
-                content = filepath.read_text(encoding="utf-8", errors="ignore")
-                for old, new in OLD_PRICES.items():
-                    if old in content and new not in content:
-                        # Check if this is a price reference (not a delivery fee)
-                        if "delivery" not in str(filepath).lower() or "FUEL_DELIVERY" not in content:
-                            issues.append(f"{filepath}: contains old price {old}")
-            except Exception:
-                pass
+                text = path.read_text(encoding="utf-8")
+            except (OSError, UnicodeDecodeError):
+                continue
+            original = text
+            new_lines: list[str] = []
+            for line in text.splitlines(keepends=True):
+                if any(marker in line for marker in SKIP_LINE_MARKERS):
+                    new_lines.append(line)
+                    continue
+                for fuel, old_value in old_prices.items():
+                    new_value = new_prices[fuel]
+                    if abs(old_value - new_value) < 0.001:
+                        continue
+                    for token, _ in number_variants(old_value).items():
+                        for suffix in ("", "f"):
+                            old_token = token + suffix
+                            decimals = 2 if len(token.split(".")[1]) == 2 else 1
+                            new_token = f"{new_value:.{decimals}f}" + suffix
+                            line = re.sub(
+                                rf"(?<![\d.]){re.escape(old_token)}(?![\d])",
+                                new_token,
+                                line,
+                            )
+                new_lines.append(line)
+            text = "".join(new_lines)
+            if text != original:
+                path.write_text(text, encoding="utf-8")
+                updated += 1
+                print(f"  Updated: {path.relative_to(base)}")
+    return updated
+
+
+def check_sync() -> list[str]:
+    base = root()
+    issues: list[str] = []
+    for relative, pattern, fuel in CANONICAL_CHECKS:
+        path = base / relative
+        if not path.is_file():
+            issues.append(f"{relative}: missing")
+            continue
+        match = re.search(pattern, path.read_text(encoding="utf-8", errors="ignore"))
+        if not match:
+            issues.append(f"{relative}: {fuel} constant not found")
+            continue
+        value = float(match.group(1))
+        if abs(value - DEFAULT_PRICES[fuel]) > 0.001:
+            issues.append(
+                f"{relative}: {fuel} {value:.2f} != {DEFAULT_PRICES[fuel]:.2f}"
+            )
+
+    for relative, pattern, label in MARKUP_CHECKS:
+        path = base / relative
+        if not path.is_file():
+            issues.append(f"{relative}: missing")
+            continue
+        match = re.search(pattern, path.read_text(encoding="utf-8", errors="ignore"))
+        if not match:
+            issues.append(f"{relative}: {label} not found")
+        elif abs(float(match.group(1)) - PUMP_RATE_MARKUP) > 0.001:
+            issues.append(
+                f"{relative}: {label} {float(match.group(1)):.2f} != {PUMP_RATE_MARKUP:.2f}"
+            )
     return issues
 
-def update_file(filepath, prices):
-    """Update price references in a single file."""
-    try:
-        content = filepath.read_text(encoding="utf-8", errors="ignore")
-        original = content
 
-        # Replace old prices with new prices
-        for old, new in OLD_PRICES.items():
-            content = content.replace(old, new)
-
-        if content != original:
-            filepath.write_text(content, encoding="utf-8")
-            return True
-        return False
-    except Exception as e:
-        print(f"Error updating {filepath}: {e}")
-        return False
-
-def sync_all_files(prices=None):
-    """Sync prices across all project files."""
-    if prices is None:
-        prices = DEFAULT_PRICES
-
-    root = get_project_root()
-    updated_count = 0
-    total_count = 0
-
-    for pattern in FILE_PATTERNS:
-        for filepath in root.glob(pattern):
-            if "node_modules" in str(filepath) or ".git" in str(filepath):
-                continue
-            if filepath.name in ["sync_fuel_prices.py"]:
-                continue
-            total_count += 1
-            if update_file(filepath, prices):
-                updated_count += 1
-                print(f"  Updated: {filepath.relative_to(root)}")
-
-    print(f"\nSynced {updated_count}/{total_count} files.")
-    return updated_count
-
-def main():
+def main() -> int:
     if len(sys.argv) < 2:
-        print("Usage:")
-        print("  python scripts/sync_fuel_prices.py              # Sync with default prices")
-        print("  python scripts/sync_fuel_prices.py --fetch      # Fetch from OGRA and sync")
-        print("  python scripts/sync_fuel_prices.py --check      # Check sync status")
-        print("  python scripts/sync_fuel_prices.py --set P D O  # Set prices manually")
-        return
+        print("Usage: --fetch | --check | --set PETROL DIESEL OCTANE")
+        return 1
 
     arg = sys.argv[1]
 
     if arg == "--fetch":
-        print("Fetching current OGRA prices...")
-        prices = fetch_ogra_prices()
-        print(f"Fetched prices: {prices}")
-        print("\nSyncing all files...")
-        sync_all_files(prices)
+        fetched = fetch_authorized_prices()
+        if fetched is None:
+            issues = check_sync()
+            if issues:
+                print(f"Authorized website unavailable and {len(issues)} local mismatch(es):")
+                for issue in issues:
+                    print(f"  - {issue}")
+                return 1
+            print("Authorized website unavailable; local canonical prices are consistent.")
+            return 0
+        old = current_prices()
+        print(f"Fetched: {fetched} (was {old})")
+        updated = update_files(fetched, old)
+        print(f"Synced {updated} file(s) to the authorized website rates.")
+        return 0
 
-    elif arg == "--check":
-        print("Checking price sync across all files...")
+    if arg == "--check":
         issues = check_sync()
         if issues:
-            print(f"Found {len(issues)} issues:")
-            for issue in issues[:20]:
+            print(f"Price sync check failed ({len(issues)} issue(s)):")
+            for issue in issues:
                 print(f"  - {issue}")
-            sys.exit(1)
-        else:
-            print("All files are in sync!")
+            return 1
+        print("All canonical fuel price constants match the authorized website values.")
+        return 0
 
-    elif arg == "--set":
+    if arg == "--set":
         if len(sys.argv) < 5:
-            print("Usage: python scripts/sync_fuel_prices.py --set PETROL DIESEL OCTANE")
-            sys.exit(1)
-        prices = {
-            "petrol": float(sys.argv[2]),
-            "diesel": float(sys.argv[3]),
-            "high_octane": float(sys.argv[4]),
-        }
-        print(f"Setting prices: {prices}")
-        # Update OLD_PRICES mapping
-        global OLD_PRICES
-        OLD_PRICES = {
-            "310.00": str(prices["petrol"]) + ".00" if prices["petrol"] == int(prices["petrol"]) else str(prices["petrol"]),
-        }
-        print("Note: Manual price setting requires updating OLD_PRICES in script.")
-        sync_all_files(prices)
+            print("Usage: --set PETROL DIESEL OCTANE")
+            return 1
+        try:
+            new = {
+                "petrol": float(sys.argv[2]),
+                "diesel": float(sys.argv[3]),
+                "high_octane": float(sys.argv[4]),
+            }
+        except ValueError:
+            print("Prices must be numeric.")
+            return 1
+        if any(not 150 <= value <= 600 for value in new.values()):
+            print("Prices must be between 150 and 600.")
+            return 1
+        old = current_prices()
+        updated = update_files(new, old)
+        print(f"Set {new}; updated {updated} file(s).")
+        return 0
 
-    else:
-        print("Unknown argument. Use --fetch, --check, or --set")
-        sys.exit(1)
+    print(f"Unknown argument: {arg}")
+    return 1
+
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

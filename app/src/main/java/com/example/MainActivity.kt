@@ -130,10 +130,14 @@ class MainActivity : FragmentActivity() {
 
             // Schedule periodic background WorkManager task for real-time fuel price updates & notifications
             try {
+                com.example.worker.FuelPriceConnectivityMonitor.start(this)
+                // schedulePeriodicPriceWork already enqueues one immediate sync.
                 com.example.worker.FuelPriceWorker.schedulePeriodicPriceWork(this)
-                com.example.worker.FuelPriceWorker.triggerImmediatePriceWork(this)
             } catch (e: Exception) {
                 DebugLogger.e("MainActivity", "FuelPriceWorker scheduling failed: ${e.message}", e)
+            } catch (t: Throwable) {
+                // Fuel scheduling is non-critical: never let it close the app.
+                DebugLogger.e("MainActivity", "FuelPriceWorker scheduling error: ${t.message}", t)
             }
         }
 

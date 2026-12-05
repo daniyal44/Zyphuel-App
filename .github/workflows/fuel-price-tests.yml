@@ -5,6 +5,8 @@ on:
     paths:
       - 'app/src/main/java/com/example/ui/MainViewModel.kt'
       - 'app/src/main/java/com/example/worker/FuelPriceWorker.kt'
+      - 'app/src/main/java/com/example/worker/FuelPriceConnectivityMonitor.kt'
+      - 'app/src/main/java/com/example/data/AuthorizedFuelPriceService.kt'
       - 'app/src/main/java/com/example/data/category/CategoryModels.kt'
       - 'app/src/main/java/com/example/ui/CategoryComponents.kt'
       - 'app/src/main/java/com/example/data/FirestoreUserRepository.kt'
@@ -12,16 +14,21 @@ on:
       - 'ios/Zyphuel/Core/Config/ZyphuelConfig.swift'
       - 'ios/Zyphuel/Core/Models/Models.swift'
       - 'ios/Zyphuel/Core/Services/FuelPriceService.swift'
+      - 'ios/Zyphuel/Core/Services/FuelPriceSyncManager.swift'
+      - 'ios/Zyphuel/Core/Services/SystemConfigService.swift'
       - 'ios/Zyphuel/Features/Admin/AdminDashboardView.swift'
       - 'FEATURES_DOCUMENTATION.md'
       - 'changes.md'
       - 'version.properties'
       - 'scripts/sync_fuel_prices.py'
+      - 'docs/12_FUEL_PRICE_SYNC_AND_OFFLINE_CACHE.md'
       - '.github/workflows/fuel-price-tests.yml'
   pull_request:
     paths:
       - 'app/src/main/java/com/example/ui/MainViewModel.kt'
       - 'app/src/main/java/com/example/worker/FuelPriceWorker.kt'
+      - 'app/src/main/java/com/example/worker/FuelPriceConnectivityMonitor.kt'
+      - 'app/src/main/java/com/example/data/AuthorizedFuelPriceService.kt'
       - 'app/src/main/java/com/example/data/category/CategoryModels.kt'
       - 'app/src/main/java/com/example/ui/CategoryComponents.kt'
       - 'app/src/main/java/com/example/data/FirestoreUserRepository.kt'
@@ -29,11 +36,14 @@ on:
       - 'ios/Zyphuel/Core/Config/ZyphuelConfig.swift'
       - 'ios/Zyphuel/Core/Models/Models.swift'
       - 'ios/Zyphuel/Core/Services/FuelPriceService.swift'
+      - 'ios/Zyphuel/Core/Services/FuelPriceSyncManager.swift'
+      - 'ios/Zyphuel/Core/Services/SystemConfigService.swift'
       - 'ios/Zyphuel/Features/Admin/AdminDashboardView.swift'
       - 'FEATURES_DOCUMENTATION.md'
       - 'changes.md'
       - 'version.properties'
       - 'scripts/sync_fuel_prices.py'
+      - 'docs/12_FUEL_PRICE_SYNC_AND_OFFLINE_CACHE.md'
       - '.github/workflows/fuel-price-tests.yml'
   workflow_dispatch:
 
@@ -135,7 +145,7 @@ jobs:
         run: |
           set -euo pipefail
           # Dynamically read expected fuel prices from scripts/sync_fuel_prices.py so future
-          # OGRA price updates do not break hardcoded regex patterns.
+          # authorized-website price updates do not break hardcoded regex patterns.
           PRICE_PATTERN="$(python3 - <<'PY'
           import re, pathlib
           src = pathlib.Path("scripts/sync_fuel_prices.py").read_text(encoding="utf-8", errors="ignore")
@@ -176,7 +186,7 @@ jobs:
       - name: Check for Stale Price References (328/358/399)
         run: |
           set -euo pipefail
-          echo "=== Checking for old OGRA price references ==="
+          echo "=== Checking for old authorized-website price references ==="
           if [ -d app/src/main/java ]; then
             MATCHES="$(grep -rn "328\.00\|335\.00\|358\.00\|399\.00" app/src/main/java/ --include="*.kt" | grep -v "fleet\|Fleet\|B2B\|trackmate\|simulate\|Color(0x\|// " || true)"
             if [ -n "$MATCHES" ]; then
@@ -188,7 +198,7 @@ jobs:
             fi
           fi
 
-      - name: Verify PUMP_RATE_MARKUP is 0.00
+      - name: Verify PUMP_RATE_MARKUP is 5.00
         run: |
           set -euo pipefail
           FEE_FILE="app/src/main/java/com/example/util/FeeConstants.kt"
@@ -197,10 +207,10 @@ jobs:
             exit 0
           fi
           grep "PUMP_RATE_MARKUP" "$FEE_FILE" || true
-          if grep -Eq 'PUMP_RATE_MARKUP[[:space:]]*=[[:space:]]*0\.00' "$FEE_FILE"; then
-            echo "::notice title=Markup check::PUMP_RATE_MARKUP = 0.00 confirmed"
+          if grep -Eq 'PUMP_RATE_MARKUP[[:space:]]*=[[:space:]]*5\.00' "$FEE_FILE"; then
+            echo "::notice title=Markup check::PUMP_RATE_MARKUP = 5.00 confirmed"
           else
-            echo "::error title=Markup mismatch::PUMP_RATE_MARKUP is not 0.00 in ${FEE_FILE}"
+            echo "::error title=Markup mismatch::PUMP_RATE_MARKUP is not 5.00 in ${FEE_FILE}"
             exit 1
           fi
 

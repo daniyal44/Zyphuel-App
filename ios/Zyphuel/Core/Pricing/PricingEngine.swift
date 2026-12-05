@@ -5,10 +5,10 @@ import Foundation
 enum PricingEngine {
 
     static let maxLiters = 15
-    /// Set to 0.00: SharedPreferences, APIs, and Firestore all store final OGRA
-    /// retail pump prices — no additional margin needed. Revenue comes from the
-    /// tiered delivery fee (Rs. 300–400).
-    static let pumpRateMarkup = 0.00
+    /// Customer requirement (2026-12-05): Rs. 5.00/L markup on Petrol, Diesel
+    /// and High-Octane. Old value: 0.00 (before 2026-12-05). The authorized
+    /// website rate is the base; the customer-facing pump rate is `base + 5.00`.
+    static let pumpRateMarkup = 5.00
     static let baseDeliveryFee = 300.00
 
     /// Volume → delivery fee tiers. `upTo` is inclusive.
@@ -48,7 +48,7 @@ enum PricingEngine {
         return fuelTiers.last?.fee ?? baseDeliveryFee
     }
 
-    // MARK: Pump rate (markup is 0; prices are already OGRA retail)
+    // MARK: Pump rate (authorized website base + Rs. 5.00/L)
 
     static func isPumpRateApplicable(serviceType: String?) -> Bool {
         guard let service = serviceType?.lowercased(), !service.isEmpty else { return false }
@@ -82,8 +82,8 @@ enum PricingEngine {
         var unitPriceLabel: String { "\(MoneyFormatter.pkr(unitPrice))/L" }
     }
 
-    /// Validates and prices a fuel order. `baseRate` is the OGRA retail pump rate;
-    /// markup is 0.00 (prices are final retail rates from authorized Zyphuel website).
+    /// Validates and prices a fuel order. `baseRate` is the authorized website
+    /// rate; the customer unit price adds the Rs. 5.00/L markup.
     static func price(
         baseRate: Double,
         liters: Int,

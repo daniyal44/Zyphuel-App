@@ -395,9 +395,9 @@ fun CategoryGridSection(
 ) {
     var selectedTab by remember { mutableIntStateOf(0) } // 0: All Services, 1: Emergency & Fuel, 2: Care & Maintenance
 
-    val livePetrol = viewModel?.petrolPumpPrice?.collectAsState()?.value ?: 310.00f
-    val liveDiesel = viewModel?.dieselPumpPrice?.collectAsState()?.value ?: 341.00f
-    val liveOctane = viewModel?.highOctanePumpPrice?.collectAsState()?.value ?: 348.00f
+    val livePetrol = viewModel?.petrolPumpPrice?.collectAsState()?.value ?: (310.00f + com.example.util.FeeConstants.PUMP_RATE_MARKUP_FLOAT)
+    val liveDiesel = viewModel?.dieselPumpPrice?.collectAsState()?.value ?: (341.00f + com.example.util.FeeConstants.PUMP_RATE_MARKUP_FLOAT)
+    val liveOctane = viewModel?.highOctanePumpPrice?.collectAsState()?.value ?: (348.00f + com.example.util.FeeConstants.PUMP_RATE_MARKUP_FLOAT)
 
     val displayedCategories = when (selectedTab) {
         0 -> categories

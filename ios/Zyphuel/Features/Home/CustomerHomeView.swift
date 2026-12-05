@@ -450,7 +450,7 @@ struct ServiceCategoryCard: View {
                     .lineLimit(2)
                     .multilineTextAlignment(.leading)
 
-                Text(isUnavailable ? "Unavailable" : "From \(MoneyFormatter.pkr(category.items.filter(\.isActive).map(\.basePrice).min() ?? 0))")
+                Text(isUnavailable ? "Unavailable" : "From \(MoneyFormatter.pkr(category.items.filter(\.isActive).map { PricingEngine.pumpRate(base: $0.basePrice, serviceType: $0.name) }.min() ?? 0))")
                     .font(.system(size: 10, weight: .semibold))
                     .foregroundStyle(isUnavailable ? ZyphuelColor.danger : ZyphuelColor.brand)
             }

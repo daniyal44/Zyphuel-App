@@ -1,6 +1,6 @@
 # Zyphuel System Architecture & Design Documentation 🏛️
 
-**Last Updated:** <font color="#10b981"><b>2026-10-09</b></font> • **Application Version:** <font color="#10b981"><b>2.6.4.0.0.114 (Build 260400114)</b></font>
+**Last Updated:** <font color="#10b981"><b>2026-10-09</b></font> • **Application Version:** <font color="#10b981"><b>2.6.4.0.0.115 (Build 260400115)</b></font>
 
 ---
 
@@ -51,7 +51,7 @@ Zyphuel is engineered as a modern, high-performance, offline-first Android appli
 * **Architecture Pattern**: MVVM with single `MainViewModel` managing reactive `StateFlow` streams.
 * **Local Database**: Android Room DB (SQLite) with KSP compiler and Kotlin Coroutines/Flow integration.
 * **Operating Hours & Schedule Engine**: [`DeliveryOperatingHoursManager.kt`](file:///d:/Games/New%20folder-web/Claude/app/src/main/java/com/example/util/DeliveryOperatingHoursManager.kt) calibrated to Pakistan Standard Time (`Asia/Karachi`, UTC+5).
-* **Delivery Fee Engine**: [`FeeConstants.kt`](file:///d:/Games/New%20folder-web/Claude/app/src/main/java/com/example/util/FeeConstants.kt) providing per-liter tiered rates (Rs. 300 to Rs. 400). `PUMP_RATE_MARKUP = 0.00` Rs./L — the authorized website publishes final retail rates that already include the Rs. 5.00/L margin, so no second markup is applied.
+* **Delivery Fee Engine**: [`FeeConstants.kt`](file:///d:/Games/New%20folder-web/Claude/app/src/main/java/com/example/util/FeeConstants.kt) providing per-liter tiered rates (Rs. 300 to Rs. 400). `PUMP_RATE_MARKUP = 5.00` Rs./L (changed 2026-12-05 from 0.00) — added once to every authorized-website base rate (Petrol 315, Diesel 346, High-Octane 353).
 * **Security & Biometrics**: AndroidX `BiometricPrompt` API, SHA-256 password hashing, AES-256 encrypted preferences (`SecureStorageManager`), input sanitization (`SecurityInputValidator`), and rate limiting (`SecurityRateLimiter`).
 * **Push Notifications & Messaging**: Android System Push Notification Manager (`zyphuel_order_updates` high-importance channel) and Firebase Cloud Messaging (`ZyphuelFcmService.kt`).
 * **Real-Time Transactional Email Gateway**: Multi-channel authenticated engine (`RealtimeEmailEngine.kt`) supporting direct TLS/SSL Port 465, RFC 3207 STARTTLS Port 587, and Port 443 HTTPS Webhook relay with cross-device Cloud Firestore sync (`system_config/email_gateway`).
@@ -107,7 +107,7 @@ app/src/main/java/com/example/
    - 1..10L: <font color="#10b981"><b>Rs. 300.00</b></font> | 11L: <font color="#10b981"><b>Rs. 320.00</b></font> | 12L: <font color="#10b981"><b>Rs. 340.00</b></font> | 13L: <font color="#10b981"><b>Rs. 341.00</b></font> | 14L: <font color="#10b981"><b>Rs. 380.00</b></font> | 15L (Max Cap): <font color="#10b981"><b>Rs. 400.00</b></font>.
    - Formula for 11..15L: `300.00 + (liters - 10) * 20.00`.
 4. **Pump Rate Markup Constant**:
-   - `PUMP_RATE_MARKUP = 0.00` Rs./L — the authorized website publishes final retail rates that already include the Rs. 5.00/L margin (`finalRate = authorizedWebsiteRate`, no extra markup), running silently in the background.
+   - `PUMP_RATE_MARKUP = 5.00` Rs./L (changed 2026-12-05 from 0.00) — added once to the authorized website base (`finalRate = authorizedWebsiteRate + 5.00`), running silently in the background.
 
 ---
 

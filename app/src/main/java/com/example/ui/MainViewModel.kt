@@ -205,43 +205,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     val adminLastAuthTime: StateFlow<Long> = _adminLastAuthTime.asStateFlow()
 
     init {
-        // Immediately fetch from authorized website on app startup to ensure
-        // prices are current even before Firestore listener attaches.
-        // This overrides any stale SharedPreferences defaults and pushes live rates to UI & Firestore.
-        viewModelScope.launch(Dispatchers.IO) {
-            try {
-                val result = AuthorizedFuelPriceService.fetchAuthorizedPrices()
-                sharedPrefs.edit()
-                    .putFloat("petrol", result.petrol)
-                    .putFloat("diesel", result.diesel)
-                    .putFloat("high_octane", result.highOctane)
-                    .putLong("price_last_updated", result.fetchTimestamp)
-                    .putString("price_source", result.source)
-                    .putBoolean("price_is_live", result.isLive)
-                    .putString("price_effective_date", result.effectiveDate ?: "")
-                    .apply()
-
-                withContext(Dispatchers.Main) {
-                    updateFuelPrices(
-                        petrol = result.petrol,
-                        diesel = result.diesel,
-                        octane = result.highOctane,
-                        source = result.source + (result.effectiveDate?.let { " [Effective: $it]" } ?: ""),
-                        method = if (result.isLive) "Authorized Website Sync (Live)" else "Authorized Website Sync (Verified)"
-                    )
-                }
-                DebugLogger.i(
-                    "MainViewModel",
-                    "Initial website price sync complete: petrol=${result.petrol} diesel=${result.diesel} octane=${result.highOctane} (live=${result.isLive})"
-                )
-            } catch (e: Exception) {
-                DebugLogger.e(
-                    "MainViewModel",
-                    "Initial website price fetch failed: ${e.message}"
-                )
-            }
-        }
-
+        // Fuel-price startup sync is started later (after every price StateFlow has
+        // been initialized) so launch ordering is deterministic and cannot NPE.
         com.example.auth.FirebaseAuthProvider.getInstance(application).ensureAuthSession()
     }
 
@@ -863,10 +828,11 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    // Authorized website retail rates (https://zyphuel.netlify.app/order).
-    // The published rates are already final: Petrol 310.00, Diesel 341.00, High-Octane 348.00.
+    // Authorized website base rates (https://zyphuel.netlify.app/order):
+    // Petrol 310.00, Diesel 341.00, High-Octane 348.00.
     // Effective 10 November 2026 (verified against authorized website).
-    // FeeConstants.PUMP_RATE_MARKUP is 0.00 so no second markup is applied.
+    // FeeConstants.PUMP_RATE_MARKUP = Rs. 5.00 is added once for the customer pump rate.
+    // Change (2026-12-05): markup 0.00 -> 5.00; final rates 315 / 346 / 353.
     // These defaults are only shown until the first live fetch/observation completes.
     // On app startup, we immediately fetch from the authorized website to ensure
     // prices are always current, even before Firestore listener attaches.
@@ -961,12 +927,22 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     private fun attachFuelRatesObserver() {
         fuelRatesListener?.remove()
-        fuelRatesListener = repository.firestoreUserRepository.observeFuelRatesConfig { petrol, diesel, highOctane ->
+        fuelRatesListener = repository.firestoreUserRepository.observeFuelRatesConfig { petrol, diesel, highOctane, updatedAt ->
             // Reject impossible, stale, or malformed prices (including any price < 200 or > 600)
             if (petrol < 200f || petrol > 600f || diesel < 200f || diesel > 600f || highOctane < 200f || highOctane > 600f) {
                 DebugLogger.w(
                     "MainViewModel",
                     "Ignoring out-of-range or obsolete live fuel rates from cloud: petrol=$petrol diesel=$diesel octane=$highOctane"
+                )
+                return@observeFuelRatesConfig
+            }
+            // Never let an older Firestore document overwrite fresher website rates that
+            // were just persisted on this device.
+            val localUpdatedAt = sharedPrefs.getLong(AuthorizedFuelPriceService.KEY_LAST_UPDATED, 0L)
+            if (updatedAt > 0L && localUpdatedAt > updatedAt) {
+                DebugLogger.i(
+                    "MainViewModel",
+                    "Ignoring stale cloud fuel rates (cloud=$updatedAt < local=$localUpdatedAt)"
                 )
                 return@observeFuelRatesConfig
             }
@@ -979,6 +955,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                     .putFloat("petrol", petrol)
                     .putFloat("diesel", diesel)
                     .putFloat("high_octane", highOctane)
+                    .putLong(AuthorizedFuelPriceService.KEY_LAST_UPDATED, if (updatedAt > 0L) updatedAt else System.currentTimeMillis())
+                    .putBoolean(AuthorizedFuelPriceService.KEY_IS_LIVE, true)
                     .apply()
                 DebugLogger.i(
                     "MainViewModel",
@@ -1224,26 +1202,32 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             DebugLogger.e("MainViewModel", "evaluateOutdatedAppVersion failed: ${e.message}", e)
         }
 
-        // ── Fuel Price Cache Invalidation ──
-        // If SharedPreferences has stale/outdated prices, reset to current OGRA defaults.
-        // The FuelPriceWorker + Firestore listener will then overwrite with live data.
-        // PRICE_CACHE_VERSION: increment this when OGRA announces new rates to force refresh.
+        // ── Fuel Price Cache Seeding (additive, never destructive) ──
+        // A valid cached price always wins. Defaults are seeded only when the cache is
+        // missing or corrupt, so an offline launch after an app update keeps the last
+        // synced rates instead of regressing to hardcoded values.
         try {
-            val PRICE_CACHE_VERSION = 12  // v11 = Authorized website rates: Petrol 330, Diesel 336, HOBC 350
-            // Incremented to force cache reset for ALL users on website price integration
+            val PRICE_CACHE_VERSION = 13
             val cachedVersion = sharedPrefs.getInt("price_cache_version", 0)
             val cachedPetrol = sharedPrefs.getFloat("petrol", 0f)
+            val cachedDiesel = sharedPrefs.getFloat("diesel", 0f)
+            val cachedOctane = sharedPrefs.getFloat("high_octane", 0f)
+            val cacheValid = cachedPetrol in 150f..600f &&
+                cachedDiesel in 150f..600f && cachedOctane in 150f..600f
 
-            // Force-clear old cache if: version changed OR prices are impossibly stale (< 200 or > 500)
-            if (cachedVersion < PRICE_CACHE_VERSION || cachedPetrol < 200f || cachedPetrol > 500f) {
-                sharedPrefs.edit()
-                    .putFloat("petrol", 310.00f)
-                    .putFloat("diesel", 341.00f)
-                    .putFloat("high_octane", 348.00f)
-                    .putInt("price_cache_version", PRICE_CACHE_VERSION)
-                    .putString("last_sync_time", "Website Rates (Default)")
-                    .apply()
-                DebugLogger.i("MainViewModel", "Price cache reset to Website rates v$PRICE_CACHE_VERSION: 327/360/350")
+            if (cachedVersion < PRICE_CACHE_VERSION) {
+                val editor = sharedPrefs.edit().putInt("price_cache_version", PRICE_CACHE_VERSION)
+                if (!cacheValid) {
+                    editor.putFloat("petrol", 310.00f)
+                        .putFloat("diesel", 341.00f)
+                        .putFloat("high_octane", 348.00f)
+                        .putString("last_sync_time", "Website Rates (Default)")
+                }
+                editor.apply()
+                DebugLogger.i(
+                    "MainViewModel",
+                    "Price cache v$PRICE_CACHE_VERSION applied (preserved existing=$cacheValid)"
+                )
             }
         } catch (e: Exception) {
             DebugLogger.e("MainViewModel", "Price cache init failed: ${e.message}", e)
@@ -1254,6 +1238,47 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         _dieselPrice.value = sharedPrefs.getFloat("diesel", 341.00f)
         _highOctanePrice.value = sharedPrefs.getFloat("high_octane", 348.00f)
         _lastPriceSyncTime.value = sharedPrefs.getString("last_sync_time", "Website Rates") ?: "Website Rates"
+
+        // Startup website sync — delayed until every price StateFlow above exists.
+        // On failure the cached rates stay on screen; nothing is overwritten.
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                val cached = AuthorizedFuelPriceService.readCachedPrices(sharedPrefs)
+                val result = AuthorizedFuelPriceService.fetchAuthorizedPrices(cached)
+                if (result.isLive) {
+                    AuthorizedFuelPriceService.persistPrices(sharedPrefs, result)
+                    withContext(Dispatchers.Main) {
+                        updateFuelPrices(
+                            petrol = result.petrol,
+                            diesel = result.diesel,
+                            octane = result.highOctane,
+                            source = result.source + (result.effectiveDate?.let { " [Effective: $it]" } ?: ""),
+                            method = "Authorized Website Sync (Live)"
+                        )
+                    }
+                } else {
+                    withContext(Dispatchers.Main) {
+                        _petrolPrice.value = result.petrol
+                        _dieselPrice.value = result.diesel
+                        _highOctanePrice.value = result.highOctane
+                        repository.categoryRepository.syncLiveFuelPrices(
+                            result.petrol, result.diesel, result.highOctane
+                        )
+                        _lastPriceSyncTime.value = "Cached offline (${result.effectiveDate ?: "last sync"})"
+                    }
+                }
+                DebugLogger.i(
+                    "MainViewModel",
+                    "Initial website price sync complete: petrol=${result.petrol} diesel=${result.diesel} octane=${result.highOctane} (live=${result.isLive})"
+                )
+            } catch (e: Exception) {
+                DebugLogger.e("MainViewModel", "Initial website price fetch failed: ${e.message}", e)
+            } catch (t: Throwable) {
+                // Fuel sync is non-critical: never let it take down the launch.
+                if (t is kotlinx.coroutines.CancellationException) throw t
+                DebugLogger.e("MainViewModel", "Initial website price fetch error: ${t.message}", t)
+            }
+        }
 
         viewModelScope.launch {
             while (isActive) {
@@ -4082,6 +4107,11 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             val isChanged = (petrol != oldPetrol) || (diesel != oldDiesel) || (octane != oldOctane)
 
             if (isChanged) {
+                // Customer-facing rates include the Rs. 5.00/L markup.
+                val pumpPetrolText = String.format(java.util.Locale.US, "%.2f", petrol + com.example.util.FeeConstants.PUMP_RATE_MARKUP_FLOAT)
+                val pumpDieselText = String.format(java.util.Locale.US, "%.2f", diesel + com.example.util.FeeConstants.PUMP_RATE_MARKUP_FLOAT)
+                val pumpOctaneText = String.format(java.util.Locale.US, "%.2f", octane + com.example.util.FeeConstants.PUMP_RATE_MARKUP_FLOAT)
+
                 repository.notificationDao.insertNotification(
                     NotificationEntity(
                         title = "System Price Alert",
@@ -4093,7 +4123,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 repository.notificationDao.insertNotification(
                     NotificationEntity(
                         title = "⚡ Live Fuel Rates Updated!",
-                        message = "We have updated Lahore fuel delivery rates: Petrol Rs.$petrol/L, Diesel Rs.$diesel/L, Octane Rs.$octane/L (incl. Rs. ${String.format("%.2f", com.example.util.FeeConstants.PETROL_PUMP_MARKUP)}/L retail margin). Order now!",
+                        message = "We have updated Lahore fuel delivery rates: Petrol Rs.$pumpPetrolText/L, Diesel Rs.$pumpDieselText/L, Octane Rs.$pumpOctaneText/L (incl. Rs. ${String.format(java.util.Locale.US, "%.2f", com.example.util.FeeConstants.PETROL_PUMP_MARKUP)}/L retail margin). Order now!",
                         targetRole = "customer"
                     )
                 )
@@ -4101,7 +4131,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 repository.notificationDao.insertNotification(
                     NotificationEntity(
                         title = "New Earnings & Delivery Rates",
-                        message = "Lahore fuel delivery rates updated. Petrol Rs.$petrol/L, Diesel Rs.$diesel/L, Octane Rs.$octane/L (incl. Rs. ${String.format("%.2f", com.example.util.FeeConstants.PETROL_PUMP_MARKUP)}/L retail margin). Adjust your travel logs accordingly.",
+                        message = "Lahore fuel delivery rates updated. Petrol Rs.$pumpPetrolText/L, Diesel Rs.$pumpDieselText/L, Octane Rs.$pumpOctaneText/L (incl. Rs. ${String.format(java.util.Locale.US, "%.2f", com.example.util.FeeConstants.PETROL_PUMP_MARKUP)}/L retail margin). Adjust your travel logs accordingly.",
                         targetRole = "rider"
                     )
                 )
@@ -4510,35 +4540,40 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch {
             try {
                 // Primary: Fetch from authorized Zyphuel website (https://zyphuel.netlify.app/order)
-                val authorizedResult = com.example.data.AuthorizedFuelPriceService.fetchAuthorizedPrices()
+                val cached = com.example.data.AuthorizedFuelPriceService.readCachedPrices(sharedPrefs)
+                val authorizedResult = com.example.data.AuthorizedFuelPriceService.fetchAuthorizedPrices(cached)
 
-                val petrol = authorizedResult.petrol
-                val diesel = authorizedResult.diesel
-                val octane = authorizedResult.highOctane
-                val dateInfo = authorizedResult.effectiveDate?.let { " [Effective: $it]" } ?: ""
-
-                updateFuelPrices(
-                    petrol = petrol,
-                    diesel = diesel,
-                    octane = octane,
-                    source = "${authorizedResult.source}$dateInfo",
-                    method = "Authorized Website Sync"
-                )
+                if (authorizedResult.isLive) {
+                    com.example.data.AuthorizedFuelPriceService.persistPrices(sharedPrefs, authorizedResult)
+                    val dateInfo = authorizedResult.effectiveDate?.let { " [Effective: $it]" } ?: ""
+                    updateFuelPrices(
+                        petrol = authorizedResult.petrol,
+                        diesel = authorizedResult.diesel,
+                        octane = authorizedResult.highOctane,
+                        source = "${authorizedResult.source}$dateInfo",
+                        method = "Authorized Website Sync"
+                    )
+                } else {
+                    // Offline: show the last good cache; never overwrite it.
+                    _petrolPrice.value = authorizedResult.petrol
+                    _dieselPrice.value = authorizedResult.diesel
+                    _highOctanePrice.value = authorizedResult.highOctane
+                    repository.categoryRepository.syncLiveFuelPrices(
+                        authorizedResult.petrol, authorizedResult.diesel, authorizedResult.highOctane
+                    )
+                    _lastPriceSyncTime.value = "Cached offline (${authorizedResult.effectiveDate ?: "last sync"})"
+                    _uiMessage.value = "Offline — showing the last synced fuel prices. They refresh automatically when the connection returns."
+                }
             } catch (e: Exception) {
                 e.printStackTrace()
-                // Fallback: Use verified website prices from local cache
+                // Fallback: last good local cache
                 val cachedPetrol = sharedPrefs.getFloat("petrol", 310.00f)
                 val cachedDiesel = sharedPrefs.getFloat("diesel", 341.00f)
                 val cachedOctane = sharedPrefs.getFloat("high_octane", 348.00f)
-                if (cachedPetrol > 0f && cachedDiesel > 0f) {
-                    updateFuelPrices(
-                        petrol = cachedPetrol,
-                        diesel = cachedDiesel,
-                        octane = cachedOctane,
-                        source = "Website Rates (Cached)",
-                        method = "Local Cache"
-                    )
-                }
+                _petrolPrice.value = cachedPetrol
+                _dieselPrice.value = cachedDiesel
+                _highOctanePrice.value = cachedOctane
+                _lastPriceSyncTime.value = "Cached offline"
             } finally {
                 _priceSyncing.value = false
             }

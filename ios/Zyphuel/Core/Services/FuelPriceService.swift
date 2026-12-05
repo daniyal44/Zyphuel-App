@@ -13,7 +13,11 @@ struct FuelPriceFetchResult: Codable {
     let effectiveDate: String?
     let isLive: Bool
 
-    var isValid: Bool { petrol > 0 && diesel > 0 }
+    var isValid: Bool {
+        petrol >= 150 && petrol <= 600 &&
+        diesel >= 150 && diesel <= 600 &&
+        highOctane >= 150 && highOctane <= 600
+    }
 }
 
 // MARK: - Fuel Price Service
@@ -55,19 +59,19 @@ actor FuelPriceService {
                 let octane = extractPrice(from: html, pattern: #"High-?Octane.{0,200}?Rs\.?\s*(\d{2,4}(?:\.\d{1,2})?)(?:<[^>]+>)*\s*/\s*L"#)
                     ?? extractPrice(from: html, pattern: #"High-?Octane.{0,300}?Rs\.?\s*(\d{2,4}(?:\.\d{1,2})?)\s*/\s*L"#)
 
-                let finalPetrol = petrol ?? verifiedPetrolPrice
-                let finalDiesel = diesel ?? verifiedDieselPrice
-                let finalOctane = octane ?? verifiedHighOctanePrice
-
-                if finalPetrol >= 150 && finalPetrol <= 600 &&
-                   finalDiesel >= 150 && finalDiesel <= 600 &&
-                   finalOctane >= 150 && finalOctane <= 600 {
+                // A partial parse must never be treated as a live update; it could
+                // overwrite a good offline cache with fallback constants.
+                if let petrol, let diesel, let octane,
+                   petrol >= 150 && petrol <= 600,
+                   diesel >= 150 && diesel <= 600,
+                   octane >= 150 && octane <= 600 {
+                    let published = extractPublishedDate(from: html)
                     return FuelPriceFetchResult(
-                        petrol: finalPetrol,
-                        diesel: finalDiesel,
-                        highOctane: finalOctane,
+                        petrol: petrol,
+                        diesel: diesel,
+                        highOctane: octane,
                         source: "Website: zyphuel.netlify.app/order",
-                        effectiveDate: "10 November 2026",
+                        effectiveDate: published ?? "Live website rate",
                         isLive: true
                     )
                 }
@@ -84,6 +88,20 @@ actor FuelPriceService {
             effectiveDate: "10 November 2026 (Verified)",
             isLive: false
         )
+    }
+
+    private func extractPublishedDate(from html: String) -> String? {
+        let pattern = #"Last updated:?.{0,200}?([0-9]{1,2}\s+[A-Za-z]+\s+[0-9]{4})"#
+        guard let regex = try? NSRegularExpression(pattern: pattern, options: [.caseInsensitive, .dotMatchesLineSeparators]) else {
+            return nil
+        }
+        let range = NSRange(html.startIndex..<html.endIndex, in: html)
+        guard let match = regex.firstMatch(in: html, options: [], range: range),
+              match.numberOfRanges > 1,
+              let dateRange = Range(match.range(at: 1), in: html) else {
+            return nil
+        }
+        return "Website updated \(String(html[dateRange]))"
     }
 
     private func extractPrice(from html: String, pattern: String) -> Double? {

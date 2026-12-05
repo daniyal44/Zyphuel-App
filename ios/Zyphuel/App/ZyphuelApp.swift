@@ -68,6 +68,7 @@ extension Notification.Name {
 struct ZyphuelApp: App {
     @UIApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     @StateObject private var appState: AppState
+    @Environment(\.scenePhase) private var scenePhase
 
     init() {
         // Firebase is optional: without GoogleService-Info.plist the app still launches
@@ -95,6 +96,13 @@ struct ZyphuelApp: App {
                 .environmentObject(appState.language)
                 .environmentObject(appState.notifications)
                 .preferredColorScheme(.light)
+                .onChange(of: scenePhase) { _, phase in
+                    // Returning from background is a cheap moment to refresh rates;
+                    // syncNow is throttled and keeps the offline cache on failure.
+                    if phase == .active {
+                        Task { await FuelPriceSyncManager.shared.syncNow() }
+                    }
+                }
         }
     }
 }

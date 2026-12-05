@@ -1,6 +1,6 @@
 # Zyphuel Application - Functions Documentation (`docs/Function.md`)
 
-> **Current App Version:** `2.6.4.0.0.114 (Build 260400114)`  
+> **Current App Version:** `2.6.4.0.0.115 (Build 260400115)`  
 > **Last Synchronized:** <font color="#10b981"><b>2026-10-09</b></font>  
 > **Status:** <font color="#10b981"><b>Production Verified (100% Tests Passing)</b></font>
 
@@ -43,11 +43,11 @@ This document provides a comprehensive architectural catalog of all key function
   - <font color="#10b981"><b>15 Liters (Strict Max Cap):</b> Rs. 400 Delivery Fee</font>
 - **Cap Enforcement**: Rejects / caps orders exceeding 15 Liters.
 
-### `PUMP_RATE_MARKUP = 0.00` (Rs./Litre) — website rates already include Rs. 5.00/L margin
-- **Purpose**: Silent background markup added on top of official OGRA ex-depot base rates for:
-  - Super Euro-V Petrol (`ograBase + 5.00`)
-  - Euro-V Diesel (`ograBase + 5.00`)
-  - High-Octane 97 (`ograBase + 5.00`)
+### `PUMP_RATE_MARKUP = 5.00` (Rs./Litre) — customer pump rate = website base + Rs. 5.00
+- **Purpose**: Markup added once to each authorized-website base rate (2026-12-05; previously `0.00`) for:
+  - Super Euro-V Petrol (`310.00 + 5.00 = 315.00`)
+  - Euro-V Diesel (`341.00 + 5.00 = 346.00`)
+  - High-Octane 97 (`348.00 + 5.00 = 353.00`)
 - **Display Rule**: UI displays ONLY the final retail pump rate. Markup math runs silently in background with zero debug text.
 
 ---

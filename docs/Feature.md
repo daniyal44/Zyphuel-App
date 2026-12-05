@@ -1,6 +1,6 @@
 # Zyphuel Application - Features Documentation (`docs/Feature.md`)
 
-**Last Updated:** <font color="#10b981"><b>2026-10-09</b></font> • **Application Version:** <font color="#10b981"><b>2.6.4.0.0.114 (Build 260400114)</b></font>
+**Last Updated:** <font color="#10b981"><b>2026-10-09</b></font> • **Application Version:** <font color="#10b981"><b>2.6.4.0.0.115 (Build 260400115)</b></font>
 
 ---
 
@@ -17,8 +17,8 @@
 
 ---
 
-## 2. Standardized Silent OGRA Pump Rate Markup Constant (<font color="#10b981"><b>2026-10-09</b></font>)
-- **Markup Constant**: `FeeConstants.PUMP_RATE_MARKUP = 0.00` (Rs./Litre) — the authorized website publishes final retail rates that already include the Rs. 5.00/L margin, so no second markup is applied (`finalRate = authorizedWebsiteRate`).
+## 2. Standardized Silent Pump Rate Markup Constant (<font color="#10b981"><b>2026-12-05</b></font>)
+- **Markup Constant**: `FeeConstants.PUMP_RATE_MARKUP = 5.00` (Rs./Litre) — added once to each authorized-website base rate (`finalRate = authorizedWebsiteRate + 5.00`). Old value before 2026-12-05: `0.00`.
 - **Silent Background Processing**: The math runs silently in the background; UI screens, dialogs, cards, and tax invoices display strictly the final pump rate without debug labels or surcharge annotations.
 
 ---

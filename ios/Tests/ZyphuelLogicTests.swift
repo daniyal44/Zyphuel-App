@@ -20,14 +20,14 @@ final class PricingEngineTests: XCTestCase {
         XCTAssertEqual(PricingEngine.deliveryFee(liters: 16), 400)
     }
 
-    func testPumpMarkupIsZero() {
-        // Markup set to 0.00 — authorized website rates are already final retail rates.
+    func testPumpMarkupIsFivePerLitre() {
+        // Rs. 5.00/L markup on Petrol, Diesel and High-Octane.
         XCTAssertEqual(PricingEngine.pumpRate(base: 330.00, serviceType: "Super Euro-V Petrol"),
-                       330.00, accuracy: 0.0001)
+                       335.00, accuracy: 0.0001)
         XCTAssertEqual(PricingEngine.pumpRate(base: 336.00, serviceType: "High-Speed Diesel"),
-                       336.00, accuracy: 0.0001)
+                       341.00, accuracy: 0.0001)
         XCTAssertEqual(PricingEngine.pumpRate(base: 348.00, serviceType: "High-Octane (RON 97)"),
-                       348.00, accuracy: 0.0001)
+                       353.00, accuracy: 0.0001)
         // Non-fuel services are never marked up.
         XCTAssertEqual(PricingEngine.pumpRate(base: 1500, serviceType: "General Inspection"), 1500)
     }
@@ -36,11 +36,11 @@ final class PricingEngineTests: XCTestCase {
         let breakdown = try PricingEngine.price(
             baseRate: 328.00, liters: 10, serviceType: "Super Euro-V Petrol"
         )
-        // With 0.00 markup, unitPrice == baseRate
-        XCTAssertEqual(breakdown.unitPrice, 328.00, accuracy: 0.0001)
-        XCTAssertEqual(breakdown.subtotal, 3280.00, accuracy: 0.01)
+        // Base 328.00 + Rs. 5.00 markup = 333.00/L.
+        XCTAssertEqual(breakdown.unitPrice, 333.00, accuracy: 0.0001)
+        XCTAssertEqual(breakdown.subtotal, 3330.00, accuracy: 0.01)
         XCTAssertEqual(breakdown.deliveryFee, 300, accuracy: 0.0001)
-        XCTAssertEqual(breakdown.total, 3580.00, accuracy: 0.01)
+        XCTAssertEqual(breakdown.total, 3630.00, accuracy: 0.01)
     }
 
     func testPriceRejectsOverLimitAndZero() {
@@ -85,9 +85,9 @@ final class PricingEngineTests: XCTestCase {
         let diesel = PricingEngine.pumpRate(base: rates.diesel, serviceType: "diesel")
         let octane = PricingEngine.pumpRate(base: rates.highOctane, serviceType: "octane")
 
-        XCTAssertEqual(petrol, 310.00, accuracy: 0.0001)
-        XCTAssertEqual(diesel, 341.00, accuracy: 0.0001)
-        XCTAssertEqual(octane, 348.00, accuracy: 0.0001)
+        XCTAssertEqual(petrol, 315.00, accuracy: 0.0001)
+        XCTAssertEqual(diesel, 346.00, accuracy: 0.0001)
+        XCTAssertEqual(octane, 353.00, accuracy: 0.0001)
 
         // A missing/denied live document must never surface as a Rs. 0/L ticker.
         for rate in [petrol, diesel, octane] {

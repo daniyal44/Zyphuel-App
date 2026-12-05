@@ -15,6 +15,20 @@ final class SystemConfigService: ObservableObject {
     private lazy var db = Firestore.firestore()
     private var listeners: [ListenerRegistration] = []
 
+    init() {
+        // Start from the persisted offline cache rather than stale fallbacks.
+        rates = FuelPriceSyncManager.shared.cachedRates
+        // Keep the ticker in step with the offline cache / periodic website sync.
+        NotificationCenter.default.addObserver(
+            forName: FuelPriceSyncManager.pricesDidUpdate,
+            object: nil,
+            queue: .main
+        ) { [weak self] notification in
+            guard let rates = notification.object as? FuelRates else { return }
+            Task { @MainActor in self?.rates = rates }
+        }
+    }
+
     var isDeliveriesOpen: Bool { OperatingHours.isDeliveryOpen() }
     var deliveryStatus: OperatingHours.Status { OperatingHours.status() }
 
@@ -45,6 +59,15 @@ final class SystemConfigService: ObservableObject {
                     updatedAt: FirestoreMapper.date(from: data["updatedAt"])
                 )
                 Task { @MainActor in
+                    // Never let an older Firestore document overwrite fresher website
+                    // rates already persisted on this device.
+                    if let remote = rates.updatedAt,
+                       let local = FuelPriceSyncManager.shared.lastSyncedAt,
+                       remote < local {
+                        return
+                    }
+                    // Persist cloud rates locally so they remain available offline.
+                    FuelPriceSyncManager.shared.cache(rates: rates)
                     self?.rates = rates
                     self?.errorMessage = nil
                 }

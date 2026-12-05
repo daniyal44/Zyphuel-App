@@ -3,6 +3,31 @@
 > **This file is the project CHANGELOG.** Each entry lists version, release date (Asia/Karachi),
 > added/changed/fixed/security sections, database migration notes and known issues.
 
+## Version 2.6.4.0.0.115 (Build 115) — <font color="#10b981"><b>2026-12-05 PKT</b></font>
+
+### Fuel price offline cache & automatic reconnect sync (2026-12-05)
+
+| Area | Old (before 2026-12-05) | New (2026-12-05) |
+|---|---|---|
+| Pump markup | `PUMP_RATE_MARKUP = 0.00` / iOS `0.00` | `5.00` / iOS `5.00` |
+| Displayed Petrol | Rs. 310.00/L | Rs. 315.00/L |
+| Displayed Diesel | Rs. 341.00/L | Rs. 346.00/L |
+| Displayed High-Octane | Rs. 348.00/L | Rs. 353.00/L |
+| Offline cache | Fallback constants could overwrite fresh cache | Only live fetches persist; cache never regressed |
+| Reconnect | Waited for next periodic run | Immediate sync on network restore |
+| Startup | Fuel sync launched before price StateFlows existed | Moved after initialization; safer Firestore timestamp parse |
+| Notifications | Sent on every worker run | Honours the admin interval |
+| Android launch | Duplicate WorkManager/network triggers | Deduplicated startup work |
+
+- **Offline access**: Android persists the last live authorized-website rates in SharedPreferences `zyphuel_prices`; iOS persists the same keys in UserDefaults. A failed or partial fetch never overwrites a valid cache, so prices remain visible without a connection.
+- **Automatic resync**: Added `FuelPriceConnectivityMonitor` (Android `NetworkCallback` → unique throttled WorkManager job) and `FuelPriceSyncManager` (iOS `NWPathMonitor` + 4-hour loop). A restored connection triggers an immediate fetch instead of waiting for the periodic interval.
+- **Non-destructive cache migration**: `PRICE_CACHE_VERSION` (now 13) only seeds missing/invalid values; existing cached rates survive app updates. Startup no longer writes fallback constants over fresh cached prices or pushes them to Firestore.
+- **iOS parity fix**: Added the previously missing `FuelPriceSyncManager.swift` referenced by `AppState`; `SystemConfigService` now starts from cached rates and persists Firestore snapshots.
+- **Tooling/docs**: Rewrote `scripts/sync_fuel_prices.py` to use the authorized website only (`--fetch|--check|--set`), updated `sync_fuel_prices.bat`, `CLAUDE.md`, `FEATURES_DOCUMENTATION.md`, the fuel-price CI paths, and added `docs/12_FUEL_PRICE_SYNC_AND_OFFLINE_CACHE.md`.
+- **Website/SEO price parity (2026-12-05)**: replaced the fake `"price": "0.00"` structured-data entry with real fuel offers (Petrol Rs. 315.00, Diesel Rs. 346.00, High-Octane Rs. 353.00) in `index.html`, `SEOManager.js`, `WEBSITE_SEO_MANAGER.jsx`, `WEBSITE_SEO_AEO_GEO_META_TAGS.html`, and the in-app Google Indexing/GEO schema cards. Removed stale LPG/water copy and added a no-JavaScript price block for crawlers.
+- **No fake seed prices**: `CategoryRepository` now initializes the fuel catalog from the last cached/live website rates + Rs. 5 markup, so raw 310/341/348 seed values cannot appear in search/category cards.
+- **Source policy unchanged**: `https://zyphuel.netlify.app/order` remains the only authorized source; Shell/PSO/aggregators remain prohibited.
+
 ## Version 0.0.0.0.0.103 (Release Build 103) — <font color="#10b981"><b>2026-11-23 PKT</b></font>
 
 ### Version tracking sync & fuel price architecture verification (2026-11-23)

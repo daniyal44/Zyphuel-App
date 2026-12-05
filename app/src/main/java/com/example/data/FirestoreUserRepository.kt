@@ -368,7 +368,7 @@ class FirestoreUserRepository(private val context: Context) {
      * Real-time listener for `system_config/fuel_rates` so fuel prices stay synced across all devices.
      */
     fun observeFuelRatesConfig(
-        onRatesChanged: (petrol: Float, diesel: Float, highOctane: Float) -> Unit
+        onRatesChanged: (petrol: Float, diesel: Float, highOctane: Float, updatedAt: Long) -> Unit
     ): com.google.firebase.firestore.ListenerRegistration? {
         val firestore = db ?: return null
         return try {
@@ -378,7 +378,18 @@ class FirestoreUserRepository(private val context: Context) {
                     val petrol = snapshot.getDouble("petrol")?.toFloat() ?: return@addSnapshotListener
                     val diesel = snapshot.getDouble("diesel")?.toFloat() ?: return@addSnapshotListener
                     val highOctane = snapshot.getDouble("highOctane")?.toFloat() ?: 348.00f
-                    onRatesChanged(petrol, diesel, highOctane)
+                    // `updatedAt` may be a millisecond Long (Android/iOS worker) or a
+                    // Firestore Timestamp (iOS push). Never let a type mismatch throw
+                    // inside this listener and crash the app at launch.
+                    // Fixed 2026-12-05: old code used getLong() first, which could fail
+                    // when the field was a Timestamp; now both forms are parsed safely.
+                    val updatedAt = when (val rawUpdatedAt = snapshot.get("updatedAt")) {
+                        is Number -> rawUpdatedAt.toLong()
+                        is com.google.firebase.Timestamp -> rawUpdatedAt.toDate().time
+                        is java.util.Date -> rawUpdatedAt.time
+                        else -> 0L
+                    }
+                    onRatesChanged(petrol, diesel, highOctane, updatedAt)
                 }
         } catch (e: Exception) {
             Log.w(TAG, "Error observing fuel rates in Firestore: ${e.message}")

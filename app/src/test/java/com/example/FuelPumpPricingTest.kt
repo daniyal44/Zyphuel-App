@@ -26,11 +26,11 @@ class FuelPumpPricingTest {
     }
 
     @Test
-    fun `test petrol pump rate markup is zero because stored prices are already OGRA pump rates`() {
-        assertEquals(0.00, FeeConstants.PUMP_RATE_MARKUP, 0.001)
-        assertEquals(0.00f, FeeConstants.PUMP_RATE_MARKUP_FLOAT, 0.001f)
-        assertEquals(0.00, FeeConstants.PETROL_PUMP_RATE_SURCHARGE, 0.001)
-        assertEquals(0.00f, FeeConstants.PETROL_PUMP_RATE_SURCHARGE_FLOAT, 0.001f)
+    fun `test petrol pump rate markup is five rupees for every fuel type`() {
+        assertEquals(5.00, FeeConstants.PUMP_RATE_MARKUP, 0.001)
+        assertEquals(5.00f, FeeConstants.PUMP_RATE_MARKUP_FLOAT, 0.001f)
+        assertEquals(5.00, FeeConstants.PETROL_PUMP_RATE_SURCHARGE, 0.001)
+        assertEquals(5.00f, FeeConstants.PETROL_PUMP_RATE_SURCHARGE_FLOAT, 0.001f)
     }
 
     @Test
@@ -60,32 +60,26 @@ class FuelPumpPricingTest {
     }
 
     @Test
-    fun `test getPumpRate returns same price since markup is zero`() {
-        // With zero markup, pump rate equals base rate for all fuel types
+    fun `test getPumpRate adds five rupees to fuel and leaves non-fuel unchanged`() {
         val basePetrol = 328.00
-        val actualPumpPetrol = FeeConstants.getPumpRate(basePetrol, "Petrol")
-        assertEquals(basePetrol, actualPumpPetrol, 0.001)
+        assertEquals(333.00, FeeConstants.getPumpRate(basePetrol, "Petrol"), 0.001)
 
         val baseDiesel = 358.00
-        val actualPumpDiesel = FeeConstants.getPumpRate(baseDiesel, "Diesel")
-        assertEquals(baseDiesel, actualPumpDiesel, 0.001)
+        assertEquals(363.00, FeeConstants.getPumpRate(baseDiesel, "Diesel"), 0.001)
 
         val baseOctane = 399.00
-        val actualPumpOctane = FeeConstants.getPumpRate(baseOctane, "High-Octane")
-        assertEquals(baseOctane, actualPumpOctane, 0.001)
+        assertEquals(404.00, FeeConstants.getPumpRate(baseOctane, "High-Octane"), 0.001)
 
-        // LPG and Water also unaffected
+        // LPG and Water are not pump-rate applicable
         val baseLpg = 258.65
-        val actualLpg = FeeConstants.getPumpRate(baseLpg, "LPG Gas")
-        assertEquals(baseLpg, actualLpg, 0.001)
+        assertEquals(baseLpg, FeeConstants.getPumpRate(baseLpg, "LPG Gas"), 0.001)
 
         val baseWater = 50.0
-        val actualWater = FeeConstants.getPumpRate(baseWater, "Water")
-        assertEquals(baseWater, actualWater, 0.001)
+        assertEquals(baseWater, FeeConstants.getPumpRate(baseWater, "Water"), 0.001)
     }
 
     @Test
-    fun `test CategoryRepository syncLiveFuelPrices sets exact OGRA pump prices with zero markup`() {
+    fun `test CategoryRepository syncLiveFuelPrices adds five rupees to every fuel`() {
         val testBasePetrol = 328.00f
         val testBaseDiesel = 358.00f
         val testBaseOctane = 399.00f
@@ -99,18 +93,18 @@ class FuelPumpPricingTest {
         val categories = categoryRepository.categories.value
         val fuelCategory = categories.first { it.id == "fuel_energy" }
 
-        // With zero markup, subcategory prices equal the passed-in OGRA pump prices
+        // Category pump prices = authorized base + Rs. 5.00
         val petrolSub = fuelCategory.subcategories.first { it.id == "petrol_regular" }
-        assertEquals(328.00, petrolSub.basePrice, 0.001)
+        assertEquals(333.00, petrolSub.basePrice, 0.001)
 
         val octaneSub = fuelCategory.subcategories.first { it.id == "petrol_octane" }
-        assertEquals(399.00, octaneSub.basePrice, 0.001)
+        assertEquals(404.00, octaneSub.basePrice, 0.001)
 
         val dieselRegularSub = fuelCategory.subcategories.first { it.id == "diesel_regular" }
-        assertEquals(358.00, dieselRegularSub.basePrice, 0.001)
+        assertEquals(363.00, dieselRegularSub.basePrice, 0.001)
 
         val dieselGenSub = fuelCategory.subcategories.first { it.id == "diesel_generator" }
-        assertEquals(358.00, dieselGenSub.basePrice, 0.001)
+        assertEquals(363.00, dieselGenSub.basePrice, 0.001)
 
         // LPG is permanently removed from subcategories
         assertTrue(fuelCategory.subcategories.none { it.id == "lpg_sealed_cylinder" })
@@ -119,16 +113,16 @@ class FuelPumpPricingTest {
     @Test
     fun `test simulated OrderDialog grand total calculation with petrol pump rate`() {
         val basePetrol = 328.00
-        val pumpPetrol = FeeConstants.getPumpRate(basePetrol, "Petrol") // 328.00 (zero markup)
+        val pumpPetrol = FeeConstants.getPumpRate(basePetrol, "Petrol") // 333.00 (Rs. 5 markup)
         val quantity = 10 // 10 liters
         val deliveryFee = FeeConstants.calculateFuelDeliveryFee(quantity) // 300.0 for 10L
 
-        val itemSubtotal = quantity * pumpPetrol // 3280.00
-        val grandTotal = itemSubtotal + deliveryFee // 3580.00
+        val itemSubtotal = quantity * pumpPetrol // 3330.00
+        val grandTotal = itemSubtotal + deliveryFee // 3630.00
 
-        assertEquals(328.00, pumpPetrol, 0.001)
-        assertEquals(3280.00, itemSubtotal, 0.01)
-        assertEquals(3580.00, grandTotal, 0.01)
+        assertEquals(333.00, pumpPetrol, 0.001)
+        assertEquals(3330.00, itemSubtotal, 0.01)
+        assertEquals(3630.00, grandTotal, 0.01)
     }
 
     @Test

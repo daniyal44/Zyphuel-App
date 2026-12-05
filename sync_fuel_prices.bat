@@ -1,12 +1,13 @@
 @echo off
-REM Zyphuel Fuel Price Auto-Sync
-REM Fetches current OGRA prices and updates all project files
-REM Usage: sync_fuel_prices.bat [--fetch|--check|--set P D O]
+REM Zyphuel Fuel Price Sync (authorized website only)
+REM Source: https://zyphuel.netlify.app/order
+REM Updates canonical Android/iOS constants plus .md/.py/.bat/.yml references.
+REM Usage: sync_fuel_prices.bat [--fetch^|--check^|--set P D O]
 
 cd /d "%~dp0"
 
 if "%1"=="" (
-    echo Running fuel price sync with default prices...
+    echo Fetching prices from the authorized Zyphuel website...
     python scripts/sync_fuel_prices.py --fetch
 ) else (
     python scripts/sync_fuel_prices.py %*

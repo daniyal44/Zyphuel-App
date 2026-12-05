@@ -1,10 +1,17 @@
 # 🚀 Zyphuel App Features & Technical Documentation
-**App Version:** `v2.6.4.0.0.114 (Build 260400114)` | **Target SDK:** `36` (Android 15/16 Ready) | **Last Updated:** <font color="#10b981"><b>2026-11-23</b></font>
+**App Version:** `v2.6.4.0.0.115 (Build 260400115)` | **Target SDK:** `36` (Android 15/16 Ready) | **Last Updated:** <font color="#10b981"><b>2026-11-23</b></font>
 
 Welcome to the complete architectural and functional guide for the **Zyphuel** Android application. This document outlines every single feature, function, database entity, and user flow from start to finish.
 
 > [!NOTE]
-> **Latest Updates (<font color="#10b981"><b>2026-11-23</b></font> — v0.0.0.0.0.102 / Build 102): Permanent fuel price synchronization permanent fix.**
+> **Latest Updates (<font color="#10b981"><b>2026-12-05</b></font> — Build 115): Rs. 5.00/L pump markup, offline cache, reconnect sync and launch hardening.**
+> 1. **Pump markup changed `0.00` → `5.00`** on Android (`FeeConstants.PUMP_RATE_MARKUP`) and iOS (`PricingEngine.pumpRateMarkup`). Final customer rates: Petrol **315.00/L**, Diesel **346.00/L**, High-Octane **353.00/L** (website base 310/341/348 + Rs. 5.00).
+> 2. **Offline cache is non-destructive**: only live fetches are persisted; failed/partial fetches never overwrite the last good rates. Prices stay visible offline and sync immediately when the connection returns (`FuelPriceConnectivityMonitor` / `NWPathMonitor`).
+> 3. **Launch stability/performance**: startup fuel sync moved after all price StateFlows initialize; Firestore `updatedAt` is parsed safely for both numeric and Timestamp values; duplicate startup triggers removed; admin notification interval is now honored instead of notifying on every worker run.
+> 4. **Docs/scripts**: `.md`, `.py` and `.bat` files updated, including the dated old→new comparison in `changes.md`.
+
+> [!NOTE]
+> **Previous Updates (<font color="#10b981"><b>2026-11-23</b></font> — v0.0.0.0.0.102 / Build 102): Permanent fuel price synchronization permanent fix.**
 > 1. **Authorized website prices synchronized**: Fuel prices from https://zyphuel.netlify.app/order are the single pricing source (Petrol Rs. 328.00/L, Diesel Rs. 341.00/L, High-Octane Rs. 348.00/L, effective 10 November 2026). These published rates already include the Rs. 5.00/L margin, so `PUMP_RATE_MARKUP = 0.00` and no second markup is applied. SharedPreferences defaults updated, immediate website price fetch on app startup ensures prices are current for all users (authenticated or not), and `FuelPriceWorker` re-pushes rates to Firestore for cross-device sync.
 > 2. **Stale default price elimination**: App shipped defaults (330/336/350) replaced with current website values (328/360/350). Website price fetch on startup overrides stale SharedPreferences. iOS `FuelPriceService` permanent prices aligned.
 > 3. **Prohibited providers fully removed**: Fuel Track Mate, PSO, and Shell integrations completely purged from codebase. `TrackmateFuelApiService` deprecated alias removed. No background requests contact these providers.
@@ -78,7 +85,7 @@ Below is the complete index of all **dedicated documentation files** (including 
 
 ---
 
-## 0. iOS Application — Native SwiftUI Port (v2.6.4.0.0.114)
+## 0. iOS Application — Native SwiftUI Port (v2.6.4.0.0.115)
 **Location:** [`ios/`](ios/README.md) • **Bundle ID:** `com.aistudio.zyphuel.appv2` • **Minimum iOS:** 17.0
 
 Zyphuel now ships as a native iOS app that shares the Android Firebase project, Firestore collections and business rules. It is a separate Swift codebase (not a web wrapper) under `ios/`.
@@ -99,7 +106,7 @@ Zyphuel now ships as a native iOS app that shares the Android Firebase project, 
 ### Feature parity
 - **Auth:** email + password, customer/rider registration, Google Sign-In, password reset link, blocked-account handling.
 - **Customer home:** Lahore delivery card (CoreLocation reverse geocode + share link), live OGRA rate card, typo-tolerant service search, 7 featured + 10 categories, operating-hours banner, current order card, notifications sheet, startup transparency note, outdated-version bar.
-- **Ordering:** COD-only sheet with 5–15L presets, tiered delivery fee, 2-decimal totals, address prefill, confirm hidden outside operating hours, water/LPG blocked.
+- **Ordering:** COD-only sheet with 5–15L presets, tiered delivery fee, 2-decimal totals, address prefill, confirm hidden outside operating hours.
 - **Tracking:** 4-step animated stepper, order summary, rider contact, post-delivery star rating written to `orders` and `feedback`.
 - **Rider portal:** duty toggle, verification gate, unassigned queue, accept → start route → complete & collect COD, COD totals.
 - **Admin console:** overview stats, order lifecycle (accept with auto-assign or self-delivery, start, delivered, decline with reason, delete cancelled), rider approval/revocation, customer search/deletion, live OGRA rate editor, email gateway + test dispatch, version sync card.
@@ -125,7 +132,7 @@ Zyphuel now ships as a native iOS app that shares the Android Firebase project, 
 ---
 
 ## 1. Overview & App Purpose
-**Zyphuel** is an on-demand fuel, pure drinking water, and LPG gas cylinder delivery platform serving Lahore, Pakistan. The app connects customers, bowser drivers (riders), and admins seamlessly with real-time GPS tracking, transparent pricing, and instant notifications.
+**Zyphuel** is an on-demand fuel delivery platform serving Lahore, Pakistan. The app connects customers, bowser drivers (riders), and admins seamlessly with real-time GPS tracking, transparent pricing, and instant notifications.
 
 ---
 
@@ -202,10 +209,10 @@ The app strictly segments access control across three user roles:
     4. **Auto Detailing & Spa (`auto_detailing`)**: Waterless wash, interior steam, ceramic coating, and deep cleaning.
     5. **Tyres & Wheels Service (`tyres_wheels`)**: Puncture repair, mobile tyre fitting, air pressure calibration.
     6. **Battery Services (`battery_services`)**: Battery testing, jumpstart, and new AGM/lead-acid battery installation.
-    7. **Water Delivery (`water_delivery`)**: Drinking water cans, RO mineral bottles, and bulk commercial tankers.
+    7. **Water Delivery**: Currently **UNAVAILABLE** - permanently blocked across all UI screens, catalog, and order flows.
   * **Seamless 1-Tap Expansion to All 10 Categories**: An interactive toggle (`"View All 10 Categories (+3 More: EV, Lubricants, Fleet) ▾"`) smoothly expands via `AnimatedVisibility` to reveal the remaining 3 categories:
     8. **Lubricants & Fluids (`lubricants_fluids`)**: High-performance engine oils, coolants, and brake fluids.
-    9. **EV Services & Tech (`ev_services`)**: Mobile EV fast charging, charger installation, and battery diagnostics.
+    9. **EV Services**: Permanently removed from catalog and all UI screens.
     10. **Fleet & Enterprise (`fleet_business`)**: B2B bulk fuel distribution, scheduled fleet maintenance, and enterprise reporting.
   * **Category Filter Chips**: Quick filtering between `Featured (7)`, `All (10)`, `Emergency & Fuel`, and `Care & Maintenance`.
 * **Dynamic OGRA Rates & Fuel Volume Controls (`fuel_energy`)**:
@@ -830,8 +837,6 @@ Zyphuel v2.4.0 introduces a comprehensive 10-category on-demand automotive and m
 | `tyres_wheels` | **Tyres & Wheels** | On-demand puncture fix, tyre replacement & air | Doorstep Puncture Repair (Tubeless), Spare Tyre Change Assistance, Tyre Pressure Check & Digital Inflation, New Tyre Delivery & Mobile Fitting | Bike, Car, Van, Heavy Truck, Fleet |
 | `battery` | **Battery Services** | Emergency jumpstart, testing & doorstep installation | Emergency Jumpstart (12V / 24V), Battery Voltage & Alternator Health Test, New Battery Delivery & On-Site Installation | Bike, Car, Van, Heavy Truck, Generator, Fleet |
 | `lubricants` | **Lubricants & Fluids** | Premium engine oils & automotive fluid top-ups | Full Synthetic Engine Oil Change, Radiator Coolant Flush & Top-up, Brake Fluid Flush & Bleed, Transmission & Gear Fluid Top-up | Bike, Car, Van, Heavy Truck, Generator, Fleet |
-| `ev_services` | **EV Services** | Electric vehicle roadside charging & infrastructure | Emergency Mobile EV Rescue Charge (5-10 kWh), Home EV Charger Installation Consultation, EV Battery Diagnostic & Health Check | Car, Van, Fleet |
-| `water_delivery` | **Water Delivery** | Pure mineral drinking water & bulk commercial tankers | 5-Gallon Drinking Water Bottle Refill, Commercial Tanker Water Supply (1000 - 3000 Gallons), Swimming Pool & Construction Refill | Bike, Car, Van, Heavy Truck, Generator, Fleet |
 | `fleet` | **Fleet & Business** | Specialized corporate and commercial fleet support | Bulk Fleet Fueling Program, Commercial Fleet Preventive Maintenance, Dedicated Generator Fueling Contract | Van, Heavy Truck, Fleet |
 
 ### 16.2 Saved Vehicle Profiles ("My Vehicles")
@@ -945,7 +950,7 @@ Zyphuel v2.4.0 introduces a comprehensive 10-category on-demand automotive and m
 ## 20. Roadside SOS Decommissioning & Pure Water Elevation
 ### 20.1 User-Facing UI Clean-up
 * **Removal of Roadside SOS**:
-  - **Customer Home Screen (`CustomerHomeScreen`)**: Decommissioned and removed the `service_roadside` SOS card. Replaced it with a clean, full-width `Pure Water Delivery` card (`service_water`) matching the layout, elevation, and typography of Petrol, Diesel, and Gas.
+  - **Customer Home Screen (`CustomerHomeScreen`)**: Decommissioned and removed the `service_roadside` SOS card. Pure Water and LPG Gas cards are **UNAVAILABLE** - permanently blocked from UI.
   - **Navigation Drawer (`DrawerContent`)**: Removed the `Roadside SOS` entry under `CATEGORIES & SERVICES` accordion and replaced it with `Pure Water` (`"Drinking Water & Bowser Tankers"`).
   - **Quick Actions Bar (`QuickActionsBar`)**: Replaced the `Roadside SOS 🚨` action chip with `Pure Water 🚰` (`water_delivery`), preserving a neat 6-chip 1-tap utility row.
   - **Spotlight Tour Guide (`SpotlightStep 3`)**: Updated copy and subtitles to remove references to "Roadside SOS", highlighting Pure Water, Fuel, Gas Cylinders, Auto Repair, and Battery Jumpstart.
@@ -958,7 +963,7 @@ Zyphuel v2.4.0 introduces a comprehensive 10-category on-demand automotive and m
 ## 21. Quick Actions Bar Streamlining (Essential Utilities Exclusivity)
 ### 21.1 Removal of Secondary Automotive Rescue Chips
 * **Decommissioned from Quick Actions**:
-  - Completely removed **Auto Repair** (`auto_repair`), **Battery Jump** (`battery_services`), and **Tyre Help** (`tyres_wheels`) from the `QuickActionsBar`.
+  - Completely removed **Auto Repair** (`auto_repair`), **Battery Services** (`battery_services`), **Tyre Help** (`tyres_wheels`), and **EV Services** from the `QuickActionsBar`.
 * **Focused 3-Core Essential Utilities**:
   - The Quick Actions bar is now focused purely on rapid on-demand energy and hydration logistics:
     1. **Order Fuel ⛽** (`fuel_energy`): 1-tap direct launch into the complete Fuel & Energy category sheet (Petrol, Diesel, High-Octane).
@@ -1605,7 +1610,7 @@ Zyphuel v2.4.0 introduces a comprehensive 10-category on-demand automotive and m
   - Updated viral share text: `"🚀 Get Petrol, Diesel & High-Octane fuel delivered directly to your vehicle anywhere in Lahore with Zyphuel!"`.
   - Updated Voice Assistant trigger prompts to comply with the 15L cap (`"Hey Google, order 10 liters of Super Petrol on Zyphuel"`).
 * **AI Support Agent Cleanups in [`MainViewModel.kt`](file:///d:/Games/New%20folder-web/Claude/app/src/main/java/com/example/ui/MainViewModel.kt)**:
-  - Gemini AI system prompt, offline fallback rules, greeting messages, and price quotation algorithms purged of all water/gas mentions.
+  - Gemini AI system prompt, offline fallback rules, greeting messages, and price quotation algorithms purged of water/gas/EV mentions.
   - Exclusively handles real-time rates and safety guidelines for Euro-V Petrol, High Speed Diesel, and High-Octane 97 with the 15L maximum limit.
 
 ### 39.3 Legal & Documentation Synchronization
@@ -1740,6 +1745,17 @@ Zyphuel v2.4.0 introduces a comprehensive 10-category on-demand automotive and m
   - **Streamlined Splash Handover**: Eliminated artificial post-session delay (`delay(300)`) in `SplashScreen` in [`Screens.kt`](file:///d:/Games/New%20folder-web/Claude/app/src/main/java/com/example/ui/Screens.kt) for instant routing.
 * **Incremented `versionCode`**: `54` ➔ <font color="#10b981"><b>55</b></font>.
 * **Advanced `versionName`**: `"2.6.4.0.0.38"` ➔ <font color="#10b981"><b>"2.6.4.0.0.38"</b></font>.
+
+---
+
+## Fuel Price Offline Cache & Auto-Resync
+
+* **Authorized source**: `https://zyphuel.netlify.app/order` only. Shell, PSO, and third-party aggregators remain prohibited.
+* **Offline access**: The last live rates are persisted in SharedPreferences `zyphuel_prices` (Android) and UserDefaults with identical keys (iOS). A failed or partial fetch never overwrites them, so cached prices stay visible without a connection.
+* **Reconnect sync**: `FuelPriceConnectivityMonitor` (Android `NetworkCallback`) and `FuelPriceSyncManager` + `NWPathMonitor` (iOS) request an immediate refresh when connectivity returns, in addition to the app-launch and 4-hour periodic sync.
+* **Non-destructive cache migration**: `PRICE_CACHE_VERSION` only seeds missing or invalid values; existing cached prices are preserved across app updates.
+* **Cross-device sync**: Live rates are pushed to Firestore `system_config/fuel_rates` and observed by every signed-in install.
+* **Operations**: `python scripts/sync_fuel_prices.py --fetch|--check|--set` updates canonical Android/iOS constants plus documentation; see `docs/12_FUEL_PRICE_SYNC_AND_OFFLINE_CACHE.md`.
 
 
 

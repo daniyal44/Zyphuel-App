@@ -30,35 +30,34 @@ class FuelPriceWorker(
 
     override suspend fun doWork(): Result = withContext(Dispatchers.IO) {
         try {
-            val sharedPrefs = appContext.getSharedPreferences("zyphuel_prices", Context.MODE_PRIVATE)
-            // Use same keys as MainViewModel: "petrol", "diesel", "high_octane"
-            val oldPetrol = sharedPrefs.getFloat("petrol", 310.00f)
-            val oldDiesel = sharedPrefs.getFloat("diesel", 341.00f)
-            val oldOctane = sharedPrefs.getFloat("high_octane", 348.00f)
+            val sharedPrefs = appContext.getSharedPreferences(AuthorizedFuelPriceService.PREFS_NAME, Context.MODE_PRIVATE)
+            sharedPrefs.edit()
+                .putLong(AuthorizedFuelPriceService.KEY_LAST_ATTEMPT, System.currentTimeMillis())
+                .apply()
 
-            // Fetch authorized website retail rates (https://zyphuel.netlify.app/order)
-            val authorizedPrices = AuthorizedFuelPriceService.fetchAuthorizedPrices()
-            val newPetrol = authorizedPrices.petrol
-            val newDiesel = authorizedPrices.diesel
-            val newOctane = authorizedPrices.highOctane
-            val sourceName = authorizedPrices.source
+            // Last successfully synced prices. These remain the source of truth offline.
+            val cached = AuthorizedFuelPriceService.readCachedPrices(sharedPrefs)
+            val oldPetrol = cached?.petrol ?: sharedPrefs.getFloat(AuthorizedFuelPriceService.KEY_PETROL, 310.00f)
+            val oldDiesel = cached?.diesel ?: sharedPrefs.getFloat(AuthorizedFuelPriceService.KEY_DIESEL, 341.00f)
+            val oldOctane = cached?.highOctane ?: sharedPrefs.getFloat(AuthorizedFuelPriceService.KEY_HIGH_OCTANE, 348.00f)
+
+            // Fetch authorized website retail rates (https://zyphuel.netlify.app/order).
+            // On failure this returns the cached prices marked not live.
+            val authorizedPrices = AuthorizedFuelPriceService.fetchAuthorizedPrices(cached)
             val isLive = authorizedPrices.isLive
+            // Never regress a good cache with fallback values from a failed fetch.
+            val newPetrol = if (isLive) authorizedPrices.petrol else oldPetrol
+            val newDiesel = if (isLive) authorizedPrices.diesel else oldDiesel
+            val newOctane = if (isLive) authorizedPrices.highOctane else oldOctane
+            val sourceName = authorizedPrices.source
 
             com.example.util.DebugLogger.i("FuelPriceWorker",
                 "Authorized website prices fetched: petrol=$newPetrol diesel=$newDiesel octane=$newOctane " +
                 "(source=$sourceName, live=$isLive)")
 
-            // Only update if we got valid prices (non-zero)
-            if (newPetrol > 0f && newDiesel > 0f && newOctane > 0f) {
-                // Save OGRA BASE prices to SharedPreferences (same keys as MainViewModel)
-                sharedPrefs.edit()
-                    .putFloat("petrol", newPetrol)
-                    .putFloat("diesel", newDiesel)
-                    .putFloat("high_octane", newOctane)
-                    .putLong("price_last_updated", System.currentTimeMillis())
-                    .putString("price_source", sourceName)
-                    .putBoolean("price_is_live", isLive)
-                    .apply()
+            if (isLive) {
+                // Persist only live prices so an offline launch keeps the last good rates.
+                AuthorizedFuelPriceService.persistPrices(sharedPrefs, authorizedPrices)
 
                 // Push to Firestore so the ViewModel's real-time listener picks up the update
                 // and ALL connected devices sync immediately — not just on next app restart.
@@ -71,7 +70,7 @@ class FuelPriceWorker(
                             "highOctane" to newOctane.toDouble(),
                             "updatedAt" to System.currentTimeMillis(),
                             "source" to sourceName,
-                            "isLive" to isLive,
+                            "isLive" to true,
                             "effectiveDate" to (authorizedPrices.effectiveDate ?: "")
                         ),
                         com.google.firebase.firestore.SetOptions.merge()
@@ -83,11 +82,9 @@ class FuelPriceWorker(
                         "Firestore push failed (prices saved locally): ${e.message}")
                 }
             } else {
-                com.example.util.DebugLogger.w("FuelPriceWorker",
-                    "Skipping price update — invalid values: petrol=$newPetrol diesel=$newDiesel octane=$newOctane")
+                com.example.util.DebugLogger.i("FuelPriceWorker",
+                    "Offline/parse failure — keeping cached prices: petrol=$newPetrol diesel=$newDiesel octane=$newOctane")
             }
-
-            val db = AppDatabase.getDatabase(appContext)
 
             // Check admin notification permission and schedule interval settings
             val notifPrefs = appContext.getSharedPreferences("zyphuel_notification_settings", Context.MODE_PRIVATE)
@@ -101,7 +98,14 @@ class FuelPriceWorker(
 
             val todayDateStr = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(java.util.Date())
 
-            val allowSending = priceNotifsAllowed && systemNotifsEnabled
+            // Honour the admin-selected broadcast interval instead of notifying on
+            // every worker run (prevents notification spam and wasted work).
+            val now = System.currentTimeMillis()
+            val lastSentAt = notifPrefs.getLong("last_sent_price_notif_time", 0L)
+            val intervalMillis = intervalHours.coerceAtLeast(1).toLong() * 60L * 60L * 1000L
+            val intervalElapsed = now - lastSentAt >= intervalMillis
+
+            val allowSending = priceNotifsAllowed && systemNotifsEnabled && intervalElapsed
 
             // Detect actual price changes
             val petrolChanged = newPetrol > 0f && abs(newPetrol - oldPetrol) > 0.01f
@@ -109,8 +113,8 @@ class FuelPriceWorker(
             val octaneChanged = newOctane > 0f && abs(newOctane - oldOctane) > 0.01f
             val anyPriceChanged = petrolChanged || dieselChanged || octaneChanged
 
-            // Website rates already include Rs. 5.00/L service margin (no double markup).
-            // Display prices include the margin explicitly so users see it in notification.
+            // Website rates are the base; add the Rs. 5.00/L customer markup once.
+            // Display prices therefore show the final pump rate in notifications.
             val pumpMarkup = com.example.util.FeeConstants.PUMP_RATE_MARKUP_FLOAT
             val displayPetrol = newPetrol + pumpMarkup
             val displayDiesel = newDiesel + pumpMarkup
@@ -129,8 +133,12 @@ class FuelPriceWorker(
             val message = "Petrol: Rs. $petrolStr/L  •  Diesel: Rs. $dieselStr/L  •  Hi-Octane: Rs. $octaneStr/L  $marginNote  ($displaySource)$changeNote"
 
             if (allowSending) {
-                notifPrefs.edit().putString("last_sent_price_notif_date", todayDateStr).apply()
+                notifPrefs.edit()
+                    .putString("last_sent_price_notif_date", todayDateStr)
+                    .putLong("last_sent_price_notif_time", now)
+                    .apply()
 
+                val db = AppDatabase.getDatabase(appContext)
                 db.notificationDao().insertNotification(
                     NotificationEntity(
                         title = title,
@@ -166,12 +174,14 @@ class FuelPriceWorker(
 
     companion object {
         private const val WORK_NAME = "ZyphuelFuelPriceUpdateWork"
+        private const val IMMEDIATE_WORK_NAME = "ZyphuelFuelPriceImmediateWork"
+        private const val IMMEDIATE_THROTTLE_MS = 60_000L
 
         /**
-         * Schedule periodic OGRA fuel price synchronization.
-         * Runs every [intervalHours] hours to check for OGRA price updates.
-         * OGRA typically updates prices fortnightly, but we check more frequently
-         * to catch updates promptly.
+         * Schedule periodic authorized-website fuel price synchronization.
+         * Runs every [intervalHours] hours to check for published price updates.
+         * The website publishes updates as they are announced; checking every few
+         * hours keeps devices current without hammering the endpoint.
          */
         fun schedulePeriodicPriceWork(context: Context, intervalHours: Int = 4, isEnabled: Boolean = true) {
             val workManager = WorkManager.getInstance(context)
@@ -203,23 +213,47 @@ class FuelPriceWorker(
             )
 
             com.example.util.DebugLogger.i("FuelPriceWorker",
-                "Periodic OGRA price sync scheduled every ${intervalHours}h")
+                "Periodic authorized-website price sync scheduled every ${intervalHours}h")
 
             // Also trigger an immediate one-time sync
             triggerImmediatePriceWork(context)
         }
 
-        fun triggerImmediatePriceWork(context: Context) {
-            val oneTimeRequest = OneTimeWorkRequestBuilder<FuelPriceWorker>()
-                .setConstraints(
-                    Constraints.Builder()
-                        .setRequiredNetworkType(NetworkType.CONNECTED)
-                        .build()
+        fun triggerImmediatePriceWork(context: Context, force: Boolean = false) {
+            try {
+                val prefs = context.getSharedPreferences(
+                    AuthorizedFuelPriceService.PREFS_NAME, Context.MODE_PRIVATE
                 )
-                .build()
+                val lastAttempt = prefs.getLong(AuthorizedFuelPriceService.KEY_LAST_ATTEMPT, 0L)
+                if (!force && System.currentTimeMillis() - lastAttempt < IMMEDIATE_THROTTLE_MS) {
+                    com.example.util.DebugLogger.i("FuelPriceWorker",
+                        "Immediate sync throttled (last attempt < 60s ago)")
+                    return
+                }
 
-            WorkManager.getInstance(context).enqueue(oneTimeRequest)
-            com.example.util.DebugLogger.i("FuelPriceWorker", "Immediate OGRA price sync triggered")
+                val oneTimeRequest = OneTimeWorkRequestBuilder<FuelPriceWorker>()
+                    .setConstraints(
+                        Constraints.Builder()
+                            .setRequiredNetworkType(NetworkType.CONNECTED)
+                            .build()
+                    )
+                    .build()
+
+                // Unique + REPLACE: startup, reconnect and manual refresh dedupe into one run.
+                WorkManager.getInstance(context).enqueueUniqueWork(
+                    IMMEDIATE_WORK_NAME,
+                    ExistingWorkPolicy.REPLACE,
+                    oneTimeRequest
+                )
+                com.example.util.DebugLogger.i("FuelPriceWorker", "Immediate authorized website price sync triggered")
+            } catch (e: Exception) {
+                // Never let a background/connectivity trigger crash the app.
+                com.example.util.DebugLogger.e("FuelPriceWorker",
+                    "Immediate sync scheduling failed: ${e.message}", e)
+            } catch (t: Throwable) {
+                com.example.util.DebugLogger.e("FuelPriceWorker",
+                    "Immediate sync scheduling error: ${t.message}", t)
+            }
         }
     }
 }

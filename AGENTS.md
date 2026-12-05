@@ -1,6 +1,6 @@
 # Zyphuel Project Rules & Maintenance Guidelines
 
-**Last Updated:** <font color="#10b981"><b>2026-11-18</b></font> • **Application Version:** <font color="#10b981"><b>2.6.4.0.0.114 (Build 260400114)</b></font>
+**Last Updated:** <font color="#10b981"><b>2026-11-18</b></font> • **Application Version:** <font color="#10b981"><b>2.6.4.0.0.115 (Build 260400115)</b></font>
 
 ---
 
@@ -67,8 +67,9 @@ Whenever you create, modify, or update any feature, screen, ViewModel method, or
   - **15 Liters (Strict Max Limit)**: <font color="#10b981"><b>Rs. 400.00 Delivery Fee</b></font>
 - **Strict Maximum Volume Cap**: Fuel doorstep mobile delivery is capped at a maximum of **15 Liters** per order. Any order exceeding 15L must be prevented.
 - **Retail Pump Rate Markup**:
-  - `PUMP_RATE_MARKUP = 0.00` — the authorized website (`https://zyphuel.netlify.app/order`) publishes final retail rates (Petrol Rs. 310.00/L, Diesel Rs. 341.00/L, High-Octane Rs. 348.00/L) that already include the Rs. 5.00/L margin. A second markup double-counted it and produced wrong displayed prices.
-  - Formula: `finalRate = authorizedWebsiteRate`.
+  - `PUMP_RATE_MARKUP = 5.00` (2026-12-05; previously `0.00`) — Rs. 5.00/L is added once to each authorized website base rate (Petrol Rs. 310.00 + 5 = 315.00/L, Diesel Rs. 341.00 + 5 = 346.00/L, High-Octane Rs. 348.00 + 5 = 353.00/L) for the customer-facing pump rate.
+  - Formula: `finalRate = authorizedWebsiteRate + 5.00`.
+  - **Offline cache & reconnect sync**: only live fetches are persisted (Android `zyphuel_prices`, iOS UserDefaults with the same keys). Failed fetches never overwrite cached rates, and both platforms trigger an immediate refresh when connectivity returns (`FuelPriceConnectivityMonitor`, `FuelPriceSyncManager` + `NWPathMonitor`).
   - Math runs silently in background; only the final pump rate is displayed to the user (no debug/markup labels).
 - **Official Delivery Operating Hours & Order Gate**:
   - **Mon–Thu**: <font color="#10b981"><b>10:00 AM – 08:00 PM (PKT)</b></font>

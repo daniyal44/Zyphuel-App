@@ -19,6 +19,7 @@ import org.json.JSONObject
 class CategoryRepository(private val context: Context) {
 
     private val prefs: SharedPreferences = context.getSharedPreferences("zyphuel_categories_v2", Context.MODE_PRIVATE)
+    private val pricePrefs: SharedPreferences = context.getSharedPreferences("zyphuel_prices", Context.MODE_PRIVATE)
     private val scope = CoroutineScope(Dispatchers.IO)
 
     private val _categories = MutableStateFlow<List<Category>>(CategoryCatalogSeed.getDefaultCategories())
@@ -26,6 +27,28 @@ class CategoryRepository(private val context: Context) {
 
     init {
         loadSavedCategoryOverrides()
+
+        // Seed the fuel catalog with the customer pump rate immediately, using the
+        // last live/cached website rates. This prevents raw seed values (310/341/348)
+        // from appearing as a fake price before the first network sync completes.
+        try {
+            syncLiveFuelPrices(
+                petrol = pricePrefs.getFloat(
+                    com.example.data.AuthorizedFuelPriceService.KEY_PETROL,
+                    com.example.data.AuthorizedFuelPriceService.VERIFIED_PETROL_PRICE
+                ),
+                diesel = pricePrefs.getFloat(
+                    com.example.data.AuthorizedFuelPriceService.KEY_DIESEL,
+                    com.example.data.AuthorizedFuelPriceService.VERIFIED_DIESEL_PRICE
+                ),
+                octane = pricePrefs.getFloat(
+                    com.example.data.AuthorizedFuelPriceService.KEY_HIGH_OCTANE,
+                    com.example.data.AuthorizedFuelPriceService.VERIFIED_HIGH_OCTANE_PRICE
+                )
+            )
+        } catch (e: Exception) {
+            DebugLogger.w("CategoryRepository", "Initial fuel pump price sync failed: ${e.message}")
+        }
     }
 
     private fun loadSavedCategoryOverrides() {

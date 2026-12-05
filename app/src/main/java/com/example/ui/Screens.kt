@@ -16133,12 +16133,11 @@ fun AddCustomerDialog(viewModel: MainViewModel, onDismiss: () -> Unit) {
 }
 
 @Composable
-@Composable
 fun AdminCustomerCard(customer: UserEntity, orders: List<OrderEntity>, viewModel: MainViewModel) {
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .testTag("admin_customer_card_${customer.id}")
+            .testTag("admin_customer_card_${customer.email}")
         ,
         colors = CardDefaults.cardColors(containerColor = Color.White),
         border = BorderStroke(1.dp, Color(0xFFE2E8F0)),
@@ -16162,7 +16161,7 @@ fun AdminCustomerCard(customer: UserEntity, orders: List<OrderEntity>, viewModel
                         .padding(horizontal = 10.dp, vertical = 4.dp)
                 ) {
                     Text(
-                        text = "CUSTOMER #${customer.id}",
+                        text = "CUSTOMER #1",
                         color = Color.White,
                         fontWeight = FontWeight.Bold,
                         style = MaterialTheme.typography.labelMedium
@@ -18867,12 +18866,33 @@ private fun GoogleIndexingTab(context: android.content.Context) {
     "ratingValue": "4.9",
     "ratingCount": "12850"
   },
-  "offers": {
-    "@type": "Offer",
-    "price": "0",
-    "priceCurrency": "PKR"
-  },
-  "description": "On-demand fuel delivery for Petrol, Diesel, and High-Octane in Lahore & global cities."
+  "offers": [
+    {
+      "@type": "Offer",
+      "name": "Zyphuel App Download",
+      "price": "0",
+      "priceCurrency": "PKR"
+    },
+    {
+      "@type": "Offer",
+      "name": "Super Euro-V Petrol Delivery",
+      "price": "315.00",
+      "priceCurrency": "PKR"
+    },
+    {
+      "@type": "Offer",
+      "name": "High-Speed Diesel Delivery",
+      "price": "346.00",
+      "priceCurrency": "PKR"
+    },
+    {
+      "@type": "Offer",
+      "name": "High-Octane 97 Delivery",
+      "price": "353.00",
+      "priceCurrency": "PKR"
+    }
+  ],
+  "description": "On-demand fuel delivery for Petrol (Rs. 315.00/L), Diesel (Rs. 346.00/L), and High-Octane (Rs. 353.00/L) in Lahore & global cities."
 }"""
 
     Column(
@@ -19467,20 +19487,41 @@ private fun GeoAndOnPageTab(context: android.content.Context) {
     "ratingValue": "4.9",
     "ratingCount": "12850"
   },
-  "offers": {
-    "@type": "Offer",
-    "price": "0",
-    "priceCurrency": "PKR"
-  },
-  "description": "On-demand doorstep mobile fuel delivery for Petrol, Diesel, and High-Octane in Lahore & global cities."
+  "offers": [
+    {
+      "@type": "Offer",
+      "name": "Zyphuel App Download",
+      "price": "0",
+      "priceCurrency": "PKR"
+    },
+    {
+      "@type": "Offer",
+      "name": "Super Euro-V Petrol Delivery",
+      "price": "315.00",
+      "priceCurrency": "PKR"
+    },
+    {
+      "@type": "Offer",
+      "name": "High-Speed Diesel Delivery",
+      "price": "346.00",
+      "priceCurrency": "PKR"
+    },
+    {
+      "@type": "Offer",
+      "name": "High-Octane 97 Delivery",
+      "price": "353.00",
+      "priceCurrency": "PKR"
+    }
+  ],
+  "description": "On-demand doorstep mobile fuel delivery for Petrol (Rs. 315.00/L), Diesel (Rs. 346.00/L), and High-Octane (Rs. 353.00/L) in Lahore & global cities."
 }"""
 
     val llmTxt = """# Zyphuel Knowledge Base (/llms.txt)
 Title: Zyphuel Fuel Delivery
 Entity: On-Demand Mobile Fuel Logistics Service
 Locations: Lahore, Islamabad, Karachi, Pakistan
-Services: Super Euro-V Petrol, High Speed Diesel, High Octane 97
-Key Feature: Real-time OGRA price integration, Bowser GPS tracking, touchless biometric checkout, 15L doorstep safety cap.
+Services: Super Euro-V Petrol (Rs. 315.00/L), High Speed Diesel (Rs. 346.00/L), High Octane 97 (Rs. 353.00/L)
+Key Feature: Real-time authorized-website price integration, offline price cache, Bowser GPS tracking, touchless biometric checkout, 15L doorstep safety cap.
 API Endpoint: https://zyphuel.com/api/v1/fuel-rates"""
 
     Column(

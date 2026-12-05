@@ -6,9 +6,12 @@ package com.example.util
  * FareBreakdownDialog, and official invoices.
  *
  * Tiered Delivery Rates for Petrol, Diesel, and High-Octane:
- * - Up to 5 Liters:  Rs. 280.00
  * - Up to 10 Liters: Rs. 300.00
- * - Up to 15 Liters (Max Limit): Rs. 348.00
+ * - 11 Liters: Rs. 320.00
+ * - 12 Liters: Rs. 340.00
+ * - 13 Liters: Rs. 341.00
+ * - 14 Liters: Rs. 380.00
+ * - 15 Liters (Max Limit): Rs. 400.00
  *
  * Zyphuel exclusively provides Euro-V Petrol, High-Speed Diesel, and High-Octane 97 fuel delivery.
  */
@@ -27,27 +30,23 @@ object FeeConstants {
     const val FUEL_DELIVERY_FEE = 300.0
 
     /**
-     * Additional pump markup applied on top of the stored rate.
+     * Retail pump markup applied on top of the stored authorized-website rate.
      *
-     * The authorized Zyphuel website publishes FINAL retail rates
-     * (Petrol Rs. 310.00/L, Diesel Rs. 341.00/L, High-Octane Rs. 348.00/L)
-     * that already include the Rs. 5.00/L service margin. Applying another
-     * Rs. 5.00 here double-counted the margin and produced wrong displayed
-     * prices (e.g. 335 instead of 330).
+     * Customer requirement (2026-12-05): Rs. 5.00/L on Petrol, Diesel and
+     * High-Octane. Old value: 0.00 (before 2026-12-05). The website rate is the
+     * base; the customer-facing pump rate is `base + 5.00`.
      *
-     * Formula: finalRate = authorizedWebsiteRate (no extra markup).
+     * Formula: finalRate = authorizedWebsiteRate + Rs. 5.00
      */
-    const val PUMP_RATE_MARKUP = 0.00
-    const val PUMP_RATE_MARKUP_FLOAT = 0.00f
+    const val PUMP_RATE_MARKUP = 5.00
+    const val PUMP_RATE_MARKUP_FLOAT = 5.00f
 
     /**
-     * Petrol Pump Retail Margin (Rs. 5.00/L) — the margin already baked into
-     * the published retail rates on the authorized Zyphuel website.
-     * This is a DISPLAY constant (not applied to prices) so the margin is
-     * visible to users in notifications and receipts.
+     * Petrol Pump Retail Margin (Rs. 5.00/L) applied to every fuel type.
+     * Kept as a display alias for notifications and receipts.
      */
-    const val PETROL_PUMP_MARKUP = 5.00
-    const val PETROL_PUMP_MARKUP_FLOAT = 5.00f
+    const val PETROL_PUMP_MARKUP = PUMP_RATE_MARKUP
+    const val PETROL_PUMP_MARKUP_FLOAT = PUMP_RATE_MARKUP_FLOAT
 
     // Compatibility aliases
     const val PETROL_PUMP_RATE_SURCHARGE = PUMP_RATE_MARKUP
@@ -64,7 +63,7 @@ object FeeConstants {
 
     /**
      * Computes the final petrol pump price.
-     * Formula: finalRate = authorizedWebsiteRate + PUMP_RATE_MARKUP (0.00)
+     * Formula: finalRate = authorizedWebsiteRate + Rs. 5.00
      */
     fun getPumpRate(basePrice: Double, serviceType: String?): Double {
         return if (isPumpRateApplicable(serviceType)) basePrice + PUMP_RATE_MARKUP else basePrice

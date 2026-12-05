@@ -17,20 +17,59 @@ export default function SEOManager() {
     "applicationCategory": "BusinessApplication, Utilities",
     "downloadUrl": "https://www.zyphuel.com/zyphuel.apk",
     "featureList": [
-      "Premium Super Petrol Euro V & High-Octane delivery",
-      "Safe LPG Gas cylinder refills with pressure-tested seals",
-      "Purified premium mineral water gallon direct delivery",
-      "Active live location GPS tracking with ETA calculation",
-      "One-tap standby rider automated routing system",
-      "Offline-resilient dynamic cache architecture"
+      "Super Euro-V Petrol delivery at Rs. 315.00/L",
+      "High-Speed Diesel delivery at Rs. 346.00/L",
+      "High-Octane 97 delivery at Rs. 353.00/L",
+      "Live website-synced fuel prices with offline cache",
+      "Automatic price re-sync when connectivity returns",
+      "One-tap standby rider automated routing system"
     ],
     "screenshot": "https://www.zyphuel.com/screenshot-dashboard.jpg",
-    "offers": {
-      "@type": "Offer",
-      "price": "0.00",
-      "priceCurrency": "PKR",
-      "availability": "https://schema.org/InStock"
-    },
+    "offers": [
+      {
+        "@type": "Offer",
+        "name": "Zyphuel App Download",
+        "price": "0.00",
+        "priceCurrency": "PKR",
+        "availability": "https://schema.org/InStock"
+      },
+      {
+        "@type": "Offer",
+        "name": "Super Euro-V Petrol Delivery",
+        "price": "315.00",
+        "priceCurrency": "PKR",
+        "priceSpecification": {
+          "@type": "UnitPriceSpecification",
+          "price": "315.00",
+          "priceCurrency": "PKR",
+          "unitText": "per litre"
+        }
+      },
+      {
+        "@type": "Offer",
+        "name": "High-Speed Diesel Delivery",
+        "price": "346.00",
+        "priceCurrency": "PKR",
+        "priceSpecification": {
+          "@type": "UnitPriceSpecification",
+          "price": "346.00",
+          "priceCurrency": "PKR",
+          "unitText": "per litre"
+        }
+      },
+      {
+        "@type": "Offer",
+        "name": "High-Octane 97 Delivery",
+        "price": "353.00",
+        "priceCurrency": "PKR",
+        "priceSpecification": {
+          "@type": "UnitPriceSpecification",
+          "price": "353.00",
+          "priceCurrency": "PKR",
+          "unitText": "per litre"
+        }
+      }
+    ],
     "aggregateRating": {
       "@type": "AggregateRating",
       "ratingValue": "4.9",
@@ -52,8 +91,8 @@ export default function SEOManager() {
       <title>Zyphuel App - Premium Fuel Delivery & Real-Time Logistics</title>
 
       {/* Standard Meta Tags & Open Graph Properties */}
-      <meta name="description" content="Download the Zyphuel App: Lahore's ultra-premium on-demand fuel delivery, LPG gas cylinder refill, and mineral water logistics service. Live real-time location tracking & 100% transparent pricing." />
-      <meta name="keywords" content="premium fuel delivery, real-time logistics, Zyphuel app, fuel app Lahore, on-demand petrol delivery, LPG cylinder refill Lahore, mineral water delivery app, download Android APK, automatic routing fuel, roadside fuel assistance, Lahore logistics app" />
+      <meta name="description" content="Download the Zyphuel App: Lahore fuel delivery with live website-synced prices — Petrol Rs. 315.00/L, Diesel Rs. 346.00/L, High-Octane Rs. 353.00/L. Offline access and automatic re-sync." />
+      <meta name="keywords" content="fuel delivery Lahore, petrol delivery app, diesel delivery Lahore, high octane delivery, Zyphuel app, on-demand fuel delivery, live petrol price Lahore, Euro-V petrol, download Android APK" />
       <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" />
       <meta name="author" content="Zyphuel Logistics LLC" />
       
@@ -67,7 +106,7 @@ export default function SEOManager() {
       <meta property="og:type" content="website" />
       <meta property="og:url" content="https://www.zyphuel.com/" />
       <meta property="og:title" content="Zyphuel App: Premium Fuel Delivery & Real-Time Logistics" />
-      <meta property="og:description" content="Skip the station lines. Get premium super petrol, safe LPG gas cylinder refills, and purified mineral water gallons delivered straight to your exact coordinates with active live tracking." />
+      <meta property="og:description" content="Order Super Euro-V Petrol at Rs. 315.00/L, Diesel at Rs. 346.00/L and High-Octane 97 at Rs. 353.00/L in Lahore. Prices sync live from the authorized Zyphuel website." />
       <meta property="og:image" content="https://www.zyphuel.com/og-image.jpg" />
       <meta property="og:site_name" content="Zyphuel" />
       <meta property="og:locale" content="en_US" />
@@ -76,7 +115,7 @@ export default function SEOManager() {
       <meta name="twitter:card" content="summary_large_image" />
       <meta name="twitter:url" content="https://www.zyphuel.com/" />
       <meta name="twitter:title" content="Zyphuel App - Premium Fuel & Real-Time Logistics Tracker" />
-      <meta name="twitter:description" content="Tesla-inspired, super high-speed logistics app for immediate petrol, gas, and mineral water delivery in Lahore. Direct-to-consumer delivery corridor." />
+      <meta name="twitter:description" content="Lahore fuel delivery with live website-synced prices: Petrol Rs. 315.00/L, Diesel Rs. 346.00/L, High-Octane Rs. 353.00/L. Download the Zyphuel app." />
       <meta name="twitter:image" content="https://www.zyphuel.com/og-image.jpg" />
       <meta name="twitter:site" content="@ZyphuelApp" />
 
