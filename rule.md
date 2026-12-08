@@ -1,6 +1,6 @@
 # 🛡️ Zyphuel Security, Architecture & Operational Rules (`rule.md`)
 
-**Last Updated:** <font color="#10b981"><b>2026-11-18</b></font> • **Application Version:** <font color="#10b981"><b>2.6.4.0.0.116 (Build 260400116)</b></font>
+**Last Updated:** <font color="#10b981"><b>2026-11-18</b></font> • **Application Version:** <font color="#10b981"><b>2.6.4.0.0.402 (Build 260400402)</b></font>
 
 ---
 
@@ -55,7 +55,7 @@ Whenever any modification, fix, security update, or feature is applied:
   - **15 Liters (Strict Max Cap)**: <font color="#10b981"><b>Rs. 400.00 Delivery Fee</b></font>
 - **Strict Maximum Volume Cap**: Fuel doorstep mobile delivery is strictly capped at **15 Liters** per order. Any order exceeding 15L must be prevented.
 - **Retail Pump Rate Markup Constant**:
-  - `PUMP_RATE_MARKUP = 0.00` — the authorized website publishes final retail rates that already include the Rs. 5.00/L margin, so no second markup is applied (`finalRate = authorizedWebsiteRate`).
+  - `PUMP_RATE_MARKUP = 0.00` — PSO, Shell, APL, PetrolRateToday and HamariWeb all publish final pump retail rates, so no markup is applied (`finalRate = crossCheckedMarketRate`). At least two publishers must agree before a rate is shown.
   - Silent background execution: only the final pump rate is shown in the UI (zero visible surcharge labels or debug notes).
 - **Official Delivery Operating Hours & Order Gate**:
   - **Monday – Thursday**: <font color="#10b981"><b>10:00 AM – 08:00 PM PKT</b></font>

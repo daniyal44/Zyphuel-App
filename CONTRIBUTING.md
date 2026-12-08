@@ -22,7 +22,7 @@ We love! contributions. Please read this guide before opening a pull request.
    - State Management: `MainViewModel` with `StateFlow`
    - Room DB: Retain `UserEntity`, `OrderEntity`, `AuditLogEntity`, and `NotificationEntity`
 
-4. **Add/verify tests** - Run `./gradlew :app:testDebugUnitTest` to ensure all 54 tests pass
+4. **Add/verify tests** - Run `./gradlew :app:testDebugUnitTest` to ensure all 65 tests pass
 
 5. **Update documentation** - Keep `.md` files in sync with code changes:
    - `FEATURES_DOCUMENTATION.md`

@@ -564,6 +564,7 @@ private struct AdminCustomersTab: View {
 
 private struct AdminRatesTab: View {
     @EnvironmentObject private var config: SystemConfigService
+    @ObservedObject private var fuel = FuelPriceSyncManager.shared
 
     @State private var petrol = ""
     @State private var diesel = ""
@@ -576,11 +577,11 @@ private struct AdminRatesTab: View {
             VStack(alignment: .leading, spacing: 9) {
                 SectionHeader(title: "Live authorized website rates",
                               subtitle: "Retail rates published on zyphuel.netlify.app/order")
-                LabeledField(label: "Super Euro-V Petrol", placeholder: "317.00", text: $petrol,
+                LabeledField(label: "Super Euro-V Petrol", placeholder: "315.00", text: $petrol,
                              keyboard: .decimalPad)
-                LabeledField(label: "High-Speed Diesel", placeholder: "336.00", text: $diesel,
+                LabeledField(label: "High-Speed Diesel", placeholder: "341.00", text: $diesel,
                              keyboard: .decimalPad)
-                LabeledField(label: "High-Octane 97", placeholder: "350.00", text: $octane,
+                LabeledField(label: "High-Octane 97", placeholder: "385.00", text: $octane,
                              keyboard: .decimalPad)
             }
             .zyphuelCard()
@@ -603,6 +604,34 @@ private struct AdminRatesTab: View {
             }
             .buttonStyle(PrimaryButtonStyle())
 
+            VStack(alignment: .leading, spacing: 6) {
+                HStack(spacing: 6) {
+                    Image(systemName: fuel.isMarketConsensus ? "checkmark.seal.fill" : "info.circle.fill")
+                        .font(.system(size: 12))
+                        .foregroundStyle(fuel.isMarketConsensus ? Color.green : Color.blue)
+                    Text(provenanceHeadline)
+                        .font(.system(size: 12, weight: .semibold))
+                        .accessibilityIdentifier("admin_fuel_price_provenance_headline")
+                }
+                if !fuel.publishers.isEmpty {
+                    Text(fuel.publishers.joined(separator: "  •  "))
+                        .font(.system(size: 11, weight: .semibold))
+                        .accessibilityIdentifier("admin_fuel_price_publishers")
+                }
+                Text("Effective: \(fuel.effectiveDate ?? "Not published")")
+                    .font(.system(size: 11))
+                    .foregroundStyle(.secondary)
+                    .accessibilityIdentifier("admin_fuel_price_effective_date")
+                Text(fuel.isLive
+                     ? "Displayed rate = median of the agreeing cluster (±Rs. 1.50; petrol/diesel need at least 2 publishers)."
+                     : "Showing the last verified cache — it refreshes automatically when a publisher is reachable.")
+                    .font(.system(size: 10))
+                    .foregroundStyle(.secondary)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .zyphuelCard()
+            .accessibilityIdentifier("admin_fuel_price_provenance_panel")
+
             Text("Rates sync to every Android and iOS device through system_config/fuel_rates.")
                 .font(.system(size: 10))
                 .foregroundStyle(ZyphuelColor.textSecondary)
@@ -621,6 +650,13 @@ private struct AdminRatesTab: View {
         } message: {
             Text(errorMessage ?? "")
         }
+    }
+
+    private var provenanceHeadline: String {
+        guard fuel.isMarketConsensus else { return "Source: \(fuel.source)" }
+        return fuel.publishers.count > 1
+            ? "Cross-checked by \(fuel.publishers.count) publishers"
+            : "Single publisher — waiting for agreement"
     }
 
     private func parsed(_ value: String, _ fallback: Double) -> Double {

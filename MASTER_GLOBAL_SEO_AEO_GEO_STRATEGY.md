@@ -1,7 +1,7 @@
 # Zyphuel: Master Global SEO, AEO, & GEO Optimization Strategy
 ## Complete "App" Keyword Dominance Blueprint for React JS Website Integration
 
-> **Current App Version:** `2.6.4.0.0.116 (Build 260400116)`  
+> **Current App Version:** `2.6.4.0.0.402 (Build 260400402)`  
 > **Last Synchronized:** <font color="#10b981"><b>2026-10-09</b></font>  
 > **Status:** <font color="#10b981"><b>Production Verified (100% Tests Passing)</b></font>  
 > **Operational Scope:** Doorstep fuel delivery (Super Euro-V Petrol, Euro-V Diesel, High-Octane 97 capped at 15L, tiered delivery fees Rs. 300–400, silent retail markup +Rs. 5.00/L, operating hours Mon–Thu 10:00–20:00, Fri 10:00–18:00 (break 13:00–14:00), Sat–Sun 10:00–16:00 PKT). *Note: Pure Water and LPG Gas delivery are currently unavailable.*
@@ -557,9 +557,9 @@ export default function Home() {
   "downloadUrl": "https://www.zyphuel.com/zyphuel.apk",
   "offers": [
     { "@type": "Offer", "name": "Zyphuel App Download", "price": "0.00", "priceCurrency": "PKR" },
-    { "@type": "Offer", "name": "Super Euro-V Petrol Delivery", "price": "317.00", "priceCurrency": "PKR" },
-    { "@type": "Offer", "name": "High-Speed Diesel Delivery", "price": "336.00", "priceCurrency": "PKR" },
-    { "@type": "Offer", "name": "High-Octane 97 Delivery", "price": "350.00", "priceCurrency": "PKR" }
+    { "@type": "Offer", "name": "Super Euro-V Petrol Delivery", "price": "315.00", "priceCurrency": "PKR" },
+    { "@type": "Offer", "name": "High-Speed Diesel Delivery", "price": "341.00", "priceCurrency": "PKR" },
+    { "@type": "Offer", "name": "High-Octane 97 Delivery", "price": "385.00", "priceCurrency": "PKR" }
   ],
   "description": "On-demand fuel delivery app for Super Euro-V Petrol, High-Speed Diesel and High-Octane 97 in Lahore. Live website-synced prices, offline cache and automatic re-sync.",
   "aggregateRating": {

@@ -1,6 +1,6 @@
 # Zyphuel Project Rules & Maintenance Guidelines
 
-**Last Updated:** <font color="#10b981"><b>2026-11-18</b></font> • **Application Version:** <font color="#10b981"><b>2.6.4.0.0.116 (Build 260400116)</b></font>
+**Last Updated:** <font color="#10b981"><b>2026-11-18</b></font> • **Application Version:** <font color="#10b981"><b>2.6.4.0.0.402 (Build 260400402)</b></font>
 
 ---
 
@@ -42,7 +42,7 @@ Whenever you create, modify, or update any feature, screen, ViewModel method, or
 - **Never break user data**: Room schema bumps MUST ship a registered `Migration` in BOTH builders (`AppDatabase.getDatabase()` and `AppRepository`). `fallbackToDestructiveMigration()` is permanently banned.
 - **Never hardcode credentials** in source, tests or `.md` files — use `BuildConfig` from git-ignored properties/env or admin-managed Firestore config.
 - **Auth is Email + Password only** (`SecurityCrypto` PBKDF2-HMAC-SHA256 + `SecurityRateLimiter` 4 attempts / 5-minute cooldown). Do not add alternate identity fields or trust client-side login flags.
-- **Required checks before declaring work complete**: `./gradlew :app:testDebugUnitTest` (54 tests) and `:app:compileDebugKotlin` must both pass.
+- **Required checks before declaring work complete**: `./gradlew :app:testDebugUnitTest` (65 tests) and `:app:compileDebugKotlin` must both pass.
 - **Required docs** kept in sync: [`SECURITY.md`](SECURITY.md), [`DATABASE.md`](DATABASE.md), [`MIGRATIONS.md`](MIGRATIONS.md), [`TESTING.md`](TESTING.md), [`changes.md`](changes.md) (changelog), plus this file and [`FEATURES_DOCUMENTATION.md`](FEATURES_DOCUMENTATION.md).
 
 ---
@@ -66,11 +66,14 @@ Whenever you create, modify, or update any feature, screen, ViewModel method, or
   - **14 Liters**: <font color="#10b981"><b>Rs. 380.00 Delivery Fee</b></font>
   - **15 Liters (Strict Max Limit)**: <font color="#10b981"><b>Rs. 400.00 Delivery Fee</b></font>
 - **Strict Maximum Volume Cap**: Fuel doorstep mobile delivery is capped at a maximum of **15 Liters** per order. Any order exceeding 15L must be prevented.
-- **Retail Pump Rate Markup**:
-  - The authorized website applies `WEBSITE_PUMP_MARKUP = 5.00` (base 312/331/345 → final **317.00 / 336.00 / 350.00**).
-  - `PUMP_RATE_MARKUP = 0.00` — the app displays the website's final prices as-is and must never add Rs. 5.00 again.
-  - Formula: `finalRate = authorizedWebsiteFinalRate`.
+- **Retail Pump Rate: multi-source cross-checked market rates (Updated <font color="#10b981"><b>2026-12-08</b></font>)**:
+  - Live rates come from five independent publishers fetched in parallel by `PakistanFuelPriceSources`: **PSO** (`psopk.com/en/fuels/fuel-prices`), **Shell Pakistan** (`shell-station-price-board.model.json`), **Attock Petroleum** (`locator-data/GasStations.js`), **PetrolRateToday.pk** and **HamariWeb Finance**.
+  - Petrol and diesel are countrywide ceiling prices: at least **two publishers must agree** (largest cluster within Rs. 1.50) and the cluster **median** is displayed, so an outlier can never move the price. Hi-Octane is city-quoted, so PSO's `Lahore` row is used.
+  - Current verified rates (effective Dec 08, 2026): **315.00 / 341.00 / 385.00**. The website's old 317/336/350 values were stale (diesel Rs. 5 low, Hi-Octane Rs. 35 low) and were replaced.
+  - `PUMP_RATE_MARKUP = 0.00` — the fetched rates are already final pump retail prices and must never have Rs. 5.00 added.
+  - Formula: `finalRate = crossCheckedMarketRate`.
   - **Offline cache & reconnect sync**: only live fetches are persisted (Android `zyphuel_prices`, iOS UserDefaults with the same keys). Failed fetches never overwrite cached rates, and both platforms trigger an immediate refresh when connectivity returns (`FuelPriceConnectivityMonitor`, `FuelPriceSyncManager` + `NWPathMonitor`).
+  - **Change alerts**: `FuelPriceWorker` announces a move only when a rate actually changed (`Petrol ↑/↓ Rs. old → new`), never on a bare timer.
   - Math runs silently in background; only the final pump rate is displayed to the user (no debug/markup labels).
 - **Official Delivery Operating Hours & Order Gate**:
   - **Mon–Thu**: <font color="#10b981"><b>10:00 AM – 08:00 PM (PKT)</b></font>

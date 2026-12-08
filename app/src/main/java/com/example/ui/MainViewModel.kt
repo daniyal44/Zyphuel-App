@@ -828,21 +828,21 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    // Final customer prices published by the authorized website:
-    // Petrol 317.00, Diesel 336.00, High-Octane 350.00
-    // (website base 312/331/345 + website's own Rs. 5.00/L markup).
-    // The app displays these values as-is; app-side PUMP_RATE_MARKUP is 0.00
-    // to prevent double counting. Updated 2026-12-05.
+    // Current national retail rates published by PSO / Shell / APL / PetrolRateToday /
+    // HamariWeb (cross-checked by PakistanFuelPriceSources):
+    // Petrol 315.00, Diesel 341.00, High-Octane 385.00.
+    // These are already final pump retail rates, so app-side PUMP_RATE_MARKUP is 0.00
+    // to prevent double counting. Updated 2026-12-08.
     // These defaults are only shown until the first live fetch/observation completes.
     // On app startup, we immediately fetch from the authorized website to ensure
     // prices are always current, even before Firestore listener attaches.
-    private val _petrolPrice = MutableStateFlow(sharedPrefs.getFloat("petrol", 317.00f))
+    private val _petrolPrice = MutableStateFlow(sharedPrefs.getFloat("petrol", 315.00f))
     val petrolPrice = _petrolPrice.asStateFlow()
 
-    private val _dieselPrice = MutableStateFlow(sharedPrefs.getFloat("diesel", 336.00f))
+    private val _dieselPrice = MutableStateFlow(sharedPrefs.getFloat("diesel", 341.00f))
     val dieselPrice = _dieselPrice.asStateFlow()
 
-    private val _highOctanePrice = MutableStateFlow(sharedPrefs.getFloat("high_octane", 350.00f))
+    private val _highOctanePrice = MutableStateFlow(sharedPrefs.getFloat("high_octane", 385.00f))
     val highOctanePrice = _highOctanePrice.asStateFlow()
 
     // --- Retail Petrol Pump Rates (Base OGRA Rate + Rs. 5.00/L Petrol Pump Margin/Markup) ---
@@ -865,7 +865,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private val pricePrefsListener = android.content.SharedPreferences.OnSharedPreferenceChangeListener { prefs, key ->
         when (key) {
             "petrol" -> {
-                val v = prefs.getFloat("petrol", 317.00f)
+                val v = prefs.getFloat("petrol", 315.00f)
                 if (v > 0f && v != _petrolPrice.value) {
                     _petrolPrice.value = v
                     repository.categoryRepository.syncLiveFuelPrices(v, _dieselPrice.value, _highOctanePrice.value)
@@ -873,7 +873,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 }
             }
             "diesel" -> {
-                val v = prefs.getFloat("diesel", 336.00f)
+                val v = prefs.getFloat("diesel", 341.00f)
                 if (v > 0f && v != _dieselPrice.value) {
                     _dieselPrice.value = v
                     repository.categoryRepository.syncLiveFuelPrices(_petrolPrice.value, v, _highOctanePrice.value)
@@ -881,7 +881,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 }
             }
             "high_octane" -> {
-                val v = prefs.getFloat("high_octane", 350.00f)
+                val v = prefs.getFloat("high_octane", 385.00f)
                 if (v > 0f && v != _highOctanePrice.value) {
                     _highOctanePrice.value = v
                     repository.categoryRepository.syncLiveFuelPrices(_petrolPrice.value, _dieselPrice.value, v)
@@ -1091,6 +1091,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private val _lastPriceSyncTime = MutableStateFlow(sharedPrefs.getString("last_sync_time", "Never updated") ?: "Never updated")
     val lastPriceSyncTime = _lastPriceSyncTime.asStateFlow()
 
+    private val _fuelPriceProvenance = MutableStateFlow(FuelPriceProvenance())
+    /** Which publishers agreed on the displayed rates, plus the notified date. */
+    val fuelPriceProvenance = _fuelPriceProvenance.asStateFlow()
+
     // Outgoing email logs to admin (Simulated SMTP logs for high fidelity)
     private val _sentEmails = MutableStateFlow<List<AdminEmail>>(emptyList())
     val sentEmails = _sentEmails.asStateFlow()
@@ -1215,9 +1219,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 // final values and let the live fetch update them immediately.
                 sharedPrefs.edit()
                     .putInt("price_cache_version", PRICE_CACHE_VERSION)
-                    .putFloat("petrol", 317.00f)
-                    .putFloat("diesel", 336.00f)
-                    .putFloat("high_octane", 350.00f)
+                    .putFloat("petrol", 315.00f)
+                    .putFloat("diesel", 341.00f)
+                    .putFloat("high_octane", 385.00f)
                     .putString("last_sync_time", "Website Rates (Final)")
                     .apply()
                 DebugLogger.i(
@@ -1230,10 +1234,13 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
 
         // Always read from SharedPreferences (now guaranteed to be current defaults or live data)
-        _petrolPrice.value = sharedPrefs.getFloat("petrol", 317.00f)
-        _dieselPrice.value = sharedPrefs.getFloat("diesel", 336.00f)
-        _highOctanePrice.value = sharedPrefs.getFloat("high_octane", 350.00f)
+        _petrolPrice.value = sharedPrefs.getFloat("petrol", 315.00f)
+        _dieselPrice.value = sharedPrefs.getFloat("diesel", 341.00f)
+        _highOctanePrice.value = sharedPrefs.getFloat("high_octane", 385.00f)
         _lastPriceSyncTime.value = sharedPrefs.getString("last_sync_time", "Website Rates") ?: "Website Rates"
+        // Restore the publisher list / effective date saved by the last live fetch.
+        com.example.data.AuthorizedFuelPriceService.readCachedPrices(sharedPrefs)
+            ?.let { _fuelPriceProvenance.value = FuelPriceProvenance.from(it) }
 
         // Startup website sync — delayed until every price StateFlow above exists.
         // On failure the cached rates stay on screen; nothing is overwritten.
@@ -1241,6 +1248,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             try {
                 val cached = AuthorizedFuelPriceService.readCachedPrices(sharedPrefs)
                 val result = AuthorizedFuelPriceService.fetchAuthorizedPrices(cached)
+                _fuelPriceProvenance.value = FuelPriceProvenance.from(result)
                 if (result.isLive) {
                     AuthorizedFuelPriceService.persistPrices(sharedPrefs, result)
                     withContext(Dispatchers.Main) {
@@ -2930,6 +2938,43 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         val safeQuantity = if (isFuel) quantity.coerceIn(1, com.example.util.FeeConstants.FUEL_MAX_LITERS) else quantity.coerceAtLeast(1)
         val safeServiceType = if (serviceType.isNotBlank()) serviceType else "Super Petrol"
         val safePrice = if (totalPrice > 0) totalPrice else 500.0
+        
+        // --- PRICE VALIDATION: Validate against current server price ---
+        // Get the current verified price for this service type
+        val currentPetrolPrice = petrolPumpPrice.value  // Includes PUMP_RATE_MARKUP (0.00)
+        val currentDieselPrice = dieselPumpPrice.value
+        val currentOctanePrice = highOctanePumpPrice.value
+
+        // Determine price per liter based on service type
+        val pricePerLitre: Float = when (safeServiceType.lowercase()) {
+            "petrol" -> currentPetrolPrice
+            "diesel" -> currentDieselPrice
+            "octane", "hobc" -> currentOctanePrice
+            else -> currentPetrolPrice
+        }
+
+        // Calculate expected total price: quantity * price per litre
+        val expectedTotal = safeQuantity * pricePerLitre
+
+        // Validate that the provided totalPrice matches the expected price
+        // Allow small floating-point tolerance (1% per liter)
+        val priceTolerance = safeQuantity * 0.01f  // 1% tolerance per liter
+        val priceDiff = totalPrice - expectedTotal
+        val priceValid = Math.abs(priceDiff) <= priceTolerance
+
+        if (!priceValid) {
+            _uiMessage.value = "⚠️ Price validation failed. The order price (Rs. ${String.format(java.util.Locale.US, "%.2f", totalPrice)}) does not match the current rate (Rs. ${String.format(java.util.Locale.US, "%.2f", expectedTotal)} for ${safeQuantity}L). Please check the current fuel prices."
+            _isPlacingOrder.value = false
+            return
+        }
+
+        // Store price version for order immutability - use last updated timestamp from prefs
+        val lastUpdated = sharedPrefs.getLong(AuthorizedFuelPriceService.KEY_LAST_UPDATED, 0L)
+        val priceVersion = "v${java.text.SimpleDateFormat("yyyyMMdd", java.util.Locale.US).format(java.util.Date())}$lastUpdated"
+
+        // Determine price source
+        val priceSource = if (lastUpdated > 0L) "Market consensus" else "Last cached"
+
 
         _isPlacingOrder.value = true
 
@@ -4090,6 +4135,15 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
             _lastPriceSyncTime.value = sharedPrefs.getString("last_sync_time", "Never updated") ?: "Just now"
 
+            // A manual override is not a publisher vote — say so instead of showing a stale vote.
+            if (method.contains("Manual", ignoreCase = true)) {
+                _fuelPriceProvenance.value = FuelPriceProvenance(
+                    source = "Manual admin override",
+                    effectiveDate = null,
+                    isLive = true
+                )
+            }
+
             // Insert audit log
             repository.auditLogDao.insertLog(
                 AuditLogEntity(
@@ -4538,6 +4592,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 // Primary: Fetch from authorized Zyphuel website (https://zyphuel.netlify.app/order)
                 val cached = com.example.data.AuthorizedFuelPriceService.readCachedPrices(sharedPrefs)
                 val authorizedResult = com.example.data.AuthorizedFuelPriceService.fetchAuthorizedPrices(cached)
+                _fuelPriceProvenance.value = FuelPriceProvenance.from(authorizedResult)
 
                 if (authorizedResult.isLive) {
                     com.example.data.AuthorizedFuelPriceService.persistPrices(sharedPrefs, authorizedResult)
@@ -4563,9 +4618,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             } catch (e: Exception) {
                 e.printStackTrace()
                 // Fallback: last good local cache
-                val cachedPetrol = sharedPrefs.getFloat("petrol", 317.00f)
-                val cachedDiesel = sharedPrefs.getFloat("diesel", 336.00f)
-                val cachedOctane = sharedPrefs.getFloat("high_octane", 350.00f)
+                val cachedPetrol = sharedPrefs.getFloat("petrol", 315.00f)
+                val cachedDiesel = sharedPrefs.getFloat("diesel", 341.00f)
+                val cachedOctane = sharedPrefs.getFloat("high_octane", 385.00f)
                 _petrolPrice.value = cachedPetrol
                 _dieselPrice.value = cachedDiesel
                 _highOctanePrice.value = cachedOctane

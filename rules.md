@@ -33,7 +33,7 @@ Whenever you create, modify, or update any feature, screen, ViewModel method, or
 - **Never break user data**: Room schema bumps MUST ship a registered `Migration` in BOTH builders (`AppDatabase.getDatabase()` and `AppRepository`). `fallbackToDestructiveMigration()` is permanently banned.
 - **Never hardcode credentials** in source, tests or `.md` files — use `BuildConfig` from git-ignored properties/env or admin-managed Firestore config.
 - **Auth is Email + Password only** (`SecurityCrypto` PBKDF2-HMAC-SHA256 + `SecurityRateLimiter` 4 attempts / 5-minute cooldown). Do not add alternate identity fields or trust client-side login flags.
-- **Required checks before declaring work complete**: `./gradlew :app:testDebugUnitTest` (54 tests) and `:app:compileDebugKotlin` must both pass.
+- **Required checks before declaring work complete**: `./gradlew :app:testDebugUnitTest` (65 tests) and `:app:compileDebugKotlin` must both pass.
 - **Required docs** kept in sync: `SECURITY.md`, `DATABASE.md`, `MIGRATIONS.md`, `TESTING.md`, `changes.md` (changelog), plus this file and `FEATURES_DOCUMENTATION.md`.
 
 ## **Strict Confidentiality, Zero Credential Leak & Git Security Rule (CRITICAL)**
@@ -53,8 +53,9 @@ Whenever you create, modify, or update any feature, screen, ViewModel method, or
   - **15 Liters (Strict Max Limit)**: `<font color="#10b981"><b>Rs. 400.00 Delivery Fee</b></font>`
 - **Strict Maximum Volume Cap**: Fuel doorstep mobile delivery is capped at a maximum of **15 Liters** per order. Any order exceeding 15L must be prevented.
 - **Retail Pump Rate Markup**: 
-  - Website applies `WEBSITE_PUMP_MARKUP = 5.00` (base 312/331/345 → final **317.00 / 336.00 / 350.00**). App `PUMP_RATE_MARKUP = 0.00`; display the website's final price as-is. Never add Rs. 5.00 twice.
-  - Formula: `finalRate = authorizedWebsiteRate`.
+  - Live rates come from five cross-checked publishers (PSO, Shell Pakistan, Attock Petroleum, PetrolRateToday.pk, HamariWeb Finance) via `PakistanFuelPriceSources`; at least two must agree and the cluster median is displayed. Current: **315.00 / 341.00 / 385.00**.
+  - `PUMP_RATE_MARKUP = 0.00`; the fetched rates are already final pump retail prices. Never add Rs. 5.00.
+  - Formula: `finalRate = crossCheckedMarketRate`.
   - Math runs silently in background; only the final pump rate is displayed to the user (no debug/markup labels).
 - **Official Delivery Operating Hours & Order Gate**: 
   - **Mon–Thu**: `<font color="#10b981"><b>10:00 AM – 08:00 PM (PKT)</b></font>`
@@ -83,4 +84,4 @@ Whenever you create, modify, or update any feature, screen, ViewModel method, or
 - Room DB: Retain `UserEntity`, `OrderEntity`, `AuditLogEntity`, and `NotificationEntity` definitions.
 
 ---
-*Last Updated: 2026-11-18* • *Version: v2.6.4.0.0.116 (Build 260400116)*
+*Last Updated: 2026-11-18* • *Version: v2.6.4.0.0.402 (Build 260400402)*
