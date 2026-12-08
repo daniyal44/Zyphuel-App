@@ -292,7 +292,6 @@ abstract class AppDatabase : RoomDatabase() {
                     "zyphuel_database"
                 )
                     .addMigrations(MIGRATION_12_TO_13, MIGRATION_13_TO_14)
-                    .fallbackToDestructiveMigration()
                     .build()
                 INSTANCE = instance
                 instance
