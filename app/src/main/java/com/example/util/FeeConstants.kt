@@ -30,17 +30,12 @@ object FeeConstants {
     const val FUEL_DELIVERY_FEE = 300.0
 
     /**
- * The Rs. 5.00/L pump retail margin included in the authorized website's final prices.
- * The app adds this markup exactly once to the verified base price to produce the
- * customer-facing final price. This constant controls the app-side markup;
- * the website already includes Rs. 5.00/L in its published rates.
- *
- * Pump_Markup_Rate = Rs.5.00 per litre (mandatory, backend-controlled).
- * Final_Price = Verified_Base_Price + Pump_Markup_Rate.
- * Example: Petrol Rs.315.00 base + Rs.5.00 markup = Rs.320.00 final customer price.
- */
-    const val PUMP_RATE_MARKUP = 5.00
-    const val PUMP_RATE_MARKUP_FLOAT = 5.00f
+ * App-side markup is 0.00 because the authorized website's final prices already
+ * include Rs. 5.00/L. The website's Rs. 5.00/L margin is tracked separately as
+ * WEBSITE_PUMP_MARKUP for display in notifications and receipts.
+ * * Final_Price = Verified_Base_Price (no app markup added). * Example: Petrol Rs.315.00 base = Rs.315.00 final customer price. */
+    const val PUMP_RATE_MARKUP = 0.00
+    const val PUMP_RATE_MARKUP_FLOAT = 0.00f
 
 
     /** Markup already included in the authorized website's final prices. */

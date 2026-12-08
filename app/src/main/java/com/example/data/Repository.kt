@@ -24,9 +24,6 @@ class AppRepository(context: Context) {
         "zyphuel_database"
     )
         .addMigrations(com.example.data.MIGRATION_12_TO_13, com.example.data.MIGRATION_13_TO_14)
-        // Safety net: if user's DB is an ancient version (< 12) with no migration path,
-        // wipe and recreate rather than crashing the app on startup.
-        .fallbackToDestructiveMigration()
         .build()
 
     val userDao = db.userDao()
