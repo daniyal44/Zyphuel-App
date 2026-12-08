@@ -40,6 +40,15 @@ class FirestoreOrderRepository(private val context: Context) {
             serviceType = data["serviceType"] as? String ?: "Petrol",
             quantity = (data["quantity"] as? Number)?.toInt() ?: 1,
             totalPrice = (data["totalPrice"] as? Number)?.toDouble() ?: 0.0,
+            // Pricing snapshot - immutable fields stored at order time
+            // basePrice = verified base price per litre (before Rs. 5.00/L markup)
+            // markupAtOrderTime = Rs. 5.00/L markup applied at order time
+            // finalPricePerLitre = basePrice + markupAtOrderTime (final customer price per litre)
+            basePrice = (data["basePrice"] as? Double) ?: (((data["totalPrice"] as? Number)?.toDouble() ?: 0.0) / ((data["quantity"] as? Number)?.toInt() ?: 1)) - 5.0,
+            markupAtOrderTime = (data["markupAtOrderTime"] as? Double) ?: 5.0,
+            finalPricePerLitre = (data["finalPricePerLitre"] as? Double) ?: ((((data["totalPrice"] as? Number)?.toDouble() ?: 0.0) / ((data["quantity"] as? Number)?.toInt() ?: 1)) - 5.0) + 5.0,
+            priceSource = data["priceSource"] as? String ?: "Market consensus",
+            priceVersion = (data["priceVersion"] as? String) ?: "v1.0",
             deliveryAddress = data["deliveryAddress"] as? String ?: "",
             paymentMethod = data["paymentMethod"] as? String ?: "Cash on Delivery",
             status = data["status"] as? String ?: "Pending",
@@ -68,6 +77,11 @@ class FirestoreOrderRepository(private val context: Context) {
             "serviceType" to order.serviceType,
             "quantity" to order.quantity,
             "totalPrice" to order.totalPrice,
+            "basePrice" to order.basePrice,
+            "markupAtOrderTime" to order.markupAtOrderTime,
+            "finalPricePerLitre" to order.finalPricePerLitre,
+            "priceSource" to order.priceSource,
+            "priceVersion" to order.priceVersion,
             "deliveryAddress" to order.deliveryAddress,
             "paymentMethod" to order.paymentMethod,
             "status" to order.status,

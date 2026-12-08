@@ -1,10 +1,19 @@
 # 🚀 Zyphuel App Features & Technical Documentation
-**App Version:** `v2.6.4.0.0.116 (Build 260400116)` | **Target SDK:** `36` (Android 15/16 Ready) | **Last Updated:** <font color="#10b981"><b>2026-11-23</b></font>
+**App Version:** `v2.6.4.0.0.402 (Build 260400402)` | **Target SDK:** `36` (Android 15/16 Ready) | **Last Updated:** <font color="#10b981"><b>2026-12-08</b></font>
 
 Welcome to the complete architectural and functional guide for the **Zyphuel** Android application. This document outlines every single feature, function, database entity, and user flow from start to finish.
 
 > [!NOTE]
-> **Latest Updates (<font color="#10b981"><b>2026-12-05</b></font> — Build 115): Rs. 5.00/L pump markup, offline cache, reconnect sync and launch hardening.**
+> **Latest Updates (<font color="#10b981"><b>2026-12-08</b></font> — Builds 117–118): multi-source live fuel prices, cross-checked, plus admin price provenance.**
+> 1. **Five official publishers, cross-checked (`PakistanFuelPriceSources`)**: PSO (`psopk.com/en/fuels/fuel-prices`), Shell Pakistan (`shell-station-price-board.model.json`), Attock Petroleum (`apl.com.pk/locator-data/GasStations.js`), PetrolRateToday.pk and HamariWeb Finance are fetched in parallel. Petrol/diesel require **at least two publishers to agree** (largest cluster within Rs. 1.50) and show the cluster **median**; Hi-Octane uses PSO's `Lahore` row because OGRA quotes it city by city.
+> 2. **Rates corrected**: the app now shows petrol **315.00**, diesel **341.00**, high-octane **385.00** (effective Dec 08, 2026). The previous website-mirrored 317/336/350 was stale — diesel Rs. 5.00 low and Hi-Octane Rs. 35.00 low.
+> 3. **Automatic increase/decrease updates**: `FuelPriceWorker` (4h + launch + reconnect) detects a move and notifies as `Petrol ↑/↓ Rs. old → new`; no notification is sent when nothing changed. iOS mirrors the same logic through `FuelPriceSyncManager` + `NWPathMonitor`.
+> 4. **Offline-safe**: the cross-checked result is persisted only when live (Android `zyphuel_prices`, iOS `UserDefaults`); a failed or partial fetch never overwrites the last good rates, and both platforms fall back to the website JSON → `/order` → cache → last verified constants.
+> 5. **Tooling**: `python scripts/sync_fuel_prices.py --report` prints every publisher's quote plus the consensus; `python test_fuel_apis.py` verifies the same parsers the apps use.
+> 6. **Admin price provenance (Build 118)**: `MainViewModel.fuelPriceProvenance` (`StateFlow<FuelPriceProvenance>`) carries the publishers that agreed (`source` → `Market: PSO + Shell + …`) and the notified `effectiveDate`, set on every fetch and restored from the persisted cache at launch. The Admin Center → Fuel Prices card renders `FuelPriceProvenancePanel` ([`Screens.kt`](app/src/main/java/com/example/ui/Screens.kt)): "Cross-checked by N publishers", the publisher names, `Effective: <date>`, and the rule satisfied (median of the agreeing cluster, ±Rs. 1.50, ≥2 publishers for petrol/diesel); cached rates say "Showing the last verified cache" instead, and a manual admin override replaces the publisher line with `Manual admin override`. Test tags: `admin_fuel_price_provenance_panel`, `admin_fuel_price_provenance_headline`, `admin_fuel_price_publishers`, `admin_fuel_price_effective_date`. iOS mirrors it through `FuelPriceSyncManager.source` / `.effectiveDate` / `.publishers` / `.isMarketConsensus` and the matching card in `AdminRatesTab` (`AdminDashboardView.swift`).
+
+> [!NOTE]
+> **Previous Updates (<font color="#10b981"><b>2026-12-05</b></font> — Build 115): Rs. 5.00/L pump markup, offline cache, reconnect sync and launch hardening.**
 > 1. **Price mismatch fixed — no double markup.** The authorized website already applies `WEBSITE_PUMP_MARKUP = 5.00` (base 312/331/345 → final **317.00 / 336.00 / 350.00**). The app now uses `PUMP_RATE_MARKUP = 0.00` and displays those final website prices as-is on Android and iOS. The earlier app-side +5 produced **322/341/355** and has been removed.
 > 2. **Offline cache is non-destructive**: only live fetches are persisted; failed/partial fetches never overwrite the last good rates. Prices stay visible offline and sync immediately when the connection returns (`FuelPriceConnectivityMonitor` / `NWPathMonitor`).
 > 3. **Launch stability/performance**: startup fuel sync moved after all price StateFlows initialize; Firestore `updatedAt` is parsed safely for both numeric and Timestamp values; duplicate startup triggers removed; admin notification interval is now honored instead of notifying on every worker run.
@@ -14,7 +23,7 @@ Welcome to the complete architectural and functional guide for the **Zyphuel** A
 > **Previous Updates (<font color="#10b981"><b>2026-11-23</b></font> — v0.0.0.0.0.102 / Build 102): Permanent fuel price synchronization permanent fix.**
 > 1. **Authorized website prices synchronized**: Fuel prices from https://zyphuel.netlify.app/order are the single pricing source (Petrol Rs. 328.00/L, Diesel Rs. 341.00/L, High-Octane Rs. 348.00/L, effective 10 November 2026). These published rates already include the Rs. 5.00/L margin, so `PUMP_RATE_MARKUP = 0.00` and no second markup is applied. SharedPreferences defaults updated, immediate website price fetch on app startup ensures prices are current for all users (authenticated or not), and `FuelPriceWorker` re-pushes rates to Firestore for cross-device sync.
 > 2. **Stale default price elimination**: App shipped defaults (330/336/350) replaced with current website values (328/360/350). Website price fetch on startup overrides stale SharedPreferences. iOS `FuelPriceService` permanent prices aligned.
-> 3. **Prohibited providers fully removed**: Fuel Track Mate, PSO, and Shell integrations completely purged from codebase. `TrackmateFuelApiService` deprecated alias removed. No background requests contact these providers.
+> 3. **Prohibited providers fully removed (superseded 2026-12-08)**: Fuel Track Mate was purged; PSO and Shell were excluded at the time because they returned empty HTML to server-side requests. Both are now first-class sources again — PSO serves a server-rendered table and Shell exposes an AEM `model.json` — see the 2026-12-08 entry above.
 > 4. **Sequential versioning**: Version updated to `0.0.0.0.0.102` (Build 102) per cross-platform sync rules. `version.properties`, `ios/project.yml`, and `ios/Zyphuel/Core/Config/ZyphuelConfig.swift` all synchronized.
 >
 > [!NOTE]
@@ -85,7 +94,7 @@ Below is the complete index of all **dedicated documentation files** (including 
 
 ---
 
-## 0. iOS Application — Native SwiftUI Port (v2.6.4.0.0.116)
+## 0. iOS Application — Native SwiftUI Port (v2.6.4.0.0.402)
 **Location:** [`ios/`](ios/README.md) • **Bundle ID:** `com.aistudio.zyphuel.appv2` • **Minimum iOS:** 17.0
 
 Zyphuel now ships as a native iOS app that shares the Android Firebase project, Firestore collections and business rules. It is a separate Swift codebase (not a web wrapper) under `ios/`.

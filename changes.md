@@ -3,6 +3,68 @@
 > **This file is the project CHANGELOG.** Each entry lists version, release date (Asia/Karachi),
 > added/changed/fixed/security sections, database migration notes and known issues.
 
+## Version 2.6.4.0.0.118 (Build 118) — <font color="#10b981"><b>2026-12-08 PKT</b></font>
+
+### Admin price provenance — which publishers agreed, and when (2026-12-08)
+
+**Problem:** the Admin Center fuel-price card showed only a sync timestamp, so an operator
+could not tell whether the displayed rate came from the cross-checked vote of the five
+publishers or from a single scraped page.
+
+**Change:** the card now shows the agreement itself.
+
+- **New `FuelPriceProvenance`** (`app/src/main/java/com/example/ui/FuelPriceProvenance.kt`) parses
+  the market engine's `Market: PSO + Shell + …` label into a publisher list and carries the
+  notified `effectiveDate`. Exposed as `MainViewModel.fuelPriceProvenance` (`StateFlow`), set on
+  every fetch and restored from the persisted cache at launch.
+- **`FuelPriceProvenancePanel`** (Admin Center → Fuel Prices) shows `Cross-checked by N publishers`,
+  the publisher names, `Effective: <date>` and the rule the rate satisfies (median of the agreeing
+  cluster, ±Rs. 1.50, at least two publishers for petrol/diesel). When the rates come from the
+  offline cache it says so instead. Test tags: `admin_fuel_price_provenance_panel`,
+  `admin_fuel_price_provenance_headline`, `admin_fuel_price_publishers`,
+  `admin_fuel_price_effective_date`.
+- **Manual override is labelled honestly:** saving an admin override replaces the publisher line
+  with `Manual admin override`, so a stale vote is never shown beside hand-typed rates.
+- **iOS parity:** `FuelPriceSyncManager` now publishes `source` / `effectiveDate` (persisted) plus
+  `publishers` / `isMarketConsensus`, and `AdminRatesTab` renders the same card with matching
+  accessibility identifiers. The stale `317/336/350` placeholders in that tab now read
+  `315/341/385`.
+- **Docs/tests:** no schema change, no migration. Android `:app:compileDebugKotlin` and
+  `:app:testDebugUnitTest` (65 tests) pass; the iOS build cannot run on this Windows host.
+
+---
+
+## Version 2.6.4.0.0.117 (Build 117) — <font color="#10b981"><b>2026-12-08 PKT</b></font>
+
+### Multi-source live fuel pricing — cross-checked PSO/Shell/APL/PetrolRateToday/HamariWeb (2026-12-08)
+
+**Problem:** the app mirrored one source (the Zyphuel website), whose rates had drifted
+from the market — diesel was Rs. 5.00 low and Hi-Octane Rs. 35.00 low.
+
+**Fix:** new `PakistanFuelPriceSources` engine (Android
+`app/src/main/java/com/example/data/PakistanFuelPriceSources.kt`, iOS enum in
+`FuelPriceService.swift`) fetches five independent publishers in parallel:
+
+| Publisher | Endpoint | Extracted |
+|---|---|---|
+| PSO | `psopk.com/en/fuels/fuel-prices` | `PREMIER EURO 5`, `HI-CETANE DIESEL EURO 5`, per-city `Octane Euro 5` |
+| Shell Pakistan | `shell-station-price-board.model.json` | `Super` / `Diesel` rows from the escaped-HTML price table |
+| Attock Petroleum | `apl.com.pk/locator-data/GasStations.js` | per-station `PMGPrice` / `HSDPrice` (median) |
+| PetrolRateToday.pk | `petrolratetoday.pk` | `data-price-state="YYYY-MM-DD/<petrol>"` + diesel card |
+| HamariWeb Finance | `hamariweb.com/finance/petrol-prices-in-pakistan/` | petrol/diesel summary |
+
+- **Consensus:** petrol/diesel require at least two publishers to agree (largest cluster within Rs. 1.50); the cluster median is displayed, so an APL station-level outlier or a stale mirror cannot move the price. Hi-Octane comes from PSO's `Lahore` row (OGRA quotes it city by city).
+- **Result:** **315.00 / 341.00 / 385.00** (PSO effective Dec 08, 2026), agreed by PSO + Shell + PetrolRateToday + HamariWeb. `PUMP_RATE_MARKUP` stays `0.00` — these are already final pump rates.
+- **Auto increase/decrease updates:** `FuelPriceWorker` keeps the 4h + launch + reconnect triggers, but now notifies **only when a rate actually moved** (`Petrol ↑/↓ Rs. old → new`). The old code broadcast on every timer tick.
+- **Offline safety unchanged:** only live fetches are persisted; fallback order is market consensus → website JSON → `/order` → cache → last verified constants.
+- **Shell parsing fix:** the AEM model JSON double-escapes its HTML (`\\u003Ctd\\u003E`), so the unescape now collapses any number of leading backslashes.
+- **Assets:** added `PakistanFuelPriceSources.kt`; updated `AuthorizedFuelPriceService.kt`, `FuelPriceWorker.kt`, `MainViewModel.kt`, `CategoryComponents.kt`, `FuelPriceService.swift`, `ZyphuelConfig.swift`, `test_fuel_apis.py`, `scripts/sync_fuel_prices.py`, and the docs. No DB migration.
+- **Website SEO copy sync:** `index.html`, `SEOManager.js`, `WEBSITE_SEO_AEO_GEO_META_TAGS.html`, `WEBSITE_SEO_MANAGER.jsx`, `PLAY_STORE_ASO_BLUEPRINT.md` and `MASTER_GLOBAL_SEO_AEO_GEO_STRATEGY.md` no longer advertise the stale **317.00 / 336.00 / 350.00**; meta/OG/Twitter descriptions, FAQ answers, `li` price lists and every JSON-LD `Offer` now read **315.00 / 341.00 / 385.00**.
+- **Consensus unit tests:** the clustering/median rule moved out of `fetchConsensus()` into a network-free `consensusOf(quotes)`, covered by the new `FuelPriceConsensusTest` (11 tests) — an outlier publisher cannot move the displayed rate, Rs. 1.50 is the inclusive agreement tolerance, the cluster **median** is displayed rather than an average, a lone publisher returns `null` so the cache is kept, and Hi-Octane stays optional. Suite is now **65 tests**, 0 failed.
+- **Verification:** `python scripts/sync_fuel_prices.py --report` (5 publishers, consensus 315/341/385), `--check` OK, `sync_versions.py --check` OK, and `./gradlew :app:compileDebugKotlin :app:testDebugUnitTest` BUILD SUCCESSFUL (65 tests, 0 failed).
+
+---
+
 ## Version 2.6.4.0.0.115 (Build 115) — <font color="#10b981"><b>2026-12-05 PKT</b></font>
 
 ### Image asset optimization — WebP migration (2026-12-05)

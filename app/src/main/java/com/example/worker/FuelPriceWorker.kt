@@ -37,11 +37,15 @@ class FuelPriceWorker(
 
             // Last successfully synced prices. These remain the source of truth offline.
             val cached = AuthorizedFuelPriceService.readCachedPrices(sharedPrefs)
-            val oldPetrol = cached?.petrol ?: sharedPrefs.getFloat(AuthorizedFuelPriceService.KEY_PETROL, 317.00f)
-            val oldDiesel = cached?.diesel ?: sharedPrefs.getFloat(AuthorizedFuelPriceService.KEY_DIESEL, 336.00f)
-            val oldOctane = cached?.highOctane ?: sharedPrefs.getFloat(AuthorizedFuelPriceService.KEY_HIGH_OCTANE, 350.00f)
+            val oldPetrol = cached?.petrol
+                ?: sharedPrefs.getFloat(AuthorizedFuelPriceService.KEY_PETROL, AuthorizedFuelPriceService.VERIFIED_PETROL_PRICE)
+            val oldDiesel = cached?.diesel
+                ?: sharedPrefs.getFloat(AuthorizedFuelPriceService.KEY_DIESEL, AuthorizedFuelPriceService.VERIFIED_DIESEL_PRICE)
+            val oldOctane = cached?.highOctane
+                ?: sharedPrefs.getFloat(AuthorizedFuelPriceService.KEY_HIGH_OCTANE, AuthorizedFuelPriceService.VERIFIED_HIGH_OCTANE_PRICE)
 
-            // Fetch authorized website retail rates (https://zyphuel.netlify.app/order).
+            // Fetch cross-checked national rates from PSO, Shell, APL, PetrolRateToday
+            // and HamariWeb (see PakistanFuelPriceSources).
             // On failure this returns the cached prices marked not live.
             val authorizedPrices = AuthorizedFuelPriceService.fetchAuthorizedPrices(cached)
             val isLive = authorizedPrices.isLive
@@ -105,32 +109,52 @@ class FuelPriceWorker(
             val intervalMillis = intervalHours.coerceAtLeast(1).toLong() * 60L * 60L * 1000L
             val intervalElapsed = now - lastSentAt >= intervalMillis
 
-            val allowSending = priceNotifsAllowed && systemNotifsEnabled && intervalElapsed
-
             // Detect actual price changes
             val petrolChanged = newPetrol > 0f && abs(newPetrol - oldPetrol) > 0.01f
             val dieselChanged = newDiesel > 0f && abs(newDiesel - oldDiesel) > 0.01f
             val octaneChanged = newOctane > 0f && abs(newOctane - oldOctane) > 0.01f
             val anyPriceChanged = petrolChanged || dieselChanged || octaneChanged
 
-            // The authorized website already includes Rs. 5.00/L in its final prices.
-            // App markup is 0.00; display the fetched final price unchanged.
+            // Prices are announced when they actually move (increase or decrease),
+            // never on a timer alone — that was pure notification spam.
+            val allowSending =
+                priceNotifsAllowed && systemNotifsEnabled && intervalElapsed && anyPriceChanged
+
+            // The cross-checked market rates are already final pump retail prices,
+            // and PUMP_RATE_MARKUP is 0.00, so the fetched value is displayed unchanged.
             val pumpMarkup = com.example.util.FeeConstants.PUMP_RATE_MARKUP_FLOAT
             val displayPetrol = newPetrol + pumpMarkup
             val displayDiesel = newDiesel + pumpMarkup
             val displayOctane = newOctane + pumpMarkup
 
-            val title = "⛽ Pakistan Fuel Prices Today"
-            val displaySource = if (isLive) "Website (live)" else "Website (last verified)"
+            val title = if (anyPriceChanged) {
+                "⛽ Fuel Prices Updated"
+            } else {
+                "⛽ Pakistan Fuel Prices Today"
+            }
+            val displaySource = if (isLive) sourceName else "last verified"
 
             // Format prices with 2 decimal places
             val petrolStr = String.format("%.2f", displayPetrol)
             val dieselStr = String.format("%.2f", displayDiesel)
             val octaneStr = String.format("%.2f", displayOctane)
 
-            val changeNote = if (anyPriceChanged) " 🔄 UPDATED" else ""
-            val marginNote = "(incl. Rs. ${String.format("%.2f", com.example.util.FeeConstants.PETROL_PUMP_MARKUP)}/L retail margin)"
-            val message = "Petrol: Rs. $petrolStr/L  •  Diesel: Rs. $dieselStr/L  •  Hi-Octane: Rs. $octaneStr/L  $marginNote  ($displaySource)$changeNote"
+            // "Petrol ↑ Rs. 317.00 → 315.00" for each product that moved.
+            fun delta(label: String, was: Float, updated: Float): String {
+                val arrow = if (updated > was) "↑" else "↓"
+                return "$label $arrow Rs. ${String.format("%.2f", was)} → ${String.format("%.2f", updated)}"
+            }
+            val changeSummary = buildList {
+                if (petrolChanged) add(delta("Petrol", oldPetrol, newPetrol))
+                if (dieselChanged) add(delta("Diesel", oldDiesel, newDiesel))
+                if (octaneChanged) add(delta("Hi-Octane", oldOctane, newOctane))
+            }.joinToString("  •  ")
+
+            val message = if (anyPriceChanged) {
+                "$changeSummary  |  Now: Petrol Rs. $petrolStr/L • Diesel Rs. $dieselStr/L • Hi-Octane Rs. $octaneStr/L  ($displaySource)"
+            } else {
+                "Petrol: Rs. $petrolStr/L  •  Diesel: Rs. $dieselStr/L  •  Hi-Octane: Rs. $octaneStr/L  ($displaySource)"
+            }
 
             if (allowSending) {
                 notifPrefs.edit()

@@ -260,7 +260,9 @@ class AppRepository(context: Context) {
         deliveryAddress: String,
         destLat: Double? = null,
         destLng: Double? = null,
-        paymentMethod: String = "Cash on Delivery"
+        paymentMethod: String = "Cash on Delivery",
+        priceSource: String = "Market consensus",
+        priceVersion: String = ""
     ): OrderEntity {
         val order = OrderEntity(
             customerEmail = customerEmail,
@@ -269,6 +271,12 @@ class AppRepository(context: Context) {
             serviceType = serviceType,
             quantity = quantity,
             totalPrice = totalPrice,
+            // Pricing snapshot - immutable, stored at order time
+            basePrice = (totalPrice / quantity) - 5.0,
+            markupAtOrderTime = 5.0,
+            finalPricePerLitre = totalPrice / quantity,
+            priceSource = priceSource,
+            priceVersion = priceVersion,
             deliveryAddress = deliveryAddress,
             paymentMethod = paymentMethod,
             status = "Pending",

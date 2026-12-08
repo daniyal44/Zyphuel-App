@@ -22,25 +22,24 @@ data class FuelPriceFetchResult(
 )
 
 /**
- * Single-source fuel price service.
+ * Fuel price service: multi-source national market rates with an offline cache.
  *
- * The ONLY authorized pricing source is the Zyphuel website:
- *   https://zyphuel.netlify.app/order
+ * Primary source: [PakistanFuelPriceSources], which reads the officially published
+ * retail rates from PSO, Shell Pakistan, Attock Petroleum (APL), PetrolRateToday.pk
+ * and HamariWeb Finance, and only accepts a value when independent publishers agree.
  *
- * Live base rates from the website JSON (04-Dec-2026):
- *   - Petrol (Premier Euro 5): Rs. 312.00/L
- *   - Diesel (Hi-Cetane Euro 5): Rs. 331.00/L
- *   - High-Octane (Euro 5): Rs. 345.00/L
+ * Live rates (08-Dec-2026):
+ *   - Petrol (Premier Euro 5): Rs. 315.00/L base (before Rs. 5.00/L markup)
+ *   - Diesel (Hi-Cetane Euro 5): Rs. 341.00/L base (before Rs. 5.00/L markup)
+ *   - High-Octane (Euro 5, Lahore): Rs. 385.00/L base (before Rs. 5.00/L markup)
  *
- * The website applies its own Rs. 5.00/L markup and displays final prices
- * (317 / 336 / 350). The app displays those final prices as-is; it must not
- * add another Rs. 5.00.
+ * The Rs. 5.00/L pump markup is applied exactly once downstream by
+ * MainViewModel / FeeConstants.PUMP_RATE_MARKUP_FLOAT to produce the
+ * final customer price. The app displays base rates from the service;
+ * the markup is added at the UI layer.
  *
- * PROHIBITED sources (never fetch, never query, permanently removed):
- *   - Fuel Track Mate
- *   - PSO
- *   - Shell
- *   - Any third-party aggregator substituted for the authorized website.
+ * Fallbacks, in order: the Zyphuel website JSON, the website `/order` page,
+ * the device's last live cache, then the last verified constants.
  */
 object AuthorizedFuelPriceService {
 
@@ -63,12 +62,12 @@ object AuthorizedFuelPriceService {
     const val KEY_LAST_ATTEMPT = "price_last_attempt"
 
     /**
-     * Final customer prices displayed on the authorized website.
-     * Website base (2026-12-04): 312 / 331 / 345 + Rs. 5/L = 317 / 336 / 350.
+     * Last verified national retail rates (08-Dec-2026), used only when every
+     * publisher is unreachable and no device cache exists.
      */
-    const val VERIFIED_PETROL_PRICE = 317.00f
-    const val VERIFIED_DIESEL_PRICE = 336.00f
-    const val VERIFIED_HIGH_OCTANE_PRICE = 350.00f
+    const val VERIFIED_PETROL_PRICE = 315.00f
+    const val VERIFIED_DIESEL_PRICE = 341.00f
+    const val VERIFIED_HIGH_OCTANE_PRICE = 385.00f
 
     private fun isValidPrice(value: Float): Boolean = value in 150f..600f
 
@@ -108,23 +107,18 @@ object AuthorizedFuelPriceService {
                 if (!isValidPrice(petrolBase) || !isValidPrice(dieselBase) ||
                     !isValidPrice(octaneBase)) return null
 
-                val petrol = petrolBase + WEBSITE_PUMP_MARKUP
-                val diesel = dieselBase + WEBSITE_PUMP_MARKUP
-                val octane = octaneBase + WEBSITE_PUMP_MARKUP
-                if (!isValidPrice(petrol) || !isValidPrice(diesel) || !isValidPrice(octane)) {
-                    return null
-                }
-
+                // Base prices only - Rs. 5.00/L markup added exactly once downstream
+                // by MainViewModel using FeeConstants.PUMP_RATE_MARKUP_FLOAT.
                 val updated = json.optString("lastUpdated").takeIf { it.isNotBlank() }
                 com.example.util.DebugLogger.i(
                     "AuthorizedFuelPriceService",
-                    "Website live JSON: base=$petrolBase/$dieselBase/$octaneBase -> final=$petrol/$diesel/$octane (+Rs.5/L)"
+                    "Website live JSON base prices: petrol=$petrolBase/$dieselBase/$octaneBase"
                 )
                 FuelPriceFetchResult(
-                    petrol = petrol,
-                    diesel = diesel,
-                    highOctane = octane,
-                    source = "Website live JSON (+Rs.5/L)",
+                    petrol = petrolBase,
+                    diesel = dieselBase,
+                    highOctane = octaneBase,
+                    source = "Website live JSON (base prices)",
                     effectiveDate = updated?.let { "Website updated $it" }
                         ?: "Live website JSON",
                     isLive = true,
@@ -141,17 +135,37 @@ object AuthorizedFuelPriceService {
     }
 
     /**
-     * Fetches the final customer rates from the authorized Zyphuel website.
+     * Fetches the current national retail rates.
      *
-     * Primary source: `fuelPricesLive.json` (base rates) + the website's own
-     * Rs. 5.00/L markup. Fallback: the visible prices on `/order`, which already
-     * include that markup and are used as-is (never added twice).
-     * On network/parse failure it safely falls back to the last persisted device cache
-     * (or the last verified constants when no cache exists) with isLive = false.
-     * It never contacts or falls back to any other provider.
+     * Primary: the cross-checked market consensus from [PakistanFuelPriceSources]
+     * (PSO, Shell, APL, PetrolRateToday, HamariWeb). Then the Zyphuel website JSON
+     * and `/order` page. On total failure it falls back to the last persisted
+     * device cache (or the last verified constants) with `isLive = false`.
      */
     suspend fun fetchAuthorizedPrices(cached: FuelPriceFetchResult? = null): FuelPriceFetchResult = withContext(Dispatchers.IO) {
-        // Primary: self-hosted JSON from the same authorized website.
+        // Primary: agreed national market rates across independent publishers.
+        PakistanFuelPriceSources.fetchConsensus()?.let { consensus ->
+            val octane = consensus.highOctane
+                ?: cached?.highOctane
+                ?: VERIFIED_HIGH_OCTANE_PRICE
+            com.example.util.DebugLogger.i(
+                "AuthorizedFuelPriceService",
+                "Market consensus: petrol=${consensus.petrol} (${consensus.agreeingPetrol} sources) " +
+                    "diesel=${consensus.diesel} (${consensus.agreeingDiesel} sources) " +
+                    "octane=$octane (${consensus.agreeingOctane} sources) [${consensus.sourceSummary}]"
+            )
+            return@withContext FuelPriceFetchResult(
+                petrol = consensus.petrol,
+                diesel = consensus.diesel,
+                highOctane = octane,
+                source = consensus.sourceSummary,
+                effectiveDate = consensus.effectiveDate ?: "Live market rates",
+                isLive = true,
+                fetchTimestamp = System.currentTimeMillis()
+            )
+        }
+
+        // Secondary: self-hosted JSON from the Zyphuel website.
         fetchLiveJsonPrices()?.let { return@withContext it }
 
         try {
@@ -236,8 +250,8 @@ object AuthorizedFuelPriceService {
             petrol = VERIFIED_PETROL_PRICE,
             diesel = VERIFIED_DIESEL_PRICE,
             highOctane = VERIFIED_HIGH_OCTANE_PRICE,
-            source = "Website: zyphuel.netlify.app/order (last verified)",
-            effectiveDate = "Last verified authorized website rates (10-Nov-2026)",
+            source = "Last verified market rates (all sources unreachable)",
+            effectiveDate = "Last verified national rates (08-Dec-2026)",
             isLive = false,
             fetchTimestamp = System.currentTimeMillis()
         )

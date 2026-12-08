@@ -5,11 +5,11 @@ import Foundation
 enum PricingEngine {
 
     static let maxLiters = 15
-    /// The authorized website already publishes FINAL customer prices
-    /// (base + Rs. 5.00/L). The app must display them as-is, so the
-    /// app-side markup is 0.00 to prevent double counting.
-    /// Change (2026-12-05): 5.00 -> 0.00.
-    static let pumpRateMarkup = 0.00
+    /// Rs. 5.00/L pump retail margin applied exactly once to the verified base
+    /// price to produce the final customer price. Matches FeeConstants.kt.
+    /// Final_Price = Verified_Base_Price + Pump_Markup_Rate.
+    /// Example: Petrol Rs.315.00 base + Rs.5.00 markup = Rs.320.00 final.
+    static let pumpRateMarkup = 5.00
 
     /// Markup already included in the authorized website's final prices.
     static let websitePumpMarkup = 5.00

@@ -30,16 +30,18 @@ object FeeConstants {
     const val FUEL_DELIVERY_FEE = 300.0
 
     /**
-     * The authorized website already publishes FINAL customer prices
-     * (base + Rs. 5.00/L). The app must display those values as-is, so the
-     * additional app-side markup is 0.00 to prevent double counting.
-     *
-     * Website markup (applied by the website, not the app): Rs. 5.00/L.
-     * Change (2026-12-05): app-side markup 5.00 -> 0.00 to fix the
-     * website/app/search-engine price mismatch.
-     */
-    const val PUMP_RATE_MARKUP = 0.00
-    const val PUMP_RATE_MARKUP_FLOAT = 0.00f
+ * The Rs. 5.00/L pump retail margin included in the authorized website's final prices.
+ * The app adds this markup exactly once to the verified base price to produce the
+ * customer-facing final price. This constant controls the app-side markup;
+ * the website already includes Rs. 5.00/L in its published rates.
+ *
+ * Pump_Markup_Rate = Rs.5.00 per litre (mandatory, backend-controlled).
+ * Final_Price = Verified_Base_Price + Pump_Markup_Rate.
+ * Example: Petrol Rs.315.00 base + Rs.5.00 markup = Rs.320.00 final customer price.
+ */
+    const val PUMP_RATE_MARKUP = 5.00
+    const val PUMP_RATE_MARKUP_FLOAT = 5.00f
+
 
     /** Markup already included in the authorized website's final prices. */
     const val WEBSITE_PUMP_MARKUP = 5.00
@@ -67,7 +69,7 @@ object FeeConstants {
 
     /**
      * Computes the final petrol pump price.
-     * Formula: finalRate = authorizedWebsiteRate (already includes Rs. 5.00/L)
+     * Formula: Final_Price = Verified_Base_Price + Pump_Markup_Rate (Rs.5.00/L)
      */
     fun getPumpRate(basePrice: Double, serviceType: String?): Double {
         return if (isPumpRateApplicable(serviceType)) basePrice + PUMP_RATE_MARKUP else basePrice

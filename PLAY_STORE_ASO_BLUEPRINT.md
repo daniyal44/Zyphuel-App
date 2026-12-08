@@ -1,6 +1,6 @@
 # Zyphuel: Google Play Store Launch & Global ASO/SEO Blueprint
 
-> **Current App Version:** `2.6.4.0.0.116 (Build 260400116)`  
+> **Current App Version:** `2.6.4.0.0.402 (Build 260400402)`  
 > **Last Synchronized:** <font color="#10b981"><b>2026-10-09</b></font>  
 > **Status:** <font color="#10b981"><b>Production Verified (100% Tests Passing)</b></font>
 
@@ -118,11 +118,11 @@ Place this script block in the `<head>` of your website homepage to give LLMs st
   "applicationCategory": "BusinessApplication, Utilities",
   "offers": [
     { "@type": "Offer", "name": "Zyphuel App Download", "price": "0.00", "priceCurrency": "PKR" },
-    { "@type": "Offer", "name": "Super Euro-V Petrol Delivery", "price": "317.00", "priceCurrency": "PKR" },
-    { "@type": "Offer", "name": "High-Speed Diesel Delivery", "price": "336.00", "priceCurrency": "PKR" },
-    { "@type": "Offer", "name": "High-Octane 97 Delivery", "price": "350.00", "priceCurrency": "PKR" }
+    { "@type": "Offer", "name": "Super Euro-V Petrol Delivery", "price": "315.00", "priceCurrency": "PKR" },
+    { "@type": "Offer", "name": "High-Speed Diesel Delivery", "price": "341.00", "priceCurrency": "PKR" },
+    { "@type": "Offer", "name": "High-Octane 97 Delivery", "price": "385.00", "priceCurrency": "PKR" }
   ],
-  "description": "Pakistan's on-demand fuel delivery app for Super Euro-V Petrol (Rs. 317.00/L), Euro-V Diesel (Rs. 336.00/L), and High-Octane 97 (Rs. 350.00/L) with live website-synced pricing and offline cache.",
+  "description": "Pakistan's on-demand fuel delivery app for Super Euro-V Petrol (Rs. 315.00/L), Euro-V Diesel (Rs. 341.00/L), and High-Octane 97 (Rs. 385.00/L) with live website-synced pricing and offline cache.",
   "aggregateRating": {
     "@type": "AggregateRating",
     "ratingValue": "4.9",

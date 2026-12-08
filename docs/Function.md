@@ -1,6 +1,6 @@
 # Zyphuel Application - Functions Documentation (`docs/Function.md`)
 
-> **Current App Version:** `2.6.4.0.0.116 (Build 260400116)`  
+> **Current App Version:** `2.6.4.0.0.402 (Build 260400402)`  
 > **Last Synchronized:** <font color="#10b981"><b>2026-10-09</b></font>  
 > **Status:** <font color="#10b981"><b>Production Verified (100% Tests Passing)</b></font>
 
@@ -44,11 +44,12 @@ This document provides a comprehensive architectural catalog of all key function
 - **Cap Enforcement**: Rejects / caps orders exceeding 15 Liters.
 
 ### `PUMP_RATE_MARKUP = 0.00` — app displays the website's final price as-is
-- **Website owns the markup**: `WEBSITE_PUMP_MARKUP = 5.00` (base 312/331/345 → final 317/336/350).
+- **Website owns the markup**: `WEBSITE_PUMP_MARKUP = 5.00` (website base → final retail rate).
 - **App**: `PUMP_RATE_MARKUP = 0.00` — no second markup.
-  - Super Euro-V Petrol: **317.00**
-  - Euro-V Diesel: **336.00**
-  - High-Octane 97: **350.00**
+  - Super Euro-V Petrol: **315.00**
+  - Euro-V Diesel: **341.00**
+  - High-Octane 97: **385.00** (Lahore)
+- **Live rates**: cross-checked consensus of PSO / Shell / APL / PetrolRateToday / HamariWeb (effective 2026-12-08), so these figures follow the market automatically.
 - **Display Rule**: UI displays ONLY the final retail pump rate. Markup math runs silently in background with zero debug text.
 
 ---
