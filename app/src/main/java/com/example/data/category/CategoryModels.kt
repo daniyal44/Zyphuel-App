@@ -31,7 +31,8 @@ enum class CategoryServiceType(val label: String) {
     DOORSTEP_WORKSHOP("Doorstep & Workshop"),
     EMERGENCY_ROADSIDE("24/7 Emergency Roadside"),
     SCHEDULED_APPOINTMENT("Scheduled Appointment"),
-    FLEET_B2B("Fleet & Enterprise")
+    FLEET_B2B("Fleet & Enterprise"),
+    WITHDRAWAL("Withdrawal Requests")
 }
 
 /**
@@ -42,7 +43,8 @@ enum class CategoryAvailability(val label: String, val colorHex: Long) {
     BUSY("High Demand", 0xFFF59E0B),           // Amber
     COMING_SOON("Coming Soon", 0xFF64748B),      // Slate
     CLOSED("Closed", 0xFFEF4444),               // Red
-    EMERGENCY_ONLY("Emergency Only", 0xFFDC2626) // Deep Red
+    EMERGENCY_ONLY("Emergency Only", 0xFFDC2626), // Deep Red
+    UNAVAILABLE("Unavailable", 0xFF9CA3AF) // Gray
 }
 
 /**
@@ -121,7 +123,7 @@ object CategoryCatalogSeed {
                 iconName = "LocalGasStation",
                 isActive = true,
                 sortOrder = 1,
-                availabilityStatus = CategoryAvailability.AVAILABLE,
+                availabilityStatus = CategoryAvailability.UNAVAILABLE,
                 serviceType = CategoryServiceType.ON_DEMAND_DELIVERY,
                 supportedVehicleTypes = listOf(VehicleType.BIKE, VehicleType.CAR, VehicleType.SUV, VehicleType.VAN, VehicleType.COMMERCIAL),
                 locationCoverage = listOf("All Lahore Operational Zones", "Gulberg", "DHA", "Model Town", "Johar Town", "Bahria Town"),
@@ -167,6 +169,28 @@ object CategoryCatalogSeed {
                     Subcategory("fleet_tracking", "fleet_business", "Fleet Tracking", "Real-time dispatch telemetry dashboard for business logistics teams", "PORTAL", true, 0.0, "Access", "Live", requiresVehicle = false),
                     Subcategory("fleet_multi_vehicle", "fleet_business", "Multiple Vehicle Management", "Centralized portal to register and manage 100+ company vehicles", "MANAGEMENT", true, 0.0, "Portal", "Instant", requiresVehicle = false)
                 )
+            )
+        )
+
+        // 10. WITHDRAWAL REQUESTS
+        Category(
+            id = "withdrawal_requests",
+            name = "Withdrawal Requests",
+            shortDescription = "Manage fuel withdrawal requests and refunds",
+            iconName = "CashWithdrawal",
+            isActive = true,
+            sortOrder = 10,
+            availabilityStatus = CategoryAvailability.AVAILABLE,
+            serviceType = CategoryServiceType.WITHDRAWAL,
+            supportedVehicleTypes = listOf(),
+            locationCoverage = listOf(),
+            estimatedResponseTime = "Processed within 24 hours",
+            pricingConfig = PricingConfig(deliveryFee = 0.0, isDynamicFuelRate = false, unitLabel = ""),
+            backendServiceMapping = "withdrawal_v1",
+            subcategories = listOf(
+                Subcategory("withdrawal_request", "withdrawal_requests", "Submit Withdrawal Request", "Request fuel withdrawal refund or cancellation", "WITHDRAWAL", true, 0.0, "Request", "Instant", requiresVehicle = false),
+                Subcategory("withdrawal_history", "withdrawal_requests", "Withdrawal History", "View past withdrawal requests and status", "HISTORY", true, 0.0, "Request", "Live", requiresVehicle = false),
+                Subcategory("withdrawal_refund", "withdrawal_requests", "Refund Processing", "Process approved withdrawal refunds", "REFUND", true, 0.0, "Refund", "Scheduled", requiresVehicle = false)
             )
         )
     }

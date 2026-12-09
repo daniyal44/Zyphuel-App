@@ -14838,6 +14838,275 @@ fun AdminFuelPriceNotificationScheduleCard(viewModel: MainViewModel) {
     }
 }
 
+@Composable
+fun AdminFuelPriceAlertsTab(viewModel: MainViewModel) {
+    val context = LocalContext.current
+    val currentIntervalHours by viewModel.priceNotificationIntervalHours.collectAsState()
+    val isNotifEnabled by viewModel.isPriceNotificationAllowed.collectAsState()
+    val isOutdated by viewModel.isOutdatedAppVersion.collectAsState()
+
+    var selectedHoursInput by remember(currentIntervalHours) { mutableStateOf(currentIntervalHours.toString()) }
+    var enabledSwitchState by remember(isNotifEnabled) { mutableStateOf(isNotifEnabled) }
+
+    val presetIntervals = listOf(1, 2, 4, 8, 12, 24)
+
+    // One-time Daily notification option
+    var showOnceDailyOption by remember { mutableStateOf(false) }
+
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .testTag("admin_fuel_price_alerts_card"),
+        colors = CardDefaults.cardColors(containerColor = Color.White),
+        border = BorderStroke(1.dp, Color(0xFFE2E8F0))
+    ) {
+        Column(modifier = Modifier.padding(16.dp)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Filled.NotificationsActive,
+                        contentDescription = null,
+                        tint = ZyphuelBluePrimary,
+                        modifier = Modifier.size(24.dp)
+                    )
+                    Text(
+                        text = "Fuel Price Alerts & Notification Settings",
+                        fontWeight = FontWeight.Bold,
+                        style = MaterialTheme.typography.titleMedium,
+                        color = ZyphuelBlueDark
+                    )
+                }
+            }
+
+            Spacer(modifier = Modifier.height(6.dp))
+            Text(
+                text = "Configure how and when fuel price update notifications are sent to all users.",
+                style = MaterialTheme.typography.bodySmall,
+                color = Color.Gray
+            )
+
+            Spacer(modifier = Modifier.height(14.dp))
+
+            // Enable / Disable Master Switch
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(ZyphuelLightBackground, RoundedCornerShape(12.dp))
+                    .padding(12.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = "Real-Time Price Broadcasts",
+                        fontWeight = FontWeight.Bold,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = ZyphuelBlueDark
+                    )
+                    Text(
+                        text = if (enabledSwitchState) "Active: Broadcasting every ${selectedHoursInput.toIntOrNull() ?: currentIntervalHours} hours" else "Disabled: Price notifications turned off",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = if (enabledSwitchState) Color(0xFF16A34A) else Color.Red
+                    )
+                }
+                Switch(
+                    checked = enabledSwitchState,
+                    onCheckedChange = { enabledSwitchState = it },
+                    colors = SwitchDefaults.colors(
+                        checkedThumbColor = Color.White,
+                        checkedTrackColor = ZyphuelBluePrimary
+                    )
+                )
+            }
+
+            Spacer(modifier = Modifier.height(14.dp))
+
+            Text(
+                text = "Select Interval in Hours:",
+                style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold, color = ZyphuelBlueDark)
+            )
+
+            Spacer(modifier = Modifier.height(8.dp))
+
+            // Quick Interval Preset Chips
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                presetIntervals.forEach { hrs ->
+                    val isSelected = (selectedHoursInput.toIntOrNull() == hrs)
+                    FilterChip(
+                        selected = isSelected,
+                        onClick = { selectedHoursInput = hrs.toString() },
+                        label = {
+                            Text(
+                                text = "${hrs}h",
+                                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
+                                style = MaterialTheme.typography.labelSmall
+                            )
+                        },
+                        colors = FilterChipDefaults.filterChipColors(
+                            selectedContainerColor = ZyphuelBluePrimary,
+                            selectedLabelColor = Color.White
+                        )
+                    )
+                }
+            }
+
+            Spacer(modifier = Modifier.height(12.dp))
+
+            // Custom Hours Input Field
+            OutlinedTextField(
+                value = selectedHoursInput,
+                onValueChange = { input ->
+                    if (input.isEmpty() || input.all { it.isDigit() }) {
+                        selectedHoursInput = input
+                    }
+                },
+                label = { Text("Notification Interval (Hours)") },
+                supportingText = { Text("Enter time interval in hours (e.g. 1, 2, 4, 8, 12, 24)") },
+                modifier = Modifier.fillMaxWidth(),
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                trailingIcon = { Text("Hours", modifier = Modifier.padding(end = 12.dp), fontWeight = FontWeight.Bold, color = Color.Gray) },
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedTextColor = Color.Black,
+                    unfocusedTextColor = Color.Black,
+                    focusedLabelColor = ZyphuelBluePrimary,
+                    unfocusedLabelColor = Color.DarkGray,
+                    focusedBorderColor = ZyphuelBluePrimary,
+                    unfocusedBorderColor = Color.LightGray
+                )
+            )
+
+            Spacer(modifier = Modifier.height(12.dp))
+
+            // One-time Daily notification option
+            Row(
+                modifier = Modifier.fillMaxWidth()
+                    .padding(vertical = 4.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Surface(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable { showOnceDailyOption = !showOnceDailyOption }
+                        .testTag("once_daily_option_toggle"),
+                    shape = RoundedCornerShape(14.dp),
+                    color = if (showOnceDailyOption) Color(0xFF16A34A).copy(alpha = 0.12f) else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+                    border = BorderStroke(
+                        width = if (showOnceDailyOption) 2.dp else 1.dp,
+                        color = if (showOnceDailyOption) Color(0xFF16A34A) else Color.Transparent
+                    )
+                ) {
+                    Row(
+                        modifier = Modifier.padding(14.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        RadioButton(
+                            selected = showOnceDailyOption,
+                            onClick = { showOnceDailyOption = true }
+                        )
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = "Once Daily on App Open",
+                                style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold)
+                            )
+                            Text(
+                                text = "Receive price notification once per day when opening the app.",
+                                style = MaterialTheme.typography.bodySmall.copy(color = Color.Gray)
+                            )
+                        }
+                    }
+                }
+            }
+
+            Spacer(modifier = Modifier.height(16.dp))
+
+            // Real-time App Version Update Section
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                colors = CardDefaults.cardColors(containerColor = Color.White),
+                border = BorderStroke(1.dp, Color(0xFFE2E8F0))
+            ) {
+                Column(modifier = Modifier.padding(16.dp)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = "Real-Time App Version Sync",
+                            fontWeight = FontWeight.Bold,
+                            style = MaterialTheme.typography.titleMedium,
+                            color = ZyphuelBlueDark
+                        )
+                        Text(
+                            text = if (isOutdated) "🔔 Outdated" else "✅ Latest",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = if (isOutdated) Color(0xFFDC2626) else Color(0xFF16A34A)
+                        )
+                    }
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text(
+                        text = "Ensures all users are on the latest version. If you have the latest version, all users will have it too.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = Color.Gray
+                    )
+                }
+            }
+
+            Spacer(modifier = Modifier.height(16.dp))
+
+            // Broadcast Now Button
+            Row(
+                modifier = Modifier.fillMaxWidth()
+                    .padding(vertical = 4.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Button(
+                    onClick = {
+                        val hours = selectedHoursInput.toIntOrNull() ?: 4
+                        viewModel.updateAdminPriceNotificationSchedule(context, hours, enabledSwitchState)
+                    },
+                    modifier = Modifier
+                        .weight(1f)
+                        .testTag("admin_save_price_schedule_btn"),
+                    colors = ButtonDefaults.buttonColors(containerColor = ZyphuelBluePrimary),
+                    shape = RoundedCornerShape(10.dp)
+                ) {
+                    Icon(Icons.Filled.Save, contentDescription = null, tint = Color.White, modifier = Modifier.size(18.dp))
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text("Save & Apply Schedule", fontWeight = FontWeight.Bold)
+                }
+
+                OutlinedButton(
+                    onClick = {
+                        com.example.worker.FuelPriceWorker.triggerImmediatePriceWork(context)
+                        viewModel.postLocalSystemNotification("⛽ Test Broadcast Triggered", "Real-time rates broadcast test initiated by Admin.")
+                    },
+                    modifier = Modifier.testTag("admin_test_price_broadcast_btn"),
+                    shape = RoundedCornerShape(10.dp),
+                    border = BorderStroke(1.dp, ZyphuelBluePrimary)
+                ) {
+                    Icon(Icons.Filled.Send, contentDescription = null, tint = ZyphuelBluePrimary, modifier = Modifier.size(18.dp))
+                    Spacer(modifier = Modifier.width(4.dp))
+                    Text("Test Broadcast", fontWeight = FontWeight.Bold, color = ZyphuelBluePrimary)
+                }
+            }
+        }
+    }
+}
+
 // --- PHASE 6: ADMIN DASHBOARD SCREEN ---
 
 @Composable
@@ -15001,30 +15270,33 @@ fun AdminDashboardScreen(viewModel: MainViewModel) {
                 }
             }
 
-            // Scrollable Tab switcher (8 tabs)
+            // Scrollable Tab switcher (9 tabs)
             ScrollableTabRow(selectedTabIndex = activeTab, containerColor = Color.White) {
                 Tab(selected = activeTab == 0, onClick = { activeTab = 0 }) {
-                    Text("Analytics", modifier = Modifier.padding(12.dp), fontWeight = FontWeight.Bold)
+                    Text("Fuel Price Alerts", modifier = Modifier.padding(12.dp), fontWeight = FontWeight.Bold)
                 }
                 Tab(selected = activeTab == 1, onClick = { activeTab = 1 }) {
-                    Text("Customers (${customers.size})", modifier = Modifier.padding(12.dp), fontWeight = FontWeight.Bold)
+                    Text("Analytics", modifier = Modifier.padding(12.dp), fontWeight = FontWeight.Bold)
                 }
                 Tab(selected = activeTab == 2, onClick = { activeTab = 2 }) {
-                    Text("Orders (${orders.size})", modifier = Modifier.padding(12.dp), fontWeight = FontWeight.Bold)
+                    Text("Customers (${customers.size})", modifier = Modifier.padding(12.dp), fontWeight = FontWeight.Bold)
                 }
                 Tab(selected = activeTab == 3, onClick = { activeTab = 3 }) {
-                    Text("Feedback", modifier = Modifier.padding(12.dp), fontWeight = FontWeight.Bold)
+                    Text("Orders (${orders.size})", modifier = Modifier.padding(12.dp), fontWeight = FontWeight.Bold)
                 }
                 Tab(selected = activeTab == 4, onClick = { activeTab = 4 }) {
-                    Text("Fuel Prices", modifier = Modifier.padding(12.dp), fontWeight = FontWeight.Bold)
+                    Text("Feedback", modifier = Modifier.padding(12.dp), fontWeight = FontWeight.Bold)
                 }
                 Tab(selected = activeTab == 5, onClick = { activeTab = 5 }) {
-                    Text("Email Gateway 📧", modifier = Modifier.padding(12.dp), fontWeight = FontWeight.Bold)
+                    Text("Fuel Prices", modifier = Modifier.padding(12.dp), fontWeight = FontWeight.Bold)
                 }
                 Tab(selected = activeTab == 6, onClick = { activeTab = 6 }) {
-                    Text("Audit Logs", modifier = Modifier.padding(12.dp), fontWeight = FontWeight.Bold)
+                    Text("Email Gateway 📧", modifier = Modifier.padding(12.dp), fontWeight = FontWeight.Bold)
                 }
                 Tab(selected = activeTab == 7, onClick = { activeTab = 7 }) {
+                    Text("Audit Logs", modifier = Modifier.padding(12.dp), fontWeight = FontWeight.Bold)
+                }
+                Tab(selected = activeTab == 8, onClick = { activeTab = 8 }) {
                     Text("Categories", modifier = Modifier.padding(12.dp), fontWeight = FontWeight.Bold)
                 }
             }
@@ -15037,52 +15309,34 @@ fun AdminDashboardScreen(viewModel: MainViewModel) {
                     .padding(16.dp)
             ) {
                 when (activeTab) {
-                    0 -> { // User Analytics: Session Duration, Button Clicks, Service Usage, App Open/Close Times, Satisfaction
+                    0 -> { // Fuel Price Alerts: Configurable notification intervals, one-time daily sync, and broadcast schedule
+                        AdminFuelPriceAlertsTab(viewModel = viewModel)
+                    }
+                    1 -> { // User Analytics: Session Duration, Button Clicks, Service Usage, App Open/Close Times, Satisfaction
                         AdminUserAnalytics(viewModel = viewModel)
                     }
-                    1 -> { // Registered Customers List
-                        Column(modifier = Modifier.fillMaxSize()) {
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(bottom = 12.dp),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Text(
-                                    "Registered Customers (${customers.size})",
-                                    fontWeight = FontWeight.Bold,
-                                    style = MaterialTheme.typography.titleSmall,
-                                    color = ZyphuelBlueDark
-                                )
-                                Button(
-                                    onClick = { showAddCustomerDialog = true },
-                                    colors = ButtonDefaults.buttonColors(containerColor = ZyphuelBluePrimary),
-                                    shape = RoundedCornerShape(10.dp),
-                                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
-                                    modifier = Modifier.testTag("admin_add_customer_btn")
-                                ) {
-                                    Icon(Icons.Filled.PersonAdd, contentDescription = null, modifier = Modifier.size(16.dp), tint = Color.White)
-                                    Spacer(modifier = Modifier.width(4.dp))
-                                    Text("Add Customer", color = Color.White, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelMedium)
-                                }
-                            }
-                            LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                                if (customers.isEmpty()) {
-                                    item { Text("No customers registered yet.", color = Color.Gray) }
-                                } else {
-                                    items(customers) { customer ->
-                                        AdminCustomerCard(customer = customer, orders = orders, viewModel = viewModel)
-                                    }
-                                }
+                    2 -> { // Orders list with status filtering & Cancelled deletion
+                        var orderStatusFilter by remember { mutableStateOf("All") }
+                        val filteredOrders = remember(orders, orderStatusFilter) {
+                            when (orderStatusFilter) {
+                                "Pending" -> orders.filter { it.status == "Pending" }
+                                "Active" -> orders.filter { it.status == "Assigned" || it.status == "Delivering" || it.status == "In Transit" }
+                                "Completed" -> orders.filter { it.status == "Completed" }
+                                "Cancelled" -> orders.filter { it.status == "Cancelled" || it.status == "Canceled" }
+                                else -> orders
                             }
                         }
 
-                        if (showAddCustomerDialog) {
-                            AddCustomerDialog(viewModel = viewModel, onDismiss = { showAddCustomerDialog = false })
-                        }
-                    }
-                    2 -> { // Orders list with status filtering & Cancelled deletion
+                        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                            // Status Filter Chips
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .horizontalScroll(rememberScrollState()),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                listOf("All", "Pending", "Active", "Completed", "Cancelled").forEach { filterLabel ->
+                                    val isSelected = orderStatusFilter == filterLabel
                         var orderStatusFilter by remember { mutableStateOf("All") }
                         val filteredOrders = remember(orders, orderStatusFilter) {
                             when (orderStatusFilter) {
