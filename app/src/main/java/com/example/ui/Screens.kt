@@ -8259,7 +8259,7 @@ fun OrderStatusAndCoverageBottomSheet(
 }
 
 @Composable
-private fun OrderStatusStepItem(title: String, description: String, isDone: Boolean, isCurrent: Boolean = false) {
+fun OrderStatusStepItem(title: String, description: String, isDone: Boolean, isCurrent: Boolean = false) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -9856,7 +9856,7 @@ fun OrderTrackingStepper(currentStatus: String, pathProgress: Float = 0f) {
 // --- PHASE 4: REAL-TIME LAHORE TRACKING MAP (CUSTOM CANVAS DRAWING) ---
 
 /** Great-circle distance (km) between two lat/lng points — used to derive real ETA/progress. */
-private fun trackerHaversineKm(lat1: Double, lng1: Double, lat2: Double, lng2: Double): Double {
+fun trackerHaversineKm(lat1: Double, lng1: Double, lat2: Double, lng2: Double): Double {
     val earthRadiusKm = 6371.0
     val dLat = Math.toRadians(lat2 - lat1)
     val dLng = Math.toRadians(lng2 - lng1)
@@ -18733,7 +18733,7 @@ fun LahoreFuelMarketWidget(
 }
 
 @Composable
-private fun FuelRateCardItem(
+fun FuelRateCardItem(
     title: String,
     rate: String,
     basePrice: String,
@@ -18975,7 +18975,7 @@ fun AsoOptimizationDialog(
 }
 
 @Composable
-private fun PlayStoreAsoTab(context: android.content.Context) {
+fun PlayStoreAsoTab(context: android.content.Context) {
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -19017,7 +19017,7 @@ fuel delivery app, on demand petrol, diesel delivery lahore, high octane 97, eme
 }
 
 @Composable
-private fun AtoZKeywordMatrixTab(context: android.content.Context) {
+fun AtoZKeywordMatrixTab(context: android.content.Context) {
     val keywordMatrix = listOf(
         "A" to "Absolute Accuracy OGRA Fuel Rates",
         "B" to "Bowser GPS Live Tracking Fleet",
@@ -19108,7 +19108,7 @@ private fun AtoZKeywordMatrixTab(context: android.content.Context) {
 }
 
 @Composable
-private fun GoogleIndexingTab(context: android.content.Context) {
+fun GoogleIndexingTab(context: android.content.Context) {
     val schemaJson = """{
   "@context": "https://schema.org",
   "@type": "SoftwareApplication",
@@ -19205,7 +19205,7 @@ private fun GoogleIndexingTab(context: android.content.Context) {
 }
 
 @Composable
-private fun ViralGrowthTab(context: android.content.Context) {
+fun ViralGrowthTab(context: android.content.Context) {
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -19287,7 +19287,7 @@ private fun ViralGrowthTab(context: android.content.Context) {
 }
 
 @Composable
-private fun AsoCopyCard(
+fun AsoCopyCard(
     title: String,
     content: String,
     characterCount: String,
@@ -19352,7 +19352,7 @@ private fun AsoCopyCard(
 }
 
 @Composable
-private fun CompactFuelRateItem(
+fun CompactFuelRateItem(
     label: String,
     rate: String,
     accentColor: Color,
@@ -19633,7 +19633,7 @@ private data class SeoTypeItem(
 )
 
 @Composable
-private fun Seo9MatrixOverviewTab(context: android.content.Context) {
+fun Seo9MatrixOverviewTab(context: android.content.Context) {
     val matrixList = listOf(
         SeoTypeItem("On-Page SEO", "Content & HTML elements", "All traditional search engines", "Title tags, meta descriptions, H1-H6 semantic tags, keyword density 3.8%, Schema JSON-LD.", Color(0xFF2563EB)),
         SeoTypeItem("Off-Page SEO", "Authority & backlinks", "Google, Bing, etc.", "Brand authority mentions, high-DA petroleum backlinks, digital PR & partner directories.", Color(0xFF7C3AED)),
@@ -19729,7 +19729,7 @@ private fun Seo9MatrixOverviewTab(context: android.content.Context) {
 }
 
 @Composable
-private fun GeoAndOnPageTab(context: android.content.Context) {
+fun GeoAndOnPageTab(context: android.content.Context) {
     val schemaJson = """{
   "@context": "https://schema.org",
   "@type": "SoftwareApplication",
@@ -19808,7 +19808,7 @@ API Endpoint: https://zyphuel.com/api/v1/fuel-rates"""
 }
 
 @Composable
-private fun LocalAndVoiceSeoTab(context: android.content.Context) {
+fun LocalAndVoiceSeoTab(context: android.content.Context) {
     val localGbpSchema = """{
   "@context": "https://schema.org",
   "@type": "GasStation",
@@ -19857,7 +19857,7 @@ private fun LocalAndVoiceSeoTab(context: android.content.Context) {
 }
 
 @Composable
-private fun TechAndInternationalTab(context: android.content.Context) {
+fun TechAndInternationalTab(context: android.content.Context) {
     val assetLinksJson = """[{
   "relation": ["delegate_permission/common.handle_all_urls"],
   "target": {
