@@ -4317,10 +4317,10 @@ fun CustomerHomeScreen(viewModel: MainViewModel) {
         if (granted) {
             fetchDeviceGpsLocation(
                 context = context,
-                onLocationResult = { lat, lng, addr ->
+                onLocationResult = { lat: Double, lng: Double, addr: String? ->
                     viewModel.updateDeviceGpsLocation(lat, lng, addr)
                 },
-                onError = { err ->
+                onError = { err: String ->
                     Toast.makeText(context, err, Toast.LENGTH_SHORT).show()
                 }
             )
@@ -4342,10 +4342,11 @@ fun CustomerHomeScreen(viewModel: MainViewModel) {
         if (hasFine || hasCoarse) {
             fetchDeviceGpsLocation(
                 context = context,
-                onLocationResult = { lat, lng, addr ->
+                onLocationResult = { lat: Double, lng: Double, addr: String? ->
                     viewModel.updateDeviceGpsLocation(lat, lng, addr)
                 },
-                onError = { }
+                onError = { err: String ->
+                }
             )
         } else {
             locationPermissionLauncher.launch(
@@ -4772,10 +4773,10 @@ fun CustomerHomeScreen(viewModel: MainViewModel) {
                                     if (hasFine || hasCoarse) {
                                         fetchDeviceGpsLocation(
                                             context = context,
-                                            onLocationResult = { lat, lng, addr ->
+                                            onLocationResult = { lat: Double, lng: Double, addr: String? ->
                                                 viewModel.updateDeviceGpsLocation(lat, lng, addr)
                                             },
-                                            onError = { err ->
+                                            onError = { err: String ->
                                                 Toast.makeText(context, err, Toast.LENGTH_SHORT).show()
                                             }
                                         )
@@ -5472,7 +5473,7 @@ fun CustomerHomeScreen(viewModel: MainViewModel) {
             currentLocation = liveLocationCoordinates,
             isCustomSet = isCustomLocationSet,
             onDismiss = { showEditLocationDialog = false },
-            onSaveCustomLocation = { newAddr ->
+            onSaveCustomLocation = { newAddr: String ->
                 viewModel.setCustomLocation(newAddr)
                 showEditLocationDialog = false
             },
@@ -5489,11 +5490,11 @@ fun CustomerHomeScreen(viewModel: MainViewModel) {
                 if (hasFine || hasCoarse) {
                     fetchDeviceGpsLocation(
                         context = context,
-                        onLocationResult = { lat, lng, addr ->
+                        onLocationResult = { lat: Double, lng: Double, addr: String? ->
                             viewModel.updateDeviceGpsLocation(lat, lng, addr)
                             showEditLocationDialog = false
                         },
-                        onError = { err ->
+                        onError = { err: String ->
                             Toast.makeText(context, err, Toast.LENGTH_SHORT).show()
                         }
                     )
@@ -15426,7 +15427,7 @@ fun AdminDashboardScreen(viewModel: MainViewModel) {
                             }
                         }
                     }
-                    3 -> { // Customer Feedback Tab
+                    3 -> {
                         val ordersWithFeedback = orders.filter { it.rating != null }
                         LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                             if (ordersWithFeedback.isEmpty()) {
@@ -17705,7 +17706,7 @@ fun AdminOrderCard(order: OrderEntity, viewModel: MainViewModel? = null) {
         AdminDeclineOrderDialog(
             order = order,
             onDismiss = { showDeclineDialog = false },
-            onConfirmDecline = { reason ->
+            onConfirmDecline = { reason: String ->
                 viewModel.adminDeclineOrder(order.id, reason)
                 showDeclineDialog = false
             }
