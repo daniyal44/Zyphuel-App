@@ -208,8 +208,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         // Fuel-price startup sync is started later (after every price StateFlow has
         // been initialized) so launch ordering is deterministic and cannot NPE.
         com.example.auth.FirebaseAuthProvider.getInstance(application).ensureAuthSession()
-        // Trigger once-daily price notification on app open (only if allowed and not sent today)
-        triggerOnceDailyAppOpenPriceNotification(application)
+        // NOTE: triggerOnceDailyAppOpenPriceNotification() must NOT be called here —
+        // it reads _isPriceNotificationAllowed, which is declared further down and is
+        // still null at this point in construction. It is invoked after that property's
+        // initializer instead (see init block below the notification settings state).
     }
 
     fun setAppLanguage(language: AppLanguage) {
@@ -290,6 +292,17 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     private val _isPriceNotificationAllowed = MutableStateFlow(true)
     val isPriceNotificationAllowed: StateFlow<Boolean> = _isPriceNotificationAllowed.asStateFlow()
+
+    init {
+        // Safe here: every property this reads has now been initialized.
+        // Triggers the once-daily price notification on app open (only if allowed
+        // and one was not already sent today).
+        try {
+            triggerOnceDailyAppOpenPriceNotification(application)
+        } catch (e: Exception) {
+            DebugLogger.e("MainViewModel", "triggerOnceDailyAppOpenPriceNotification failed: ${e.message}", e)
+        }
+    }
 
     private val _showDailyNotificationChoiceDialog = MutableStateFlow(false)
     val showDailyNotificationChoiceDialog: StateFlow<Boolean> = _showDailyNotificationChoiceDialog.asStateFlow()
@@ -1101,8 +1114,18 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private val _sentEmails = MutableStateFlow<List<AdminEmail>>(emptyList())
     val sentEmails = _sentEmails.asStateFlow()
 
-    // Real-Time Authenticated SMTP & Cloud Webhook Gateway Configuration
-    private val _smtpConfig = MutableStateFlow(SecureStorageManager.getSmtpConfig(application))
+    // Real-Time Authenticated SMTP & Cloud Webhook Gateway Configuration.
+    // Reading EncryptedSharedPreferences can throw on devices whose Keystore entry was
+    // invalidated (OEM lock, restore, key rotation). A failure here must never abort
+    // ViewModel construction — fall back to defaults and let the admin reload config.
+    private val _smtpConfig = MutableStateFlow(
+        try {
+            SecureStorageManager.getSmtpConfig(application)
+        } catch (e: Exception) {
+            DebugLogger.e("MainViewModel", "getSmtpConfig failed, using defaults: ${e.message}", e)
+            com.example.security.SmtpConfig()
+        }
+    )
     val smtpConfig: StateFlow<com.example.security.SmtpConfig> = _smtpConfig.asStateFlow()
 
     // --- Real-Time App Version Sync & Outdated Version Detection ---
