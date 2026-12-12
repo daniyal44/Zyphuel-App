@@ -4399,7 +4399,10 @@ fun CustomerHomeScreen(viewModel: MainViewModel) {
     // runs a side-effect (open/close the nav drawer) so the tour visibly "takes the user to" the menu.
     val showTour by viewModel.showAppTourGuide.collectAsState()
     // Scrolls a below-fold feature into view (and closes the drawer) so its anchor can be measured
-    // before the spotlight tries to highlight it. Item indices match the LazyColumn item{} order.
+    // before the spotlight tries to highlight it. Item indices match the LazyColumn item{} order:
+    // 0 location card, 1 quick actions, 2 search, 3 "All Zyphuel Services" catalog,
+    // 4 service shortcut cards, 5 featured/CTA, 6 past orders, 7 order history button.
+    // Keep these in sync when inserting an item{} above this section.
     val revealItem: suspend (Int) -> Unit = { itemIndex ->
         drawerState.close()
         runCatching { homeListState.animateScrollToItem(itemIndex) }
@@ -4484,7 +4487,7 @@ fun CustomerHomeScreen(viewModel: MainViewModel) {
                 tip = "Past orders se kisi bhi purane order ko foran repeat karein.",
                 badge = "ORDER HISTORY",
                 icon = Icons.Filled.History,
-                beforeShow = { revealItem(6) }
+                beforeShow = { revealItem(7) }
             ),
             SpotlightStep(
                 anchorKey = null,
@@ -4977,6 +4980,89 @@ fun CustomerHomeScreen(viewModel: MainViewModel) {
                                 selectedCategoryForModal = category
                             }
                         )
+                    }
+                }
+
+                // Full service catalog from the live CategoryRepository.
+                // The three cards below this are the fast-path fuel shortcut; this section
+                // exposes the rest of the catalog (fleet, withdrawal requests, etc.) and is
+                // driven by admin toggles in Admin → Categories, so enabling a category
+                // there immediately makes it orderable here.
+                item {
+                    val orderableCategories = categories.filter { it.isActive && it.id != "fuel_energy" }
+                    if (orderableCategories.isNotEmpty()) {
+                        Column(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            Text(
+                                text = "All Zyphuel Services",
+                                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
+                                color = ZyphuelBlueDark
+                            )
+                            orderableCategories.forEach { category ->
+                                Card(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .clickable { selectedCategoryForModal = category }
+                                        .testTag("category_card_${category.id}"),
+                                    shape = RoundedCornerShape(12.dp),
+                                    colors = CardDefaults.cardColors(containerColor = Color.White),
+                                    border = BorderStroke(1.dp, Color(0xFFE2E8F0)),
+                                    elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+                                ) {
+                                    Row(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .padding(12.dp),
+                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Row(
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                            modifier = Modifier.weight(1f)
+                                        ) {
+                                            Box(
+                                                modifier = Modifier
+                                                    .size(38.dp)
+                                                    .background(ZyphuelBluePrimary.copy(alpha = 0.1f), CircleShape),
+                                                contentAlignment = Alignment.Center
+                                            ) {
+                                                Icon(
+                                                    imageVector = CategoryIconHelper.getIcon(category.iconName),
+                                                    contentDescription = category.name,
+                                                    tint = ZyphuelBluePrimary,
+                                                    modifier = Modifier.size(20.dp)
+                                                )
+                                            }
+                                            Column(modifier = Modifier.weight(1f)) {
+                                                Text(
+                                                    text = category.name,
+                                                    style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold),
+                                                    color = ZyphuelBlueDark,
+                                                    maxLines = 1,
+                                                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                                                )
+                                                Text(
+                                                    text = "${category.subcategories.count { it.isActive }} services • ${category.estimatedResponseTime}",
+                                                    style = MaterialTheme.typography.labelSmall,
+                                                    color = Color.Gray,
+                                                    maxLines = 1,
+                                                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                                                )
+                                            }
+                                        }
+                                        Icon(
+                                            imageVector = Icons.Filled.ChevronRight,
+                                            contentDescription = null,
+                                            tint = Color.Gray,
+                                            modifier = Modifier.size(18.dp)
+                                        )
+                                    }
+                                }
+                            }
+                        }
                     }
                 }
 
@@ -13837,6 +13923,207 @@ fun RiderCompleteProfileScreen(viewModel: MainViewModel) {
 }
 
 @Composable
+/**
+ * Admin control: publish an app version to every device.
+ *
+ * Writes AppVersionConfig locally AND to Firestore (`saveAppVersionConfig`), so every
+ * install picks it up in real time: users on an older build immediately see the update
+ * banner. Hosted in its own Admin → "App Version" tab (it previously lived inside
+ * AdminAnalyticsDashboard, which was never reachable from navigation).
+ */
+@Composable
+fun AdminAppVersionSyncCard(viewModel: MainViewModel) {
+    val versionConfig by viewModel.appVersionConfig.collectAsState()
+    val isOutdated by viewModel.isOutdatedAppVersion.collectAsState()
+    val installedCode = viewModel.installedVersionCode
+    val installedName = viewModel.installedVersionName
+
+    // Target version the admin is publishing. Defaults to the next build above the
+    // installed one, which is what a new release actually is.
+    var versionCodeInput by remember(installedCode) { mutableStateOf((installedCode + 1).toString()) }
+    var versionNameInput by remember(installedName) { mutableStateOf(nextVersionName(installedName)) }
+    var releaseNotesInput by remember { mutableStateOf("") }
+    var downloadUrlInput by remember(versionConfig.downloadUrl) { mutableStateOf(versionConfig.downloadUrl) }
+    var forceUpdateInput by remember(versionConfig.forceUpdate) { mutableStateOf(versionConfig.forceUpdate) }
+
+    val parsedCode = versionCodeInput.trim().toIntOrNull()
+    val codeIsValid = parsedCode != null && parsedCode > 0
+    val nameIsValid = versionNameInput.isNotBlank()
+    val wouldNotBeNewer = codeIsValid && parsedCode!! <= versionConfig.latestVersionCode &&
+        viewModel.compareVersionNames(versionNameInput, versionConfig.latestVersionName) <= 0
+
+    Card(
+        modifier = Modifier.fillMaxWidth().testTag("admin_app_version_sync_card"),
+        colors = CardDefaults.cardColors(containerColor = Color(0xFFF0FDF4)),
+        border = BorderStroke(1.dp, Color(0xFF10B981)),
+        shape = RoundedCornerShape(16.dp)
+    ) {
+        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Icon(Icons.Filled.SystemUpdate, contentDescription = null, tint = Color(0xFF059669), modifier = Modifier.size(20.dp))
+                    Text(
+                        text = "Real-Time App Version & Cloud Sync",
+                        style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold, color = Color(0xFF065F46))
+                    )
+                }
+                Surface(color = Color(0xFF10B981).copy(alpha = 0.2f), shape = RoundedCornerShape(6.dp)) {
+                    Text(
+                        text = if (isOutdated) "UPDATE PENDING" else "LATEST SYNCED",
+                        style = MaterialTheme.typography.labelSmall.copy(color = Color(0xFF047857), fontWeight = FontWeight.Bold),
+                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                    )
+                }
+            }
+
+            Text(
+                text = "Installed Build: v$installedName (Build $installedCode) • Published Latest: v${versionConfig.latestVersionName} (Build ${versionConfig.latestVersionCode})",
+                style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Bold, color = Color(0xFF064E3B))
+            )
+            Text(
+                text = "Users on any older build automatically see a 'Download New Version' bar in real time. Users already on the published build never see it.",
+                style = MaterialTheme.typography.bodySmall.copy(color = Color(0xFF1E293B), fontSize = 11.5.sp)
+            )
+
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedTextField(
+                    value = versionNameInput,
+                    onValueChange = { versionNameInput = it },
+                    label = { Text("Version Name", fontSize = 11.sp) },
+                    singleLine = true,
+                    modifier = Modifier.weight(1f).testTag("admin_version_name_input"),
+                    shape = RoundedCornerShape(10.dp),
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedContainerColor = Color.White,
+                        unfocusedContainerColor = Color.White,
+                        focusedTextColor = Color.Black,
+                        unfocusedTextColor = Color.Black
+                    )
+                )
+                OutlinedTextField(
+                    value = versionCodeInput,
+                    onValueChange = { versionCodeInput = it.filter { c -> c.isDigit() } },
+                    label = { Text("Build #", fontSize = 11.sp) },
+                    singleLine = true,
+                    isError = !codeIsValid,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                    modifier = Modifier.weight(0.6f).testTag("admin_version_code_input"),
+                    shape = RoundedCornerShape(10.dp),
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedContainerColor = Color.White,
+                        unfocusedContainerColor = Color.White,
+                        focusedTextColor = Color.Black,
+                        unfocusedTextColor = Color.Black
+                    )
+                )
+            }
+
+            OutlinedTextField(
+                value = downloadUrlInput,
+                onValueChange = { downloadUrlInput = it },
+                label = { Text("New Version Download Link (APK / Web)", fontSize = 11.sp) },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth().testTag("admin_version_download_url_input"),
+                shape = RoundedCornerShape(10.dp),
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedContainerColor = Color.White,
+                    unfocusedContainerColor = Color.White,
+                    focusedTextColor = Color.Black,
+                    unfocusedTextColor = Color.Black
+                )
+            )
+
+            OutlinedTextField(
+                value = releaseNotesInput,
+                onValueChange = { releaseNotesInput = it },
+                label = { Text("Release Notes (optional)", fontSize = 11.sp) },
+                minLines = 2,
+                maxLines = 4,
+                modifier = Modifier.fillMaxWidth().testTag("admin_release_notes_input"),
+                shape = RoundedCornerShape(10.dp),
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedContainerColor = Color.White,
+                    unfocusedContainerColor = Color.White,
+                    focusedTextColor = Color.Black,
+                    unfocusedTextColor = Color.Black
+                )
+            )
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = "Mandatory security update",
+                        style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Bold, color = Color(0xFF065F46))
+                    )
+                    Text(
+                        text = if (forceUpdateInput) {
+                            "Users must update; the banner cannot be dismissed."
+                        } else {
+                            "Optional update; users may choose \"Later\"."
+                        },
+                        style = MaterialTheme.typography.labelSmall.copy(color = Color(0xFF047857)),
+                        fontSize = 10.5.sp
+                    )
+                }
+                Switch(
+                    checked = forceUpdateInput,
+                    onCheckedChange = { forceUpdateInput = it },
+                    modifier = Modifier.testTag("admin_force_update_switch")
+                )
+            }
+
+            if (wouldNotBeNewer) {
+                Text(
+                    text = "⚠️ This build is not newer than the published latest (Build ${versionConfig.latestVersionCode}). Devices already on it will not see an update.",
+                    style = MaterialTheme.typography.labelSmall.copy(color = Color(0xFFB45309)),
+                    fontSize = 10.5.sp
+                )
+            }
+
+            Button(
+                onClick = {
+                    viewModel.publishAppVersionUpdate(
+                        latestCode = parsedCode ?: (installedCode + 1),
+                        latestName = versionNameInput.trim().ifBlank { nextVersionName(installedName) },
+                        downloadUrl = downloadUrlInput,
+                        releaseNotes = releaseNotesInput.trim().ifBlank {
+                            "Zyphuel v${versionNameInput.trim()} (Build ${parsedCode ?: installedCode + 1}) — performance, security & reliability improvements"
+                        },
+                        forceUpdate = forceUpdateInput
+                    )
+                },
+                enabled = codeIsValid && nameIsValid,
+                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF059669)),
+                shape = RoundedCornerShape(10.dp),
+                modifier = Modifier.fillMaxWidth().testTag("admin_broadcast_latest_version_btn")
+            ) {
+                Icon(Icons.Filled.CloudUpload, contentDescription = null, modifier = Modifier.size(16.dp), tint = Color.White)
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(
+                    "Broadcast v${versionNameInput.trim().ifBlank { installedName }} (Build ${versionCodeInput.trim().ifBlank { (installedCode + 1).toString() }}) to All Devices",
+                    fontWeight = FontWeight.Bold, color = Color.White, fontSize = 12.sp
+                )
+            }
+        }
+    }
+}
+
+/** Bumps the last dotted segment: "2.6.4.0.0.411" -> "2.6.4.0.0.412". */
+private fun nextVersionName(current: String): String {
+    val parts = current.split(".")
+    val last = parts.lastOrNull()?.toIntOrNull() ?: return current
+    return (parts.dropLast(1) + (last + 1).toString()).joinToString(".")
+}
+
+@Composable
 fun AdminAnalyticsDashboard(
     orders: List<OrderEntity>,
     riders: List<UserEntity> = emptyList(),
@@ -14150,127 +14437,7 @@ fun AdminAnalyticsDashboard(
 
         // Real-Time App Version & Multi-Device Cloud Sync Control Card
         if (viewModel != null) {
-            val versionConfig by viewModel.appVersionConfig.collectAsState()
-            val isOutdated by viewModel.isOutdatedAppVersion.collectAsState()
-            var downloadUrlInput by remember(versionConfig.downloadUrl) { mutableStateOf(versionConfig.downloadUrl) }
-            // Mandatory (security) vs optional feature update (added 2026-10-23).
-            // A mandatory broadcast cannot be dismissed by the user.
-            var forceUpdateInput by remember(versionConfig.forceUpdate) { mutableStateOf(versionConfig.forceUpdate) }
-            Card(
-                modifier = Modifier.fillMaxWidth().testTag("admin_app_version_sync_card"),
-                colors = CardDefaults.cardColors(containerColor = Color(0xFFF0FDF4)),
-                border = BorderStroke(1.dp, Color(0xFF10B981)),
-                shape = RoundedCornerShape(16.dp)
-            ) {
-                Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Filled.SystemUpdate,
-                                contentDescription = null,
-                                tint = Color(0xFF059669),
-                                modifier = Modifier.size(20.dp)
-                            )
-                            Text(
-                                text = "Real-Time App Version & Cloud Sync",
-                                style = MaterialTheme.typography.titleSmall.copy(
-                                    fontWeight = FontWeight.Bold,
-                                    color = Color(0xFF065F46)
-                                )
-                            )
-                        }
-                        Surface(
-                            color = Color(0xFF10B981).copy(alpha = 0.2f),
-                            shape = RoundedCornerShape(6.dp)
-                        ) {
-                            Text(
-                                text = if (isOutdated) "UPDATE AVAILABLE" else "LATEST SYNCED",
-                                style = MaterialTheme.typography.labelSmall.copy(
-                                    color = Color(0xFF047857),
-                                    fontWeight = FontWeight.Bold
-                                ),
-                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
-                            )
-                        }
-                    }
-
-                    Text(
-                        text = "Installed Build: v${viewModel.installedVersionName} (Build ${viewModel.installedVersionCode}) • Cloud Latest: v${versionConfig.latestVersionName} (Build ${versionConfig.latestVersionCode})",
-                        style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Bold, color = Color(0xFF064E3B))
-                    )
-                    Text(
-                        text = "Users on any older version (< v${versionConfig.latestVersionName}) automatically see a 'Download New Version' message bar in real-time. Users on the latest version never see the update bar.",
-                        style = MaterialTheme.typography.bodySmall.copy(color = Color(0xFF1E293B), fontSize = 11.5.sp)
-                    )
-
-                    OutlinedTextField(
-                        value = downloadUrlInput,
-                        onValueChange = { downloadUrlInput = it },
-                        label = { Text("New Version Download Link (APK / Web)", fontSize = 11.sp) },
-                        singleLine = true,
-                        modifier = Modifier.fillMaxWidth().testTag("admin_version_download_url_input"),
-                        shape = RoundedCornerShape(10.dp),
-                        colors = OutlinedTextFieldDefaults.colors(
-                            focusedContainerColor = Color.White,
-                            unfocusedContainerColor = Color.White,
-                            focusedTextColor = Color.Black,
-                            unfocusedTextColor = Color.Black
-                        )
-                    )
-
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = "Mandatory security update",
-                                style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Bold, color = Color(0xFF065F46))
-                            )
-                            Text(
-                                text = if (forceUpdateInput) {
-                                    "Users must update; the banner cannot be dismissed."
-                                } else {
-                                    "Optional update; users may choose \"Later\"."
-                                },
-                                style = MaterialTheme.typography.labelSmall.copy(color = Color(0xFF047857)),
-                                fontSize = 10.5.sp
-                            )
-                        }
-                        Switch(
-                            checked = forceUpdateInput,
-                            onCheckedChange = { forceUpdateInput = it },
-                            modifier = Modifier.testTag("admin_force_update_switch")
-                        )
-                    }
-
-                    Button(
-                        onClick = {
-                            viewModel.publishAppVersionUpdate(
-                                latestCode = viewModel.installedVersionCode,
-                                latestName = viewModel.installedVersionName,
-                                downloadUrl = downloadUrlInput,
-                                forceUpdate = forceUpdateInput
-                            )
-                        },
-                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF059669)),
-                        shape = RoundedCornerShape(10.dp),
-                        modifier = Modifier.fillMaxWidth().testTag("admin_broadcast_latest_version_btn")
-                    ) {
-                        Icon(Icons.Filled.CloudUpload, contentDescription = null, modifier = Modifier.size(16.dp), tint = Color.White)
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text("Broadcast v${viewModel.installedVersionName} as Latest to All Devices", fontWeight = FontWeight.Bold, color = Color.White, fontSize = 12.sp)
-                    }
-                }
-            }
+            AdminAppVersionSyncCard(viewModel)
         }
 
         // Daily Delivery Volume Line/Area Chart Card
@@ -15289,7 +15456,10 @@ fun AdminDashboardScreen(viewModel: MainViewModel) {
                 }
             }
 
-            // Scrollable Tab switcher (9 tabs)
+            // Scrollable tab switcher (9 tabs)
+            // IMPORTANT: the label order here must match the `when (activeTab)` branches below.
+            // They drifted once already (labels said "Customers" while the branch rendered Orders),
+            // which made Customers/Riders unreachable and left the last tab blank.
             ScrollableTabRow(selectedTabIndex = activeTab, containerColor = Color.White) {
                 Tab(selected = activeTab == 0, onClick = { activeTab = 0 }) {
                     Text("Fuel Price Alerts", modifier = Modifier.padding(12.dp), fontWeight = FontWeight.Bold)
@@ -15298,25 +15468,28 @@ fun AdminDashboardScreen(viewModel: MainViewModel) {
                     Text("Analytics", modifier = Modifier.padding(12.dp), fontWeight = FontWeight.Bold)
                 }
                 Tab(selected = activeTab == 2, onClick = { activeTab = 2 }) {
-                    Text("Customers (${customers.size})", modifier = Modifier.padding(12.dp), fontWeight = FontWeight.Bold)
-                }
-                Tab(selected = activeTab == 3, onClick = { activeTab = 3 }) {
                     Text("Orders (${orders.size})", modifier = Modifier.padding(12.dp), fontWeight = FontWeight.Bold)
                 }
-                Tab(selected = activeTab == 4, onClick = { activeTab = 4 }) {
+                Tab(selected = activeTab == 3, onClick = { activeTab = 3 }) {
                     Text("Feedback", modifier = Modifier.padding(12.dp), fontWeight = FontWeight.Bold)
                 }
-                Tab(selected = activeTab == 5, onClick = { activeTab = 5 }) {
+                Tab(selected = activeTab == 4, onClick = { activeTab = 4 }) {
                     Text("Fuel Prices", modifier = Modifier.padding(12.dp), fontWeight = FontWeight.Bold)
                 }
-                Tab(selected = activeTab == 6, onClick = { activeTab = 6 }) {
+                Tab(selected = activeTab == 5, onClick = { activeTab = 5 }) {
                     Text("Email Gateway 📧", modifier = Modifier.padding(12.dp), fontWeight = FontWeight.Bold)
                 }
-                Tab(selected = activeTab == 7, onClick = { activeTab = 7 }) {
+                Tab(selected = activeTab == 6, onClick = { activeTab = 6 }) {
                     Text("Audit Logs", modifier = Modifier.padding(12.dp), fontWeight = FontWeight.Bold)
                 }
-                Tab(selected = activeTab == 8, onClick = { activeTab = 8 }) {
+                Tab(selected = activeTab == 7, onClick = { activeTab = 7 }) {
                     Text("Categories", modifier = Modifier.padding(12.dp), fontWeight = FontWeight.Bold)
+                }
+                Tab(selected = activeTab == 8, onClick = { activeTab = 8 }) {
+                    Text("Users (${customers.size + riders.size})", modifier = Modifier.padding(12.dp), fontWeight = FontWeight.Bold)
+                }
+                Tab(selected = activeTab == 9, onClick = { activeTab = 9 }) {
+                    Text("App Version", modifier = Modifier.padding(12.dp), fontWeight = FontWeight.Bold)
                 }
             }
 
@@ -16013,6 +16186,70 @@ fun AdminDashboardScreen(viewModel: MainViewModel) {
                     7 -> { // Category & Services Management
                         AdminCategoryManagementTab(viewModel = viewModel)
                     }
+                    8 -> { // Users: customers & riders
+                        var userTab by remember { mutableIntStateOf(0) }
+
+                        Column(verticalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxSize()) {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .horizontalScroll(rememberScrollState()),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                FilterChip(
+                                    selected = userTab == 0,
+                                    onClick = { userTab = 0 },
+                                    label = { Text("Customers (${customers.size})", fontWeight = FontWeight.Bold, fontSize = 12.sp) },
+                                    colors = FilterChipDefaults.filterChipColors(
+                                        selectedContainerColor = ZyphuelBluePrimary.copy(alpha = 0.15f),
+                                        selectedLabelColor = ZyphuelBluePrimary
+                                    )
+                                )
+                                FilterChip(
+                                    selected = userTab == 1,
+                                    onClick = { userTab = 1 },
+                                    label = { Text("Riders (${riders.size})", fontWeight = FontWeight.Bold, fontSize = 12.sp) },
+                                    colors = FilterChipDefaults.filterChipColors(
+                                        selectedContainerColor = ZyphuelBluePrimary.copy(alpha = 0.15f),
+                                        selectedLabelColor = ZyphuelBluePrimary
+                                    )
+                                )
+                            }
+
+                            val list = if (userTab == 0) customers else riders
+                            LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                                if (list.isEmpty()) {
+                                    item {
+                                        Box(
+                                            modifier = Modifier.fillMaxWidth().padding(32.dp),
+                                            contentAlignment = Alignment.Center
+                                        ) {
+                                            Text(
+                                                if (userTab == 0) "No customers registered yet." else "No riders registered yet.",
+                                                color = Color.Gray,
+                                                style = MaterialTheme.typography.bodyMedium
+                                            )
+                                        }
+                                    }
+                                } else {
+                                    items(list) { user ->
+                                        if (userTab == 0) {
+                                            AdminCustomerCard(customer = user, orders = orders, viewModel = viewModel)
+                                        } else {
+                                            AdminRiderCard(rider = user, viewModel = viewModel)
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    9 -> { // App Version broadcast to every device
+                        LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                            item {
+                                AdminAppVersionSyncCard(viewModel = viewModel)
+                            }
+                        }
+                    }
                 }
             }
         }
@@ -16386,11 +16623,24 @@ fun AddCustomerDialog(viewModel: MainViewModel, onDismiss: () -> Unit) {
 
 @Composable
 fun AdminCustomerCard(customer: UserEntity, orders: List<OrderEntity>, viewModel: MainViewModel) {
+    // Per-customer order stats, derived from the already-loaded admin order list.
+    val customerOrders = remember(orders, customer.email) {
+        orders.filter { it.customerEmail.equals(customer.email, ignoreCase = true) }
+    }
+    val completedCount = remember(customerOrders) { customerOrders.count { it.status == "Completed" } }
+    val activeCount = remember(customerOrders) {
+        customerOrders.count { it.status in listOf("Pending", "Assigned", "Delivering", "In Transit") }
+    }
+    val totalSpent = remember(customerOrders) {
+        customerOrders.filter { it.status == "Completed" }.sumOf { it.totalPrice }
+    }
+
+    var isExpanded by remember { mutableStateOf(false) }
+
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .testTag("admin_customer_card_${customer.email}")
-        ,
+            .testTag("admin_customer_card_${customer.email}"),
         colors = CardDefaults.cardColors(containerColor = Color.White),
         border = BorderStroke(1.dp, Color(0xFFE2E8F0)),
         shape = RoundedCornerShape(16.dp),
@@ -16399,9 +16649,10 @@ fun AdminCustomerCard(customer: UserEntity, orders: List<OrderEntity>, viewModel
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(16.dp)
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            // Only show user number - no personal data
+            // Header: verified badge + auth provider
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -16409,19 +16660,163 @@ fun AdminCustomerCard(customer: UserEntity, orders: List<OrderEntity>, viewModel
             ) {
                 Box(
                     modifier = Modifier
-                        .background(Color(0xFF10B981), RoundedCornerShape(8.dp))
+                        .background(Color(0xFF10B981).copy(alpha = 0.15f), RoundedCornerShape(8.dp))
                         .padding(horizontal = 10.dp, vertical = 4.dp)
                 ) {
                     Text(
-                        text = "CUSTOMER #1",
-                        color = Color.White,
+                        text = "CUSTOMER",
+                        color = Color(0xFF059669),
                         fontWeight = FontWeight.Bold,
                         style = MaterialTheme.typography.labelMedium
                     )
                 }
+                Box(
+                    modifier = Modifier
+                        .background(
+                            if (customer.authProvider.equals("Google", ignoreCase = true))
+                                Color(0xFF0284C7).copy(alpha = 0.12f) else Color.LightGray.copy(alpha = 0.3f),
+                            RoundedCornerShape(8.dp)
+                        )
+                        .padding(horizontal = 8.dp, vertical = 4.dp)
+                ) {
+                    Text(
+                        text = customer.authProvider.uppercase(),
+                        color = if (customer.authProvider.equals("Google", ignoreCase = true))
+                            Color(0xFF0284C7) else Color.DarkGray,
+                        fontWeight = FontWeight.Bold,
+                        style = MaterialTheme.typography.labelSmall
+                    )
+                }
+            }
+
+            // Identity: avatar, name, masked contact
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Box(
+                    modifier = Modifier
+                        .size(48.dp)
+                        .background(ZyphuelBluePrimary.copy(alpha = 0.1f), CircleShape)
+                        .border(1.5.dp, Color(0xFF10B981), CircleShape),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = Icons.Filled.Person,
+                        contentDescription = "Customer",
+                        tint = ZyphuelBluePrimary,
+                        modifier = Modifier.size(28.dp)
+                    )
+                }
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = customer.name.ifBlank { "Unnamed Customer" },
+                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                        color = ZyphuelBlueDark,
+                        maxLines = 1,
+                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                    )
+                    Text(
+                        text = maskEmail(customer.email),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = Color.Gray
+                    )
+                }
+            }
+
+            // Order statistics
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(Color(0xFFF8FAFC), RoundedCornerShape(10.dp))
+                    .padding(10.dp),
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Column {
+                    Text("Orders", style = MaterialTheme.typography.labelSmall, color = Color.Gray)
+                    Text("${customerOrders.size}", fontWeight = FontWeight.Bold, color = ZyphuelBluePrimary, style = MaterialTheme.typography.bodyMedium)
+                }
+                Column {
+                    Text("Active", style = MaterialTheme.typography.labelSmall, color = Color.Gray)
+                    Text("$activeCount", fontWeight = FontWeight.Bold, color = Color(0xFFD97706), style = MaterialTheme.typography.bodyMedium)
+                }
+                Column {
+                    Text("Completed", style = MaterialTheme.typography.labelSmall, color = Color.Gray)
+                    Text("$completedCount", fontWeight = FontWeight.Bold, color = Color(0xFF059669), style = MaterialTheme.typography.bodyMedium)
+                }
+                Column {
+                    Text("Spent", style = MaterialTheme.typography.labelSmall, color = Color.Gray)
+                    Text(
+                        "Rs.${String.format(java.util.Locale.US, "%,.0f", totalSpent)}",
+                        fontWeight = FontWeight.Bold, color = Color.Black, style = MaterialTheme.typography.bodyMedium
+                    )
+                }
+            }
+
+            // Expandable order history
+            if (customerOrders.isNotEmpty()) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable { isExpanded = !isExpanded }
+                        .padding(vertical = 4.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = if (isExpanded) "Hide Orders ▲" else "View Orders (${customerOrders.size}) ▼",
+                        style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
+                        color = ZyphuelBluePrimary
+                    )
+                }
+
+                if (isExpanded) {
+                    HorizontalDivider(color = Color(0xFFE2E8F0))
+                    customerOrders.sortedByDescending { it.id }.take(20).forEach { order ->
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .background(Color(0xFFF8FAFC), RoundedCornerShape(8.dp))
+                                .padding(horizontal = 10.dp, vertical = 6.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    "#${order.id} — ${order.serviceType}",
+                                    style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.SemiBold),
+                                    color = ZyphuelBlueDark,
+                                    maxLines = 1,
+                                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                                )
+                                Text(
+                                    "Rs. ${String.format(java.util.Locale.US, "%,.0f", order.totalPrice)}",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = Color.Gray
+                                )
+                            }
+                            Text(
+                                text = order.status,
+                                style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
+                                color = when (order.status) {
+                                    "Completed" -> Color(0xFF059669)
+                                    "Cancelled", "Canceled" -> Color(0xFFDC2626)
+                                    else -> Color(0xFFD97706)
+                                }
+                            )
+                        }
+                    }
+                }
             }
         }
     }
+}
+
+/** Masks an email for the admin list: "ali.khan@gmail.com" -> "al***@gmail.com". */
+private fun maskEmail(email: String): String {
+    val at = email.indexOf('@')
+    if (at <= 0) return email
+    val local = email.substring(0, at)
+    val domain = email.substring(at)
+    val visible = local.take(2)
+    return visible + "*".repeat((local.length - visible.length).coerceAtLeast(2)) + domain
 }
 
 @Composable
@@ -16461,7 +16856,7 @@ fun AdminRiderCard(rider: UserEntity, viewModel: MainViewModel) {
                         .padding(horizontal = 10.dp, vertical = 4.dp)
                 ) {
                     Text(
-                        text = "RIDER #{$rider.riderNumber ?: 1}",
+                        text = "RIDER #$riderSeqNum",
                         color = Color.White,
                         fontWeight = FontWeight.Bold,
                         style = MaterialTheme.typography.labelMedium

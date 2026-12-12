@@ -1446,6 +1446,15 @@ fun AdminCategoryManagementTab(
                             )
                             Spacer(modifier = Modifier.height(2.dp))
                             Text(
+                                text = "Per-Liter Retail Margin (already inside the rates above):",
+                                style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold, color = ZyphuelBlueDark)
+                            )
+                            Text(
+                                text = "• Rs. ${String.format(java.util.Locale.US, "%.2f", com.example.util.FeeConstants.PETROL_PUMP_MARKUP)}/L petrol pump margin  |  App-side surcharge: Rs. ${String.format(java.util.Locale.US, "%.2f", com.example.util.FeeConstants.PUMP_RATE_MARKUP)}/L",
+                                style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.5.sp, color = Color.Black, lineHeight = 15.sp)
+                            )
+                            Spacer(modifier = Modifier.height(2.dp))
+                            Text(
                                 text = "Current Operating Hours (PKT):",
                                 style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold, color = ZyphuelBlueDark)
                             )

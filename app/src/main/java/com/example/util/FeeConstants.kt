@@ -9,7 +9,7 @@ package com.example.util
  * - Up to 10 Liters: Rs. 300.00
  * - 11 Liters: Rs. 320.00
  * - 12 Liters: Rs. 340.00
- * - 13 Liters: Rs. 341.00
+ * - 13 Liters: Rs. 360.00
  * - 14 Liters: Rs. 380.00
  * - 15 Liters (Max Limit): Rs. 400.00
  *
@@ -22,7 +22,7 @@ object FeeConstants {
     const val FUEL_DELIVERY_FEE_10L = 300.0
     const val FUEL_DELIVERY_FEE_11L = 320.0
     const val FUEL_DELIVERY_FEE_12L = 340.0
-    const val FUEL_DELIVERY_FEE_13L = 341.0
+    const val FUEL_DELIVERY_FEE_13L = 360.0
     const val FUEL_DELIVERY_FEE_14L = 380.0
     const val FUEL_DELIVERY_FEE_15L = 400.0
 
@@ -79,7 +79,7 @@ object FeeConstants {
      * - Up to 10 Liters (5L, 7L, 10L): Rs. 300.00
      * - 11 Liters: Rs. 320.00
      * - 12 Liters: Rs. 340.00
-     * - 13 Liters: Rs. 341.00
+     * - 13 Liters: Rs. 360.00
      * - 14 Liters: Rs. 380.00
      * - 15 Liters: Rs. 400.00 (Max 15L cap)
      */
