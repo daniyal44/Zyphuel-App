@@ -22,8 +22,36 @@ class CategoryRepository(private val context: Context) {
     private val pricePrefs: SharedPreferences = context.getSharedPreferences("zyphuel_prices", Context.MODE_PRIVATE)
     private val scope = CoroutineScope(Dispatchers.IO)
 
-    private val _categories = MutableStateFlow<List<Category>>(CategoryCatalogSeed.getDefaultCategories())
+    private val _categories = MutableStateFlow(dedupe(CategoryCatalogSeed.getDefaultCategories()))
     val categories: StateFlow<List<Category>> = _categories.asStateFlow()
+
+    /**
+     * Guarantees a category list with no repeated entries.
+     *
+     * The seed has historically been regenerated and merged by tooling, which can leave the
+     * same category id (or the same category name under a second id) listed twice, and the
+     * same service item twice inside a category. Duplicates are visible to the admin as
+     * repeated cards in Admin → Categories, so they are collapsed once, centrally, here.
+     */
+    private fun dedupe(input: List<Category>): List<Category> {
+        val seenCategoryIds = mutableSetOf<String>()
+        val seenCategoryNames = mutableSetOf<String>()
+        val result = mutableListOf<Category>()
+
+        for (category in input.sortedBy { it.sortOrder }) {
+            val nameKey = category.name.trim().lowercase()
+            if (!seenCategoryIds.add(category.id)) continue
+            if (!seenCategoryNames.add(nameKey)) continue
+
+            val seenSubIds = mutableSetOf<String>()
+            val seenSubNames = mutableSetOf<String>()
+            val uniqueSubs = category.subcategories.filter { sub ->
+                seenSubIds.add(sub.id) && seenSubNames.add(sub.name.trim().lowercase())
+            }
+            result += category.copy(subcategories = uniqueSubs)
+        }
+        return result
+    }
 
     init {
         loadSavedCategoryOverrides()

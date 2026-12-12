@@ -123,7 +123,7 @@ object CategoryCatalogSeed {
                 iconName = "LocalGasStation",
                 isActive = true,
                 sortOrder = 1,
-                availabilityStatus = CategoryAvailability.UNAVAILABLE,
+                availabilityStatus = CategoryAvailability.AVAILABLE,
                 serviceType = CategoryServiceType.ON_DEMAND_DELIVERY,
                 supportedVehicleTypes = listOf(VehicleType.BIKE, VehicleType.CAR, VehicleType.SUV, VehicleType.VAN, VehicleType.COMMERCIAL),
                 locationCoverage = listOf("All Lahore Operational Zones", "Gulberg", "DHA", "Model Town", "Johar Town", "Bahria Town"),
@@ -135,8 +135,7 @@ object CategoryCatalogSeed {
                     Subcategory("petrol_regular", "fuel_energy", "Super Euro-V Petrol", "Certified Euro-V motor gasoline • 5L to 15L Max • Rs. 300–400 tiered delivery", "PETROL", true, 317.00, "L", "Direct Dispatch", badgeText = "CURRENT LIVE"),
                     Subcategory("petrol_octane", "fuel_energy", "High-Octane (RON 97)", "HOBC 97-Octane for luxury, turbo & performance vehicles • 5L to 15L Max", "PETROL", true, 350.00, "L", "Direct Dispatch", badgeText = "CURRENT LIVE"),
                     Subcategory("diesel_regular", "fuel_energy", "High-Speed Euro-V Diesel", "Euro-V High-Speed Diesel for SUVs, pickups & commercial vehicles • 5L to 15L Max", "DIESEL", true, 336.00, "L", "Direct Dispatch", badgeText = "CURRENT LIVE"),
-                    Subcategory("diesel_generator", "fuel_energy", "Generator Diesel", "Backup Euro-V diesel delivery for home and commercial generators • Max 15L", "DIESEL", true, 336.00, "L", "Scheduled Dispatch", requiresVehicle = false, badgeText = "CURRENT LIVE"),
-
+                    Subcategory("diesel_generator", "fuel_energy", "Generator Diesel", "Backup Euro-V diesel delivery for home and commercial generators • Max 15L", "DIESEL", true, 336.00, "L", "Scheduled Dispatch", requiresVehicle = false, badgeText = "CURRENT LIVE")
                 )
             ),
 
@@ -169,28 +168,28 @@ object CategoryCatalogSeed {
                     Subcategory("fleet_tracking", "fleet_business", "Fleet Tracking", "Real-time dispatch telemetry dashboard for business logistics teams", "PORTAL", true, 0.0, "Access", "Live", requiresVehicle = false),
                     Subcategory("fleet_multi_vehicle", "fleet_business", "Multiple Vehicle Management", "Centralized portal to register and manage 100+ company vehicles", "MANAGEMENT", true, 0.0, "Portal", "Instant", requiresVehicle = false)
                 )
-            )
-        )
+            ),
 
-        // 10. WITHDRAWAL REQUESTS
-        Category(
-            id = "withdrawal_requests",
-            name = "Withdrawal Requests",
-            shortDescription = "Manage fuel withdrawal requests and refunds",
-            iconName = "CashWithdrawal",
-            isActive = true,
-            sortOrder = 10,
-            availabilityStatus = CategoryAvailability.AVAILABLE,
-            serviceType = CategoryServiceType.WITHDRAWAL,
-            supportedVehicleTypes = listOf(),
-            locationCoverage = listOf(),
-            estimatedResponseTime = "Processed within 24 hours",
-            pricingConfig = PricingConfig(deliveryFee = 0.0, isDynamicFuelRate = false, unitLabel = ""),
-            backendServiceMapping = "withdrawal_v1",
-            subcategories = listOf(
-                Subcategory("withdrawal_request", "withdrawal_requests", "Submit Withdrawal Request", "Request fuel withdrawal refund or cancellation", "WITHDRAWAL", true, 0.0, "Request", "Instant", requiresVehicle = false),
-                Subcategory("withdrawal_history", "withdrawal_requests", "Withdrawal History", "View past withdrawal requests and status", "HISTORY", true, 0.0, "Request", "Live", requiresVehicle = false),
-                Subcategory("withdrawal_refund", "withdrawal_requests", "Refund Processing", "Process approved withdrawal refunds", "REFUND", true, 0.0, "Refund", "Scheduled", requiresVehicle = false)
+            // 10. WITHDRAWAL REQUESTS
+            Category(
+                id = "withdrawal_requests",
+                name = "Withdrawal Requests",
+                shortDescription = "Manage fuel withdrawal requests and refunds",
+                iconName = "CashWithdrawal",
+                isActive = true,
+                sortOrder = 10,
+                availabilityStatus = CategoryAvailability.AVAILABLE,
+                serviceType = CategoryServiceType.WITHDRAWAL,
+                supportedVehicleTypes = listOf(),
+                locationCoverage = listOf(),
+                estimatedResponseTime = "Processed within 24 hours",
+                pricingConfig = PricingConfig(deliveryFee = 0.0, isDynamicFuelRate = false, unitLabel = ""),
+                backendServiceMapping = "withdrawal_v1",
+                subcategories = listOf(
+                    Subcategory("withdrawal_request", "withdrawal_requests", "Submit Withdrawal Request", "Request fuel withdrawal refund or cancellation", "WITHDRAWAL", true, 0.0, "Request", "Instant", requiresVehicle = false),
+                    Subcategory("withdrawal_history", "withdrawal_requests", "Withdrawal History", "View past withdrawal requests and status", "HISTORY", true, 0.0, "Request", "Live", requiresVehicle = false),
+                    Subcategory("withdrawal_refund", "withdrawal_requests", "Refund Processing", "Process approved withdrawal refunds", "REFUND", true, 0.0, "Refund", "Scheduled", requiresVehicle = false)
+                )
             )
         )
     }

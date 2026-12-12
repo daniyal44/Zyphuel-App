@@ -29,14 +29,15 @@ data class FuelPriceFetchResult(
  * and HamariWeb Finance, and only accepts a value when independent publishers agree.
  *
  * Live rates (08-Dec-2026):
- *   - Petrol (Premier Euro 5): Rs. 315.00/L base (before Rs. 5.00/L markup)
- *   - Diesel (Hi-Cetane Euro 5): Rs. 341.00/L base (before Rs. 5.00/L markup)
- *   - High-Octane (Euro 5, Lahore): Rs. 385.00/L base (before Rs. 5.00/L markup)
+ *   - Petrol (Premier Euro 5): Rs. 315.00/L
+ *   - Diesel (Hi-Cetane Euro 5): Rs. 341.00/L
+ *   - High-Octane (Euro 5, Lahore): Rs. 385.00/L
  *
- * The Rs. 5.00/L pump markup is applied exactly once downstream by
- * MainViewModel / FeeConstants.PUMP_RATE_MARKUP_FLOAT to produce the
- * final customer price. The app displays base rates from the service;
- * the markup is added at the UI layer.
+ * These values are ALREADY final retail pump prices — the Rs. 5.00/L retail
+ * margin is baked into them by the publishers. Every consumer therefore uses
+ * FeeConstants.PUMP_RATE_MARKUP = 0.00 and displays the value unchanged.
+ * (`WEBSITE_PUMP_MARKUP = 5.00` only documents the margin already inside the
+ * number, for receipts and notifications; adding it would double-charge.)
  *
  * Fallbacks, in order: the Zyphuel website JSON, the website `/order` page,
  * the device's last live cache, then the last verified constants.
@@ -107,8 +108,8 @@ object AuthorizedFuelPriceService {
                 if (!isValidPrice(petrolBase) || !isValidPrice(dieselBase) ||
                     !isValidPrice(octaneBase)) return null
 
-                // Base prices only - Rs. 5.00/L markup added exactly once downstream
-                // by MainViewModel using FeeConstants.PUMP_RATE_MARKUP_FLOAT.
+                // Final retail rates: the Rs. 5.00/L margin is already inside these
+                // values, so nothing is added downstream (PUMP_RATE_MARKUP = 0.00).
                 val updated = json.optString("lastUpdated").takeIf { it.isNotBlank() }
                 com.example.util.DebugLogger.i(
                     "AuthorizedFuelPriceService",
