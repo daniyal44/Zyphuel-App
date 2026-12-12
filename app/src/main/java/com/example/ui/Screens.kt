@@ -15338,27 +15338,6 @@ fun AdminDashboardScreen(viewModel: MainViewModel) {
                             ) {
                                 listOf("All", "Pending", "Active", "Completed", "Cancelled").forEach { filterLabel ->
                                     val isSelected = orderStatusFilter == filterLabel
-                        var orderStatusFilter by remember { mutableStateOf("All") }
-                        val filteredOrders = remember(orders, orderStatusFilter) {
-                            when (orderStatusFilter) {
-                                "Pending" -> orders.filter { it.status == "Pending" }
-                                "Active" -> orders.filter { it.status == "Assigned" || it.status == "Delivering" || it.status == "In Transit" }
-                                "Completed" -> orders.filter { it.status == "Completed" }
-                                "Cancelled" -> orders.filter { it.status == "Cancelled" || it.status == "Canceled" }
-                                else -> orders
-                            }
-                        }
-
-                        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                            // Status Filter Chips
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .horizontalScroll(rememberScrollState()),
-                                horizontalArrangement = Arrangement.spacedBy(8.dp)
-                            ) {
-                                listOf("All", "Pending", "Active", "Completed", "Cancelled").forEach { filterLabel ->
-                                    val isSelected = orderStatusFilter == filterLabel
                                     val count = when (filterLabel) {
                                         "Pending" -> orders.count { it.status == "Pending" }
                                         "Active" -> orders.count { it.status == "Assigned" || it.status == "Delivering" || it.status == "In Transit" }
