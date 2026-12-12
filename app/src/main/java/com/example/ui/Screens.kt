@@ -795,6 +795,16 @@ fun ZyphuelInnerLogoAnimated(modifier: Modifier = Modifier) {
 // Shown when MainViewModel initialization fails, preventing an instant app close.
 // Gives the user options to retry or clear corrupted data.
 
+/** Walks to the deepest cause so the screen shows the real failure, not a wrapper message. */
+private fun rootCauseOf(t: Throwable?): Throwable? {
+    var current = t
+    var depth = 0
+    while (current?.cause != null && current.cause !== current && depth++ < 10) {
+        current = current.cause
+    }
+    return current
+}
+
 @Composable
 fun CrashRecoveryScreen(
     error: Throwable?,
@@ -854,7 +864,9 @@ fun CrashRecoveryScreen(
                         .padding(12.dp)
                 ) {
                     Text(
-                        text = "Error: ${error::class.java.simpleName}: ${error.message ?: "Unknown"}",
+                        text = rootCauseOf(error)?.let { root ->
+                            "Error: ${root::class.java.simpleName}: ${root.message ?: "Unknown"}"
+                        } ?: "Unknown error",
                         style = MaterialTheme.typography.bodySmall.copy(
                             color = Color(0xFFE65100),
                             fontFamily = FontFamily.Monospace
@@ -862,6 +874,12 @@ fun CrashRecoveryScreen(
                         maxLines = 4
                     )
                 }
+                Spacer(modifier = Modifier.height(6.dp))
+                Text(
+                    text = "Build ${com.example.BuildConfig.VERSION_NAME} (${com.example.BuildConfig.VERSION_CODE})",
+                    style = MaterialTheme.typography.labelSmall.copy(color = Color(0xFF94A3B8)),
+                    textAlign = TextAlign.Center
+                )
             }
 
             Spacer(modifier = Modifier.height(32.dp))

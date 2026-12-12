@@ -42,7 +42,15 @@ class LoginActivity : FragmentActivity() {
         enableEdgeToEdge()
 
         credentialManager = CredentialManager.create(this)
-        viewModel = ViewModelProvider(this)[MainViewModel::class.java]
+        viewModel = ViewModelProvider(
+            this,
+            object : ViewModelProvider.Factory {
+                @Suppress("UNCHECKED_CAST")
+                override fun <T : androidx.lifecycle.ViewModel> create(modelClass: Class<T>): T {
+                    return MainViewModel(application) as T
+                }
+            }
+        )[MainViewModel::class.java]
 
         val targetRole = intent.getStringExtra(EXTRA_TARGET_ROLE) ?: "customer"
         val isRegister = intent.getBooleanExtra(EXTRA_IS_REGISTER, false)
