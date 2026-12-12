@@ -13922,7 +13922,6 @@ fun RiderCompleteProfileScreen(viewModel: MainViewModel) {
     }
 }
 
-@Composable
 /**
  * Admin control: publish an app version to every device.
  *
