@@ -1330,23 +1330,6 @@ fun AdminCategoryManagementTab(
         modifier = modifier.fillMaxSize(),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
-        item {
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                colors = CardDefaults.cardColors(containerColor = Color(0xFFEFF6FF)),
-                border = BorderStroke(1.dp, Color(0xFFBFDBFE))
-            ) {
-                Row(modifier = Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Filled.Tune, contentDescription = null, tint = ZyphuelBluePrimary, modifier = Modifier.size(24.dp))
-                    Spacer(modifier = Modifier.width(10.dp))
-                    Column {
-                        Text("Category & Current Active Offerings Control", fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleSmall, color = ZyphuelBlueDark)
-                        Text("Live overview of all current Zyphuel services, active fuel items, tiered delivery fees, operating hours, and blocked categories.", style = MaterialTheme.typography.labelSmall, color = Color.DarkGray)
-                    }
-                }
-            }
-        }
-
         // --- CURRENT ACTIVE ZYPHUEL OFFERINGS & LIVE OPERATIONS SUMMARY ---
         item {
             Card(
@@ -1388,6 +1371,11 @@ fun AdminCategoryManagementTab(
                             )
                         }
                     }
+
+                    Text(
+                        text = "Live overview of all current Zyphuel services, active fuel items, tiered delivery fees, operating hours, and blocked categories.",
+                        style = MaterialTheme.typography.labelSmall.copy(color = Color.DarkGray)
+                    )
 
                     // Active Fuel Items Grid (Petrol, Diesel, High-Octane)
                     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -1673,7 +1661,9 @@ fun AdminCategoryManagementTab(
             }
         }
 
-        items(categories) { cat ->
+        // The focused category is already rendered in the spotlight card above, so the
+        // management list below deliberately excludes it to avoid showing it twice.
+        items(categories.filter { it.id != currentCategory?.id }) { cat ->
             val isExpanded = expandedCatId == cat.id
             val accentColor = CategoryIconHelper.getCategoryColor(cat.id)
 

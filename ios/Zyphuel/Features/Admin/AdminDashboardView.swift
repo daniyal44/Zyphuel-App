@@ -1,7 +1,8 @@
 import SwiftUI
 
 /// Admin console. Mirrors the Android dashboard tabs: overview, orders, riders,
-/// customers, live rates and the email gateway.
+/// customers, live rates, analytics and the email gateway. Tabs are ordered by
+/// operational priority.
 struct AdminDashboardView: View {
     private enum Tab: String, CaseIterable, Identifiable {
         case overview = "Overview"
@@ -9,8 +10,8 @@ struct AdminDashboardView: View {
         case riders = "Riders"
         case customers = "Customers"
         case rates = "Rates"
-        case email = "Email"
         case analytics = "Analytics"
+        case email = "Email"
         var id: String { rawValue }
     }
 
@@ -102,6 +103,8 @@ private struct AdminOverviewTab: View {
 
     var body: some View {
         VStack(spacing: 14) {
+            appVersionAlertBanner
+
             HStack(spacing: 10) {
                 StatTile(title: "Total orders", value: "\(allOrders.count)", caption: "all time")
                 StatTile(title: "Pending", value: "\(pendingCount)", caption: "awaiting dispatch",
@@ -124,26 +127,6 @@ private struct AdminOverviewTab: View {
                 }
             }
 
-            VStack(alignment: .leading, spacing: 9) {
-                SectionHeader(title: "App version", subtitle: "system_config/app_version")
-                HStack {
-                    VStack(alignment: .leading, spacing: 3) {
-                        Text(config.appVersion.latestVersionName)
-                            .font(.system(size: 15, weight: .bold))
-                        Text("Published build \(config.appVersion.latestVersionCode) • this build \(ZyphuelConfig.buildNumber)")
-                            .font(.system(size: 10))
-                            .foregroundStyle(ZyphuelColor.textSecondary)
-                    }
-                    Spacer()
-                    BadgePill(
-                        text: config.appVersion.isOutdated ? "UPDATE LIVE" : "CURRENT",
-                        color: config.appVersion.isOutdated ? ZyphuelColor.warning : ZyphuelColor.success,
-                        filled: true
-                    )
-                }
-            }
-            .zyphuelCard()
-
             OperatingHoursBanner(status: config.deliveryStatus)
 
             VStack(alignment: .leading, spacing: 8) {
@@ -155,6 +138,42 @@ private struct AdminOverviewTab: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .zyphuelCard()
         }
+    }
+
+    /// Always-on app-version alert (matches Android's `admin_app_version_alert_banner`).
+    /// Shown by default at the top of the Overview tab, not behind a toggle.
+    private var appVersionAlertBanner: some View {
+        let outdated = config.appVersion.isOutdated
+        let accent = outdated ? ZyphuelColor.warning : ZyphuelColor.success
+        return HStack(spacing: 10) {
+            Image(systemName: outdated ? "arrow.down.circle.fill" : "checkmark.seal.fill")
+                .font(.system(size: 20, weight: .semibold))
+                .foregroundStyle(accent)
+                .frame(width: 32, height: 32)
+                .background(Circle().fill(accent.opacity(0.14)))
+
+            VStack(alignment: .leading, spacing: 2) {
+                Text(outdated ? "App version alert — update available" : "App version alert is ON")
+                    .font(.system(size: 12, weight: .bold))
+                    .foregroundStyle(accent)
+                Text("Published \(config.appVersion.latestVersionName) (build \(config.appVersion.latestVersionCode)) • this build \(ZyphuelConfig.buildNumber). Users on older builds are alerted automatically.")
+                    .font(.system(size: 10))
+                    .foregroundStyle(ZyphuelColor.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+
+            Spacer(minLength: 4)
+
+            BadgePill(
+                text: outdated ? "UPDATE LIVE" : "CURRENT",
+                color: accent,
+                filled: true
+            )
+        }
+        .padding(12)
+        .background(RoundedRectangle(cornerRadius: 14).fill(accent.opacity(0.10)))
+        .overlay(RoundedRectangle(cornerRadius: 14).stroke(accent.opacity(0.35), lineWidth: 1))
+        .accessibilityIdentifier("admin_app_version_alert_banner")
     }
 }
 
