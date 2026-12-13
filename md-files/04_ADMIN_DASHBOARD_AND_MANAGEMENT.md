@@ -1,6 +1,6 @@
 # 04. Admin Dashboard & Operations Management Documentation 🛠️
 
-> **Current App Version:** `2.6.4.0.0.417 (Build 260400417)`  
+> **Current App Version:** `2.6.4.0.0.418 (Build 260400418)`  
 > **Last Synchronized:** <font color="#10b981"><b>2026-10-09</b></font>  
 > **Status:** <font color="#10b981"><b>Production Verified (100% Tests Passing)</b></font>
 
@@ -25,6 +25,9 @@ The Admin Dashboard gives administrators total operational control over the Zyph
 ---
 
 ## 🖥️ Admin UI Sub-Screens & Modals
+- **Dashboard Header**: Six unique KPI cards (Revenue, Delivery Fees, Completed, Active, Customers, Riders) plus a secondary strip (Canceled, Installs, Google, Email sign-ins). The old duplicated "Customers / Total Users" pair and the mislabelled "Total Profit" card were removed.
+- **Tab Sequence**: Orders → Users → Categories → Fuel & Alerts → Feedback → Analytics → Email → Audit Logs → App Version. The former "Fuel Price Alerts" tab was merged into **Fuel & Alerts** because it repeated the same broadcast schedule card.
+- **Always-On App Version Alert** (`admin_app_version_alert_banner`): shown at the top of the dashboard by default, comparing the published build with the installed build and linking straight to the App Version publishing tab. Mirrored on iOS in the Overview tab (`admin_app_version_alert_banner`).
 1. **Analytics Summary Cards**: Total Revenue (PKR), Active Orders, Registered Customers, Active Bowser Riders.
 2. <font color="#10b981"><b>Operating Hours Telematics Card</b>: Real-time status badge showing whether doorstep delivery is currently active or closed across Lahore.</font>
 3. **Add Customer Modal (`AddCustomerDialog`)**: Form input with automated email fallback and instant credential generation.

@@ -83,7 +83,7 @@ fun AdminUserAnalytics(viewModel: MainViewModel) {
         Spacer(modifier = Modifier.height(8.dp))
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             AdminStatCard(title = "Avg Satisfaction", value = "${String.format("%.1f", avgSatisfaction)}/5", modifier = Modifier.weight(1f))
-            AdminStatCard(title = "Total Users", value = "${customers.size}", modifier = Modifier.weight(1f))
+            AdminStatCard(title = "Customers", value = "${customers.size}", modifier = Modifier.weight(1f))
             AdminStatCard(title = "Total Orders", value = "${orders.size}", modifier = Modifier.weight(1f))
         }
         Spacer(modifier = Modifier.height(8.dp))
@@ -94,7 +94,7 @@ fun AdminUserAnalytics(viewModel: MainViewModel) {
                 if (mostUsedServices.isEmpty()) {
                     Text("No service usage data yet.", color = Color.Gray, style = MaterialTheme.typography.bodySmall)
                 } else {
-                    mostUsedServices.forEach { item ->
+                    mostUsedServices.sortedByDescending { it.count }.forEach { item ->
                         Row(modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp), horizontalArrangement = Arrangement.SpaceBetween) {
                             Text(item.eventName, style = MaterialTheme.typography.bodyMedium)
                             Text("${item.count} uses", style = MaterialTheme.typography.bodySmall.copy(color = Color(0xFF6750A4), fontWeight = FontWeight.Bold))
@@ -111,7 +111,7 @@ fun AdminUserAnalytics(viewModel: MainViewModel) {
                 if (mostClickedButtons.isEmpty()) {
                     Text("No button click data yet.", color = Color.Gray, style = MaterialTheme.typography.bodySmall)
                 } else {
-                    mostClickedButtons.forEach { item ->
+                    mostClickedButtons.sortedByDescending { it.count }.forEach { item ->
                         Row(modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp), horizontalArrangement = Arrangement.SpaceBetween) {
                             Text(item.eventName, style = MaterialTheme.typography.bodyMedium)
                             Text("${item.count} clicks", style = MaterialTheme.typography.bodySmall.copy(color = Color(0xFF6750A4), fontWeight = FontWeight.Bold))
@@ -128,7 +128,7 @@ fun AdminUserAnalytics(viewModel: MainViewModel) {
                 if (satisfactionDistribution.isEmpty()) {
                     Text("No satisfaction data yet.", color = Color.Gray, style = MaterialTheme.typography.bodySmall)
                 } else {
-                    satisfactionDistribution.forEach { item ->
+                    satisfactionDistribution.sortedByDescending { it.satisfactionScore }.forEach { item ->
                         val stars = "⭐".repeat(item.satisfactionScore)
                         Row(modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp), horizontalArrangement = Arrangement.SpaceBetween) {
                             Text("$stars (${item.satisfactionScore}/5)", style = MaterialTheme.typography.bodyMedium)
@@ -146,7 +146,7 @@ fun AdminUserAnalytics(viewModel: MainViewModel) {
                 if (recentSessions.isEmpty()) {
                     Text("No session data yet.", color = Color.Gray, style = MaterialTheme.typography.bodySmall)
                 } else {
-                    recentSessions.take(10).forEach { session ->
+                    recentSessions.sortedByDescending { it.sessionStart }.take(10).forEach { session ->
                         val durationMin = session.totalDurationSeconds / 60
                         val durationSec = session.totalDurationSeconds % 60
                         Card(modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp), colors = CardDefaults.cardColors(containerColor = Color(0xFFF8FAFC))) {
