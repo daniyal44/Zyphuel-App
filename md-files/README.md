@@ -1,6 +1,6 @@
 # Zyphuel Vibe Coding Context Files
 
-**App Version:** `v2.6.4.0.0.420 (Build 260400420)`
+**App Version:** `v2.6.4.0.0.421 (Build 260400421)`
 
 These markdown files provide AI coding agents (Antigravity, Claude Code, Cursor, Windsurf) with comprehensive, persistent architecture and operational context for the **Zyphuel** Android application.
 
