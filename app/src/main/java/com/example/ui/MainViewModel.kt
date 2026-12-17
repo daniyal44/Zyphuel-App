@@ -862,16 +862,16 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     // --- Retail Petrol Pump Rates (Base OGRA Rate + Rs. 5.00/L Petrol Pump Margin/Markup) ---
     val petrolPumpPrice: StateFlow<Float> = _petrolPrice
-        .map { it + com.example.util.FeeConstants.PUMP_RATE_MARKUP_FLOAT }
-        .stateIn(viewModelScope, SharingStarted.Eagerly, _petrolPrice.value + com.example.util.FeeConstants.PUMP_RATE_MARKUP_FLOAT)
+        .map { it }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, _petrolPrice.value)
 
     val dieselPumpPrice: StateFlow<Float> = _dieselPrice
-        .map { it + com.example.util.FeeConstants.PUMP_RATE_MARKUP_FLOAT }
-        .stateIn(viewModelScope, SharingStarted.Eagerly, _dieselPrice.value + com.example.util.FeeConstants.PUMP_RATE_MARKUP_FLOAT)
+        .map { it }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, _dieselPrice.value)
 
     val highOctanePumpPrice: StateFlow<Float> = _highOctanePrice
-        .map { it + com.example.util.FeeConstants.PUMP_RATE_MARKUP_FLOAT }
-        .stateIn(viewModelScope, SharingStarted.Eagerly, _highOctanePrice.value + com.example.util.FeeConstants.PUMP_RATE_MARKUP_FLOAT)
+        .map { it }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, _highOctanePrice.value)
 
     // --- Background Price Sync Listener ---
     // When FuelPriceWorker updates SharedPreferences in the background, this listener
@@ -1138,7 +1138,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             latestVersionName = sharedPrefs.getString("latest_version_name", BuildConfig.VERSION_NAME) ?: BuildConfig.VERSION_NAME,
             downloadUrl = sharedPrefs.getString("latest_download_url", "https://zyphuel.netlify.app/download") ?: "https://zyphuel.netlify.app/download",
             releaseNotes = sharedPrefs.getString("latest_release_notes", "Zyphuel v${BuildConfig.VERSION_NAME} — Real-Time Sync, Live OGRA Rates & Security Upgrade") ?: "",
-            forceUpdate = sharedPrefs.getBoolean("latest_force_update", false)
+            forceUpdate = sharedPrefs.getBoolean("latest_force_update", true)
         )
     )
     val appVersionConfig: StateFlow<com.example.data.AppVersionConfig> = _appVersionConfig.asStateFlow()

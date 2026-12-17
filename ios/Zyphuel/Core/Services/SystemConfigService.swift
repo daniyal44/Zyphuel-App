@@ -80,7 +80,7 @@ final class SystemConfigService: ObservableObject {
                     latestVersionCode: FirestoreMapper.int(from: data["latestVersionCode"]) ?? ZyphuelConfig.buildNumber,
                     latestVersionName: (data["latestVersionName"] as? String) ?? ZyphuelConfig.marketingVersion,
                     downloadURL: data["downloadURL"] as? String,
-                    mandatory: (data["mandatory"] as? Bool) ?? false
+                    mandatory: (data["mandatory"] as? Bool) ?? true
                 )
                 Task { @MainActor in self?.appVersion = info }
             })

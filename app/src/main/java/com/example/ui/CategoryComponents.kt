@@ -74,7 +74,6 @@ object CategoryIconHelper {
             "battery_services" -> ZyphuelBlueSecondary
             "lubricants_fluids" -> ZyphuelBlueDark
             "ev_services" -> ZyphuelBlueSecondary
-            "fleet_business" -> ZyphuelBlueDark
             else -> ZyphuelBluePrimary
         }
     }
@@ -402,7 +401,7 @@ fun CategoryGridSection(
     val displayedCategories = when (selectedTab) {
         0 -> categories
         1 -> categories.filter { it.id in listOf("fuel_energy", "roadside_assistance", "battery_services", "tyres_wheels") }
-        2 -> categories.filter { it.id in listOf("auto_repair", "auto_detailing", "lubricants_fluids", "ev_services", "fleet_business") }
+        2 -> categories.filter { it.id in listOf("auto_repair", "auto_detailing", "lubricants_fluids", "ev_services") }
         else -> categories
     }
 

@@ -13944,7 +13944,7 @@ fun AdminAppVersionSyncCard(viewModel: MainViewModel) {
     var versionNameInput by remember(installedName) { mutableStateOf(nextVersionName(installedName)) }
     var releaseNotesInput by remember { mutableStateOf("") }
     var downloadUrlInput by remember(versionConfig.downloadUrl) { mutableStateOf(versionConfig.downloadUrl) }
-    var forceUpdateInput by remember(versionConfig.forceUpdate) { mutableStateOf(versionConfig.forceUpdate) }
+    var forceUpdateInput by remember(versionConfig.forceUpdate) { mutableStateOf(true) }
 
     val parsedCode = versionCodeInput.trim().toIntOrNull()
     val codeIsValid = parsedCode != null && parsedCode > 0
