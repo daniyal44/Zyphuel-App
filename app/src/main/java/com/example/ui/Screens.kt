@@ -21,6 +21,7 @@ import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material3.Badge
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import com.example.security.SmtpConfig
 import androidx.compose.material3.Divider
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
@@ -58,14 +59,14 @@ import com.example.viewmodel.MainViewModel
 fun AdminDashboardScreen(viewModel: MainViewModel) {
     val context = androidx.compose.ui.platform.LocalContext.current
     val orders: List<com.example.data.OrderEntity> by viewModel.orders.collectAsState()
-    val customers by viewModel.customers.collectAsState()
-    val riders by viewModel.riders.collectAsState()
+    val customers: List<com.example.data.UserEntity> by viewModel.customers.collectAsState()
+    val riders: List<com.example.data.UserEntity> by viewModel.riders.collectAsState()
     val notifications by viewModel.notifications.collectAsState()
     val totalRevenue by viewModel.totalRevenue.collectAsState()
     val totalProfit by viewModel.totalProfit.collectAsState()
     val completedOrdersCount by viewModel.completedOrdersCount.collectAsState()
     val pendingOrdersCount by viewModel.pendingOrdersCount.collectAsState()
-    val smtpConfig by viewModel.smtpConfig.collectAsState()
+    val smtpConfig: com.example.security.SmtpConfig by viewModel.smtpConfig.collectAsState()
     val activeTab by viewModel.activeTab.collectAsState()
 
     var showNotificationsDialog by remember { mutableStateOf(false) }
