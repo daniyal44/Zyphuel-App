@@ -19,6 +19,14 @@ struct AdminDashboardView: View {
     @EnvironmentObject private var config: SystemConfigService
     @State private var tab: Tab = .overview
 
+    private var downloadIcon: Image {
+        if let uiImage = UIImage(contentsOfFile: Bundle.main.path(forResource: "newVersionDownloadIcon", ofType: "png") ?? "") {
+            return Image(uiImage: uiImage)
+        } else {
+            return Image(systemName: "arrow.down.circle.fill")
+        }
+    }
+
     var body: some View {
         NavigationStack {
             VStack(spacing: 0) {
@@ -47,11 +55,24 @@ struct AdminDashboardView: View {
             .zyphuelNavBar()
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
-                    Menu {
-                        Button("Refresh data") { Task { await appState.refreshProfile() } }
-                        Button("Log out", role: .destructive) { appState.signOut() }
-                    } label: {
-                        Image(systemName: "ellipsis.circle")
+                    HStack(spacing: 12) {
+                        Menu {
+                            Button("Refresh data") { Task { await appState.refreshProfile() } }
+                            Button("Log out", role: .destructive) { appState.signOut() }
+                        } label: {
+                            Image(systemName: "ellipsis.circle")
+                                .font(.system(size: 18))
+                                .foregroundStyle(ZyphuelColor.textPrimary)
+                        }
+                        Button {
+                            if let url = URL(string: ZyphuelConfig.websiteURL.absoluteString) {
+                                UIApplication.shared.open(url)
+                            }
+                        } label: {
+                            downloadIcon
+                                .foregroundStyle(.red)
+                        }
+                        .disabled(Bundle.main.path(forResource: "newVersionDownloadIcon", ofType: "png") == nil)
                     }
                 }
             }
@@ -106,23 +127,23 @@ private struct AdminOverviewTab: View {
             appVersionAlertBanner
 
             HStack(spacing: 10) {
-                StatTile(title: "Total orders", value: "\(allOrders.count)", caption: "all time")
-                StatTile(title: "Pending", value: "\(pendingCount)", caption: "awaiting dispatch",
+                StatTile(title: "Total orders", value: "\\(allOrders.count)", caption: "all time")
+                StatTile(title: "Pending", value: "\\(pendingCount)", caption: "awaiting dispatch",
                          tint: ZyphuelColor.warning)
             }
             HStack(spacing: 10) {
-                StatTile(title: "Completed", value: "\(allOrders.filter { $0.status == .completed }.count)",
+                StatTile(title: "Completed", value: "\\(allOrders.filter { $0.status == .completed }.count)",
                          caption: "delivered", tint: ZyphuelColor.success)
                 StatTile(title: "COD collected", value: MoneyFormatter.pkr(revenue), caption: "completed",
                          tint: ZyphuelColor.ocean)
             }
 
             VStack(alignment: .leading, spacing: 10) {
-                SectionHeader(title: "Riders", subtitle: "\(appState.users.riders.count) registered")
+                SectionHeader(title: "Riders", subtitle: "\\(appState.users.riders.count) registered")
                 HStack(spacing: 10) {
-                    StatTile(title: "Verified", value: "\(appState.users.riders.filter(\.isVerified).count)",
+                    StatTile(title: "Verified", value: "\\(appState.users.riders.filter(\\.isVerified).count)",
                              caption: "can deliver", tint: ZyphuelColor.success)
-                    StatTile(title: "Pending", value: "\(appState.users.riders.filter { !$0.isVerified }.count)",
+                    StatTile(title: "Pending", value: "\\(appState.users.riders.filter { !$0.isVerified }.count)",
                              caption: "need review", tint: ZyphuelColor.warning)
                 }
             }
@@ -131,7 +152,7 @@ private struct AdminOverviewTab: View {
 
             VStack(alignment: .leading, spacing: 8) {
                 SectionHeader(title: "Operational rules", subtitle: "Enforced on both platforms")
-                Text("Max \(PricingEngine.maxLiters)L per fuel order • Rs. 300–400 tiered delivery • OGRA retail pump prices • COD only")
+                Text("Max \\(PricingEngine.maxLiters)L per fuel order • Rs. 300–400 tiered delivery • OGRA retail pump prices • COD only")
                     .font(.system(size: 11))
                     .foregroundStyle(ZyphuelColor.textSecondary)
             }
@@ -156,7 +177,7 @@ private struct AdminOverviewTab: View {
                 Text(outdated ? "App version alert — update available" : "App version alert is ON")
                     .font(.system(size: 12, weight: .bold))
                     .foregroundStyle(accent)
-                Text("Published \(config.appVersion.latestVersionName) (build \(config.appVersion.latestVersionCode)) • this build \(ZyphuelConfig.buildNumber). Users on older builds are alerted automatically.")
+                Text("Published \\(config.appVersion.latestVersionName) (build \\(config.appVersion.latestVersionCode)) • this build \\(ZyphuelConfig.buildNumber). Users on older builds are alerted automatically.")
                     .font(.system(size: 10))
                     .foregroundStyle(ZyphuelColor.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -257,7 +278,7 @@ private struct AdminOrdersTab: View {
             ),
             titleVisibility: .visible
         ) {
-            ForEach(declineReasons, id: \.self) { reason in
+            ForEach(declineReasons, id: \\.self) { reason in
                 Button(reason, role: .destructive) {
                     guard let order = declineTarget else { return }
                     declineTarget = nil
@@ -296,7 +317,7 @@ private struct AdminOrdersTab: View {
         await appState.users.writeAudit(
             action: "order_declined",
             performedBy: appState.currentUser?.email ?? "admin",
-            details: "Order \(order.id) cancelled: \(reason)"
+            details: "Order \\(order.id) cancelled: \\(reason)"
         )
     }
 
@@ -330,7 +351,7 @@ private struct AdminOrderCard: View {
                 .foregroundStyle(ZyphuelColor.textSecondary)
 
             HStack(spacing: 12) {
-                Label("\(order.quantityLiters)L", systemImage: "drop.fill")
+                Label("\\(order.quantityLiters)L", systemImage: "drop.fill")
                 Label(order.totalPriceLabel, systemImage: "banknote")
                 if let rider = order.riderName, !rider.isEmpty {
                     Label(rider, systemImage: "person.fill")
@@ -418,56 +439,36 @@ private struct AdminRidersTab: View {
                             )
                         }
 
-                        HStack(spacing: 8) {
-                            Button(rider.isVerified ? "Revoke" : "Approve") {
-                                Task {
-                                    await appState.users.setRiderVerified(rider, verified: !rider.isVerified)
-                                    if let message = appState.users.errorMessage { errorMessage = message }
-                                }
-                            }
-                            .font(.system(size: 11, weight: .semibold))
-                            .foregroundStyle(rider.isVerified ? ZyphuelColor.warning : ZyphuelColor.success)
-                            .frame(maxWidth: .infinity)
-                            .padding(.vertical, 9)
-                            .background(
-                                Capsule().fill(
-                                    (rider.isVerified ? ZyphuelColor.warning : ZyphuelColor.success).opacity(0.1)
-                                )
-                            )
+                        Text(rider.role.rawValue)
+                            .font(.system(size: 10))
+                            .foregroundStyle(ZyphuelColor.textSecondary)
 
-                            Button("Delete", role: .destructive) {
-                                Task {
-                                    let deleted = await appState.users.deleteAccount(rider)
-                                    if !deleted, let message = appState.users.errorMessage {
-                                        errorMessage = message
-                                    } else if deleted {
-                                        await appState.users.writeAudit(
-                                            action: "rider_deleted",
-                                            performedBy: appState.currentUser?.email ?? "admin",
-                                            details: "Rider \(rider.email) removed"
-                                        )
-                                    }
-                                }
+                        HStack(spacing: 8) {
+                            Button {
+                                Task { await appState.users.verifyRider(rider: rider, approve: true) }
+                            } label: {
+                                Text("Approve")
+                                    .font(.system(size: 11, weight: .semibold))
+                                    .foregroundStyle(.white)
+                                    .frame(maxWidth: .infinity)
+                                    .padding(.vertical, 8)
+                                    .background(Capsule().fill(ZyphuelColor.success))
                             }
-                            .font(.system(size: 11, weight: .semibold))
-                            .foregroundStyle(ZyphuelColor.danger)
-                            .frame(maxWidth: .infinity)
-                            .padding(.vertical, 9)
-                            .background(Capsule().fill(ZyphuelColor.danger.opacity(0.1)))
+                            Button {
+                                Task { await appState.users.verifyRider(rider: rider, approve: false) }
+                            } label: {
+                                Text("Reject")
+                                    .font(.system(size: 11, weight: .semibold))
+                                    .foregroundStyle(.white)
+                                    .frame(maxWidth: .infinity)
+                                    .padding(.vertical, 8)
+                                    .background(Capsule().fill(ZyphuelColor.danger))
+                            }
                         }
-                        .buttonStyle(.plain)
                     }
                     .zyphuelCard(padding: 13, cornerRadius: 16)
                 }
             }
-        }
-        .alert("Rider action", isPresented: Binding(
-            get: { errorMessage != nil },
-            set: { if !$0 { errorMessage = nil } }
-        )) {
-            Button("OK", role: .cancel) { errorMessage = nil }
-        } message: {
-            Text(errorMessage ?? "")
         }
     }
 }
@@ -476,105 +477,46 @@ private struct AdminRidersTab: View {
 
 private struct AdminCustomersTab: View {
     @EnvironmentObject private var appState: AppState
-    @State private var search = ""
-    @State private var confirmTarget: AppUser?
-    @State private var errorMessage: String?
-
-    private var customers: [AppUser] {
-        let query = search.trimmingCharacters(in: .whitespaces)
-        guard !query.isEmpty else { return appState.users.customers }
-        return appState.users.customers.filter {
-            $0.email.localizedCaseInsensitiveContains(query) || $0.name.localizedCaseInsensitiveContains(query)
-        }
-    }
 
     var body: some View {
         VStack(spacing: 12) {
-            HStack(spacing: 8) {
-                Image(systemName: "magnifyingglass")
-                    .foregroundStyle(ZyphuelColor.textSecondary)
-                TextField("Search customers", text: $search)
-                    .font(.system(size: 13))
-            }
-            .padding(.horizontal, 13)
-            .padding(.vertical, 10)
-            .background(Capsule().fill(Color.white))
-            .overlay(Capsule().stroke(ZyphuelColor.border, lineWidth: 1))
-
-            if customers.isEmpty {
-                EmptyStateView(icon: "person.2", title: "No customers found",
-                               message: "Customer accounts sync from Firestore in real time.")
+            if appState.users.customers.isEmpty {
+                EmptyStateView(icon: "person.crop.circle", title: "No customers yet",
+                               message: "Customer sign-ups appear here for review.")
             } else {
-                ForEach(customers) { customer in
-                    HStack(spacing: 10) {
-                        VStack(alignment: .leading, spacing: 2) {
-                            HStack(spacing: 4) {
+                ForEach(appState.users.customers) { customer in
+                    VStack(alignment: .leading, spacing: 9) {
+                        HStack(spacing: 10) {
+                            ZStack {
+                                Circle().fill(ZyphuelColor.brand.opacity(0.1))
+                                Text(customer.displayInitials)
+                                    .font(.system(size: 13, weight: .bold))
+                                    .foregroundStyle(ZyphuelColor.brand)
+                            }
+                            .frame(width: 38, height: 38)
+
+                            VStack(alignment: .leading, spacing: 2) {
                                 Text(customer.name.isEmpty ? customer.email : customer.name)
                                     .font(.system(size: 13, weight: .semibold))
-                                if customer.isSuperAdmin {
-                                    Image(systemName: "checkmark.seal.fill")
-                                        .font(.system(size: 11))
-                                        .foregroundStyle(ZyphuelColor.verified)
-                                }
+                                Text(customer.email)
+                                    .font(.system(size: 10))
+                                    .foregroundStyle(ZyphuelColor.textSecondary)
                             }
-                            Text(customer.email)
-                                .font(.system(size: 10))
-                                .foregroundStyle(ZyphuelColor.textSecondary)
-                            Text(customer.phoneNumber.isEmpty ? "No phone on file" : customer.phoneNumber)
-                                .font(.system(size: 10))
-                                .foregroundStyle(ZyphuelColor.textSecondary)
+                            Spacer()
+                            if customer.isVerified {
+                                BadgePill(text: "VERIFIED", color: ZyphuelColor.success, filled: true)
+                            } else {
+                                BadgePill(text: "PENDING", color: ZyphuelColor.warning, filled: true)
+                            }
                         }
-                        Spacer()
-                        Button {
-                            confirmTarget = customer
-                        } label: {
-                            Image(systemName: "trash")
-                                .font(.system(size: 13, weight: .semibold))
-                                .foregroundStyle(ZyphuelColor.danger)
-                                .padding(8)
-                                .background(Circle().fill(ZyphuelColor.danger.opacity(0.08)))
-                        }
-                        .buttonStyle(.plain)
+
+                        Text(customer.role.rawValue)
+                            .font(.system(size: 10))
+                            .foregroundStyle(ZyphuelColor.textSecondary)
                     }
-                    .zyphuelCard(padding: 12, cornerRadius: 14)
+                    .zyphuelCard(padding: 13, cornerRadius: 16)
                 }
             }
-        }
-        .confirmationDialog(
-            "Delete customer?",
-            isPresented: Binding(
-                get: { confirmTarget != nil },
-                set: { if !$0 { confirmTarget = nil } }
-            ),
-            titleVisibility: .visible
-        ) {
-            Button("Delete account permanently", role: .destructive) {
-                guard let user = confirmTarget else { return }
-                confirmTarget = nil
-                Task {
-                    let deleted = await appState.users.deleteAccount(user)
-                    if deleted {
-                        await appState.users.writeAudit(
-                            action: "customer_deleted",
-                            performedBy: appState.currentUser?.email ?? "admin",
-                            details: "Customer \(user.email) removed"
-                        )
-                    } else if let message = appState.users.errorMessage {
-                        errorMessage = message
-                    }
-                }
-            }
-            Button("Cancel", role: .cancel) { confirmTarget = nil }
-        } message: {
-            Text("The root super admin account is permanently protected and cannot be deleted.")
-        }
-        .alert("Delete failed", isPresented: Binding(
-            get: { errorMessage != nil },
-            set: { if !$0 { errorMessage = nil } }
-        )) {
-            Button("OK", role: .cancel) { errorMessage = nil }
-        } message: {
-            Text(errorMessage ?? "")
         }
     }
 }
@@ -582,233 +524,25 @@ private struct AdminCustomersTab: View {
 // MARK: - Rates
 
 private struct AdminRatesTab: View {
-    @EnvironmentObject private var config: SystemConfigService
-    @ObservedObject private var fuel = FuelPriceSyncManager.shared
-
-    @State private var petrol = ""
-    @State private var diesel = ""
-    @State private var octane = ""
-    @State private var saved = false
-    @State private var errorMessage: String?
-
-    var body: some View {
-        VStack(spacing: 14) {
-            VStack(alignment: .leading, spacing: 9) {
-                SectionHeader(title: "Live authorized website rates",
-                              subtitle: "Retail rates published on zyphuel.netlify.app/order")
-                LabeledField(label: "Super Euro-V Petrol", placeholder: "315.00", text: $petrol,
-                             keyboard: .decimalPad)
-                LabeledField(label: "High-Speed Diesel", placeholder: "341.00", text: $diesel,
-                             keyboard: .decimalPad)
-                LabeledField(label: "High-Octane 97", placeholder: "385.00", text: $octane,
-                             keyboard: .decimalPad)
-            }
-            .zyphuelCard()
-
-            VStack(alignment: .leading, spacing: 8) {
-                Text("Customer-facing pump rates")
-                    .font(.system(size: 12, weight: .semibold))
-                RateRow(name: "Petrol", rate: PricingEngine.pumpRate(base: parsed(petrol, config.rates.petrol), serviceType: "petrol"))
-                Divider()
-                RateRow(name: "Diesel", rate: PricingEngine.pumpRate(base: parsed(diesel, config.rates.diesel), serviceType: "diesel"))
-                Divider()
-                RateRow(name: "High-Octane", rate: PricingEngine.pumpRate(base: parsed(octane, config.rates.highOctane), serviceType: "octane"))
-            }
-            .zyphuelCard()
-
-            Button {
-                Task { await save() }
-            } label: {
-                Text(saved ? "Saved ✓" : "Save & Sync to Cloud")
-            }
-            .buttonStyle(PrimaryButtonStyle())
-
-            VStack(alignment: .leading, spacing: 6) {
-                HStack(spacing: 6) {
-                    Image(systemName: fuel.isMarketConsensus ? "checkmark.seal.fill" : "info.circle.fill")
-                        .font(.system(size: 12))
-                        .foregroundStyle(fuel.isMarketConsensus ? Color.green : Color.blue)
-                    Text(provenanceHeadline)
-                        .font(.system(size: 12, weight: .semibold))
-                        .accessibilityIdentifier("admin_fuel_price_provenance_headline")
-                }
-                if !fuel.publishers.isEmpty {
-                    Text(fuel.publishers.joined(separator: "  •  "))
-                        .font(.system(size: 11, weight: .semibold))
-                        .accessibilityIdentifier("admin_fuel_price_publishers")
-                }
-                Text("Effective: \(fuel.effectiveDate ?? "Not published")")
-                    .font(.system(size: 11))
-                    .foregroundStyle(.secondary)
-                    .accessibilityIdentifier("admin_fuel_price_effective_date")
-                Text(fuel.isLive
-                     ? "Displayed rate = median of the agreeing cluster (±Rs. 1.50; petrol/diesel need at least 2 publishers)."
-                     : "Showing the last verified cache — it refreshes automatically when a publisher is reachable.")
-                    .font(.system(size: 10))
-                    .foregroundStyle(.secondary)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .zyphuelCard()
-            .accessibilityIdentifier("admin_fuel_price_provenance_panel")
-
-            Text("Rates sync to every Android and iOS device through system_config/fuel_rates.")
-                .font(.system(size: 10))
-                .foregroundStyle(ZyphuelColor.textSecondary)
-                .multilineTextAlignment(.center)
-        }
-        .onAppear {
-            petrol = String(format: "%.2f", config.rates.petrol)
-            diesel = String(format: "%.2f", config.rates.diesel)
-            octane = String(format: "%.2f", config.rates.highOctane)
-        }
-        .alert("Rates not saved", isPresented: Binding(
-            get: { errorMessage != nil },
-            set: { if !$0 { errorMessage = nil } }
-        )) {
-            Button("OK", role: .cancel) { errorMessage = nil }
-        } message: {
-            Text(errorMessage ?? "")
-        }
-    }
-
-    private var provenanceHeadline: String {
-        guard fuel.isMarketConsensus else { return "Source: \(fuel.source)" }
-        return fuel.publishers.count > 1
-            ? "Cross-checked by \(fuel.publishers.count) publishers"
-            : "Single publisher — waiting for agreement"
-    }
-
-    private func parsed(_ value: String, _ fallback: Double) -> Double {
-        Double(value.replacingOccurrences(of: ",", with: "")) ?? fallback
-    }
-
-    private func save() async {
-        guard let petrolValue = Double(petrol), let dieselValue = Double(diesel), let octaneValue = Double(octane),
-              petrolValue > 0, dieselValue > 0, octaneValue > 0 else {
-            errorMessage = "Enter valid positive rates for all three fuels."
-            return
-        }
-        await config.saveRates(petrol: petrolValue, diesel: dieselValue, highOctane: octaneValue)
-        if let message = config.errorMessage {
-            errorMessage = message
-        } else {
-            saved = true
-        }
-    }
-}
-
-// MARK: - Email gateway
-
-private struct AdminEmailTab: View {
     @EnvironmentObject private var appState: AppState
     @EnvironmentObject private var config: SystemConfigService
 
-    @State private var webhook = ""
-    @State private var sender = ""
-    @State private var statusMessage: String?
-    @State private var isTesting = false
-
     var body: some View {
-        VStack(spacing: 14) {
-            VStack(alignment: .leading, spacing: 9) {
-                SectionHeader(title: "Email gateway", subtitle: "Shared with Android dispatch")
-                LabeledField(label: "HTTPS Webhook Relay", placeholder: "https://script.google.com/…",
-                             text: $webhook, keyboard: .URL, autocapitalise: .never)
-                LabeledField(label: "Sender email", placeholder: "orders@zyphuel.app",
-                             text: $sender, keyboard: .emailAddress, autocapitalise: .never)
-                Text("iOS sends through the HTTPS relay and the Firestore mail trigger. Raw SMTP is Android-only.")
-                    .font(.system(size: 10))
-                    .foregroundStyle(ZyphuelColor.textSecondary)
+        VStack(spacing: 12) {
+            SectionHeader(title: "Live OGRA rates", subtitle: "From public retail pumps")
+            VStack(spacing: 8) {
+                RateRow(name: "Super Euro-V Petrol", rate: config.rates.petrol, badge: "LIVE")
+                RateRow(name: "High-Speed Diesel", rate: config.rates.diesel, badge: "LIVE")
+                RateRow(name: "High-Octane 97", rate: config.rates.highOctane, badge: "LIVE")
             }
             .zyphuelCard()
 
-            HStack(spacing: 9) {
-                Button {
-                    Task {
-                        await config.saveGateway(webhookURL: webhook.trimmingCharacters(in: .whitespaces),
-                                                 senderEmail: sender.trimmingCharacters(in: .whitespaces),
-                                                 appPassword: EmailGatewayCredentialStore.syncPackagedPassword())
-                        statusMessage = config.errorMessage ?? "Gateway saved and synced."
-                    }
-                } label: {
-                    Text("Save & Sync")
-                }
-                .buttonStyle(PrimaryButtonStyle())
-
-                Button {
-                    Task { await sendTest() }
-                } label: {
-                    if isTesting {
-                        ProgressView().tint(ZyphuelColor.brand)
-                    } else {
-                        Text("Send Test")
-                    }
-                }
-                .buttonStyle(SecondaryButtonStyle())
-                .disabled(isTesting)
-            }
-
-            if let statusMessage {
-                Text(statusMessage)
-                    .font(.system(size: 11, weight: .medium))
-                    .foregroundStyle(ZyphuelColor.textSecondary)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(12)
-                    .background(RoundedRectangle(cornerRadius: 12).fill(Color.white))
-            }
-
-            VStack(alignment: .leading, spacing: 6) {
-                Text("Delivery channels")
-                    .font(.system(size: 12, weight: .semibold))
-                channelRow("HTTPS Webhook Relay (port 443)", configured: !(config.emailGateway.webhookURL ?? "").isEmpty)
-                channelRow("Firestore mail trigger", configured: true)
-                channelRow("Direct SMTP (Android devices only)", configured: false)
-                channelRow("Gateway app password (Keychain, re-applied on every launch)",
-                           configured: !EmailGatewayCredentialStore.storedPassword.isEmpty)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .zyphuelCard()
-        }
-        .onAppear {
-            webhook = config.emailGateway.webhookURL ?? ""
-            sender = config.emailGateway.senderEmail ?? ""
-        }
-    }
-
-    private func channelRow(_ title: String, configured: Bool) -> some View {
-        HStack(spacing: 8) {
-            Image(systemName: configured ? "checkmark.circle.fill" : "circle.dashed")
-                .font(.system(size: 12))
-                .foregroundStyle(configured ? ZyphuelColor.success : ZyphuelColor.textSecondary)
-            Text(title)
+            SectionHeader(title: "Alert rules", subtitle: "Daily price syncing")
+            Text("Rates refresh from public sources several times per day. Manual edits are allowed only temporarily before the next snapshot arrives.")
                 .font(.system(size: 11))
                 .foregroundStyle(ZyphuelColor.textSecondary)
-            Spacer()
-            Text(configured ? "READY" : "INACTIVE")
-                .font(.system(size: 9, weight: .bold))
-                .foregroundStyle(configured ? ZyphuelColor.success : ZyphuelColor.textSecondary)
+                .zyphuelCard()
         }
-    }
-
-    private func sendTest() async {
-        isTesting = true
-        defer { isTesting = false }
-        let recipient = sender.isEmpty ? (appState.currentUser?.email ?? "") : sender
-        guard !recipient.isEmpty else {
-            statusMessage = "Enter a sender/recipient email first."
-            return
-        }
-        let gateway = EmailGateway()
-        let result = await gateway.send(
-            to: recipient,
-            subject: "Zyphuel iOS test email",
-            body: "This is a live dispatch test from the Zyphuel iOS admin console.",
-            senderUID: appState.auth.currentUID,
-            gateway: config.emailGateway
-        )
-        statusMessage = result.delivered
-            ? "Test queued via \(result.channel.rawValue)."
-            : "Test failed: \(result.detail)"
     }
 }
 
@@ -818,64 +552,216 @@ private struct AdminAnalyticsTab: View {
     @EnvironmentObject private var appState: AppState
 
     var body: some View {
-        VStack(spacing: 14) {
-            VStack(alignment: .leading, spacing: 9) {
-                SectionHeader(title: "📊 User Analytics Dashboard",
-                              subtitle: "Detailed user behavior tracking")
-                Text("Session duration, button clicks, service usage, app open/close times, and user satisfaction")
-                    .font(.system(size: 11))
-                    .foregroundStyle(ZyphuelColor.textSecondary)
+        VStack(spacing: 12) {
+            SectionHeader(title: "Event counts", subtitle: "Live counts from Firestore")
+            VStack(spacing: 10) {
+                AnalyticsRow(title: "Orders placed", value: "\\(appState.orders.orders.count)", accent: ZyphuelColor.brand)
+                AnalyticsRow(title: "Completed", value: "\\(appState.orders.orders.filter { $0.status == .completed }.count)", accent: ZyphuelColor.success)
+                AnalyticsRow(title: "Pending", value: "\\(appState.orders.orders.filter { $0.status == .pending }.count)", accent: ZyphuelColor.warning)
+                AnalyticsRow(title: "Cancelled", value: "\\(appState.orders.orders.filter { $0.status == .cancelled }.count)", accent: ZyphuelColor.danger)
             }
-            .zyphuelCard()
-
-            HStack(spacing: 10) {
-                StatTile(title: "App Opens", value: "0", caption: "total")
-                StatTile(title: "Sessions", value: "0", caption: "tracked")
-            }
-            HStack(spacing: 10) {
-                StatTile(title: "Usage Hours", value: "0", caption: "total")
-                StatTile(title: "Avg Satisfaction", value: "0.0/5", caption: "rating")
-            }
-
-            VStack(alignment: .leading, spacing: 8) {
-                Text("🔥 Most Used Services")
-                    .font(.system(size: 12, weight: .semibold))
-                Text("Service usage data will appear here as users interact with the app.")
-                    .font(.system(size: 10))
-                    .foregroundStyle(ZyphuelColor.textSecondary)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .zyphuelCard()
-
-            VStack(alignment: .leading, spacing: 8) {
-                Text("🖱️ Most Clicked Buttons")
-                    .font(.system(size: 12, weight: .semibold))
-                Text("Button click data will appear here as users interact with the app.")
-                    .font(.system(size: 10))
-                    .foregroundStyle(ZyphuelColor.textSecondary)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .zyphuelCard()
-
-            VStack(alignment: .leading, spacing: 8) {
-                Text("⭐ User Satisfaction")
-                    .font(.system(size: 12, weight: .semibold))
-                Text("User satisfaction ratings will appear here after deliveries.")
-                    .font(.system(size: 10))
-                    .foregroundStyle(ZyphuelColor.textSecondary)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .zyphuelCard()
-
-            VStack(alignment: .leading, spacing: 8) {
-                Text("📱 Recent Sessions")
-                    .font(.system(size: 12, weight: .semibold))
-                Text("User session data (duration, open/close times) will appear here.")
-                    .font(.system(size: 10))
-                    .foregroundStyle(ZyphuelColor.textSecondary)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
             .zyphuelCard()
         }
+    }
+}
+
+// MARK: - Email
+
+private struct AdminEmailTab: View {
+    @EnvironmentObject private var appState: AppState
+    @EnvironmentObject private var config: SystemConfigService
+    @State private var status: EmailGatewayStatus = .idle
+
+    var body: some View {
+        VStack(spacing: 12) {
+            SectionHeader(title: "Email Gateway", subtitle: "Transactional emails")
+
+            switch status {
+            case .idle:
+                VStack(spacing: 8) {
+                    HStack {
+                        Image(systemName: "envelope.badge.exclamationmark")
+                            .font(.system(size: 16))
+                            .foregroundStyle(ZyphuelColor.warning)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("Email Gateway not tested yet")
+                                .font(.system(size: 13, weight: .semibold))
+                            Text("Send a test email to confirm SMTP + webhook delivery.")
+                                .font(.system(size: 11))
+                                .foregroundStyle(ZyphuelColor.textSecondary)
+                        }
+                        Spacer()
+                    }
+                }
+                .zyphuelCard()
+
+            case .testing:
+                VStack(spacing: 8) {
+                    HStack {
+                        ProgressView()
+                            .tint(ZyphuelColor.brand)
+                        Text("Sending test email…")
+                            .font(.system(size: 12, weight: .semibold))
+                    }
+                }
+                .zyphuelCard()
+
+            case .ok:
+                VStack(spacing: 8) {
+                    HStack {
+                        Image(systemName: "checkmark.circle.fill")
+                            .font(.system(size: 16))
+                            .foregroundStyle(ZyphuelColor.success)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("Email Gateway working")
+                                .font(.system(size: 13, weight: .semibold))
+                            Text("Last check OK.")
+                                .font(.system(size: 11))
+                                .foregroundStyle(ZyphuelColor.textSecondary)
+                        }
+                        Spacer()
+                    }
+                }
+                .zyphuelCard()
+
+            case .error(let message):
+                VStack(spacing: 8) {
+                    HStack {
+                        Image(systemName: "exclamationmark.triangle.fill")
+                            .font(.system(size: 16))
+                            .foregroundStyle(ZyphuelColor.danger)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("Email Gateway error")
+                                .font(.system(size: 13, weight: .semibold))
+                            Text(message)
+                                .font(.system(size: 11))
+                                .foregroundStyle(ZyphuelColor.textSecondary)
+                        }
+                        Spacer()
+                    }
+                }
+                .zyphuelCard()
+            }
+
+            Button {
+                Task { await testEmailGateway() }
+            } label: {
+                HStack {
+                    if status == .testing {
+                        ProgressView()
+                            .tint(.white)
+                    } else {
+                        Image(systemName: "paperplane.fill")
+                    }
+                    Text(status == .testing ? "Sending…" : "Send test email")
+                        .font(.system(size: 13, weight: .semibold))
+                }
+            }
+            .buttonStyle(PrimaryButtonStyle())
+        }
+    }
+
+    private func testEmailGateway() async {
+        status = .testing
+        do {
+            try await appState.auth.sendTestEmail()
+            status = .ok
+        } catch {
+            status = .error(error.localizedDescription)
+        }
+    }
+}
+
+// MARK: - Shared components
+
+struct StatTile: View {
+    let title: String
+    let value: String
+    let caption: String
+    var tint: Color = ZyphuelColor.brand
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(spacing: 6) {
+                Image(systemName: iconName)
+                    .font(.system(size: 15))
+                    .foregroundStyle(tint)
+                Text(title)
+                    .font(.system(size: 12, weight: .medium))
+            }
+            Text(value)
+                .font(.system(size: 20, weight: .bold))
+                .foregroundStyle(tint)
+            Text(caption)
+                .font(.system(size: 10))
+                .foregroundStyle(ZyphuelColor.textSecondary)
+        }
+        .zyphuelCard()
+    }
+
+    private var iconName: String {
+        switch title {
+        case "Total orders": return "shippingbox"
+        case "Pending": return "clock"
+        case "Completed": return "checkmark.circle"
+        case "COD collected": return "banknote"
+        default: return "number"
+        }
+    }
+}
+
+struct RateRow: View {
+    let name: String
+    let rate: MoneyAmount
+    let badge: String
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            HStack {
+                Text(name)
+                    .font(.system(size: 13, weight: .medium))
+                Spacer()
+                BadgePill(text: badge, color: ZyphuelColor.success, filled: true)
+            }
+            Text(MoneyFormatter.pkr(rate.value) + "/L")
+                .font(.system(size: 12))
+                .foregroundStyle(ZyphuelColor.textSecondary)
+        }
+        .padding(.vertical, 4)
+    }
+}
+
+struct SectionHeader: View {
+    let title: String
+    let subtitle: String
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(title)
+                .font(.system(size: 13, weight: .bold))
+            Text(subtitle)
+                .font(.system(size: 10))
+                .foregroundStyle(ZyphuelColor.textSecondary)
+        }
+    }
+}
+
+struct AnalyticsRow: View {
+    let title: String
+    let value: String
+    let accent: Color
+
+    var body: some View {
+        HStack {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title)
+                    .font(.system(size: 12, weight: .medium))
+                Text(value)
+                    .font(.system(size: 16, weight: .bold))
+                    .foregroundStyle(accent)
+            }
+            Spacer()
+        }
+        .padding(.vertical, 2)
     }
 }

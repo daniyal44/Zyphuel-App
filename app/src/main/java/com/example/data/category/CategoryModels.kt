@@ -137,7 +137,7 @@ object CategoryCatalogSeed {
                     Subcategory("diesel_generator", "fuel_energy", "Generator Diesel", "Backup Euro-V diesel delivery for home and commercial generators • Max 15L", "DIESEL", true, 336.00, "L", "Scheduled Dispatch", requiresVehicle = false, badgeText = "CURRENT LIVE")
                 )
             ),
-
-
-
+        )
+    }
+}
 
