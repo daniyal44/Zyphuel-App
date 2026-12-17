@@ -3,7 +3,7 @@
 > **This file is the project CHANGELOG.** Each entry lists version, release date (Asia/Karachi),
 > added/changed/fixed/security sections, database migration notes and known issues.
 
-## Version 2.6.4.0.0.424 (Build 260400424) — <font color="#10b981"><b>2026-12-08 PKT</b></font>
+## Version 2.6.4.0.0.425 (Build 260400425) — <font color="#10b981"><b>2026-12-08 PKT</b></font>
 
 ### Admin price provenance — which publishers agreed, and when (2026-12-08)
 
