@@ -1,0 +1,111 @@
+# Zyphuel — On-Demand Fuel Delivery (Lahore, Pakistan)
+
+<p><b>Version 2.6.4.0.0.423 (Build 260400423)</b></p>
+
+![App Version v2.6.4.0.0.423](alt="App Version v2.6.4.0.0.423" https://img.shields.io/badge/App%20Version-v2.6.4.0.0.423%20(Build%20260400423)-green)
+
+Zyphuel is an on-demand mobile fuel delivery service operating in Lahore, Pakistan. It supplies Euro-V Super Petrol, High-Octane 97, commercial generator Diesel, LPG cylinders, and clean water refills directly to homes, construction sites, and corporate fleet yards.
+
+## Platforms
+
+| Platform | Technology | Fuel Price Fetch |
+|----------|------------|------------------|
+| **Android** | Kotlin + Jetpack Compose + MVVM | `AuthorizedFuelPriceService.kt` fetches from `https://zyphuel.netlify.app/order` |
+| **iOS** | Swift + SwiftUI | `FuelPriceService.swift` + `FuelPriceSyncManager.swift` fetch from `https://zyphuel.netlify.app/order` |
+
+## Fuel Price Fetching — Permanent Integration (Both Platforms)
+
+The authorized Zyphuel website is the permanent fuel price source on both Android and iOS:
+
+**Source URL:** `https://zyphuel.netlify.app/order` (permanent integration)
+
+**Secondary JSON source:** `https://zyphuel.netlify.app/fuelPricesLive.json`
+
+The app does not add any extra markup on top of the website's rates. The website already publishes final retail prices that include the Rs. 5.00/L pump margin, so a customer sees the same fuel cost on the app and on `zyphuel.netlify.app/order`. Parity is enforced with `pumpRateMarkup = 0.00` on both platforms:
+
+| Constant | Android | iOS |
+|----------|---------|-----|
+| `PUMP_RATE_MARKUP` / `pumpRateMarkup` | `0.00` (`FeeConstants.kt`) | `0.00` (`PricingEngine.swift`) |
+| `WEBSITE_PUMP_MARKUP` / `websitePumpMarkup` | `5.00` (documented only) | `5.00` (documented only) |
+
+**Final_Price = Verified_Base_Price** (no app-side markup added). This prevents double-charging the Rs. 5.00/L margin.
+
+### Sync Behavior
+
+- Prices are fetched from the website JSON and kept in sync with the website's live rates.
+- Both platforms use the same final retail rate, so the app price always matches the website price.
+- When the website rate changes, both platforms reflect that change (no separate iOS/Android markup step).
+
+## Live Rates (as fetched from the website, 2026-12-17)
+
+- **Petrol (Super Euro-V):** Rs. 311.00/L
+- **High-Speed Diesel:** Rs. 331.00/L
+- **High-Octane 97 (RON 97):** Rs. 345.00/L
+- **LPG:** Rs. 450.00/Kg (not currently orderable in-app)
+
+These are the current live website rates. The app seed catalog defaults are Petrol Rs. 315.00, Diesel Rs. 331.00, High-Octane Rs. 341.00 / Rs. 345.00 at parity with the website once the sync runs.
+
+## Delivery Fees (Volume-Based)
+
+| Liters | Delivery Fee |
+|--------|--------------|
+| 5L     | Rs. 300      |
+| 10L    | Rs. 300      |
+| 15L    | Rs. 400      |
+
+Tiered fee per `PricingEngine.fuelTiers` (iOS) / `FeeConstants.kt` (Android): Rs. 300 at 5–10L, Rs. 341 at 13L, Rs. 380 at 14L, Rs. 400 at 15L. App markup is `0.00`: the customer price equals the website final retail rate plus the volume delivery fee, with no extra Rs. 5.00/L charged in the app.
+
+## Categories (public catalog)
+
+The public app catalog keeps only these orderable fuel categories:
+
+- Petrol (Super Euro-V Petrol)
+- Diesel (High-Speed Euro-V Diesel + Generator Diesel)
+- High-Octane 97 (RON 97)
+
+Fleet & Business and Withdrawal Requests have been permanently removed from the active public catalog on both Android and iOS.
+
+## Mandatory Security Update
+
+The "mandatory security update" setting is **ON by default** on both platforms:
+
+- **iOS:** `AppVersionInfo.mandatory` placeholder defaults to `true`; the Firestore `mandatory` field fallback is `true`.
+- **Android:** the `latest_force_update` shared preference defaults to `true`; the admin force-update switch defaults to ON; devices running an older version than the published one always show the non-dismissible security update banner.
+
+## Admin Dashboard
+
+The admin dashboard keeps only the live operational categories needed for day-to-day operations: **Petrol**, **Diesel**, and **High-Octane** for fuel rates and order analytics. Removed categories (Fleet & Business, Withdrawal Requests) are not available in the admin UI anymore.
+
+## Project Context Files
+
+## Key Features (v2.6.4.0.0.423 Latest)
+
+This release pins the authorized Zyphuel website as the permanent fuel price source, removes Fleet & Business and Withdrawal Requests, and turns mandatory security updates ON by default.
+
+## Website
+
+- **Live site:** [`https://zyphuel.netlify.app/`](https://zyphuel.netlify.app/)
+- **Order page (permanent fuel price source):** [`https://zyphuel.netlify.app/order`](https://zyphuel.netlify.app/order)
+- **Download app:** [`https://zyphuel.netlify.app/download/`](https://zyphuel.netlify.app/download/)
+
+
+| # | File | What It Locks Down |
+|---|------|---------------------|
+| 1 | `architecture.md` | Android Jetpack Compose + MVVM solution design, StateFlow reactive pipelines, APIs, and dependencies |
+| 8 | `FEATURES_DOCUMENTATION.md` | component specifications (v2.6.4.0.0.423) |
+| 2 | `phases.md` | Zyphuel development phases from MVP to Phase 4 Petrol Pump Rate Engine |
+| 3 | `database.md` | Room SQLite schema (`users`, `orders`, `audit_logs`, `notifications`, `marked_locations`, `vehicles`) |
+| 4 | `prompts.md` | Google Gemini 2.0 Flash Grounding Prompts, AI Assistant system and task prompts |
+| 5 | `security.md` | AES-256 GCM encrypted storage, Biometrics, Root/Frida detection, OGRA compliance & Play Store Data Safety |
+| 6 | `error-handling.md` | SecurityErrorFormatter, ValidationResult, AppError hierarchy, and UI notification contracts |
+| 7 | `generator-prompt.md` | Base template prompt for generating project context files |
+
+## The Golden Rule
+
+When any AI proposes something that contradicts these specifications, the **context files win** — update the code to maintain consistency with the verified Zyphuel architecture.
+
+## Website
+
+- **Live site:** [`https://zyphuel.netlify.app/`](https://zyphuel.netlify.app/)
+- **Order page (permanent fuel price source):** [`https://zyphuel.netlify.app/order`](https://zyphuel.netlify.app/order)
+- **Download app:** [`https://zyphuel.netlify.app/download/`](https://zyphuel.netlify.app/download/)

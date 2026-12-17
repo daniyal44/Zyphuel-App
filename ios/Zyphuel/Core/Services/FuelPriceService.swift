@@ -378,6 +378,7 @@ actor FuelPriceService {
     private let verifiedDieselPrice = 341.0
     private let verifiedHighOctanePrice = 385.0
     private let websiteMarkup = 5.0
+    private let pumpRateMarkup = 0.0
 
     // MARK: - Public API
 
@@ -454,8 +455,9 @@ actor FuelPriceService {
         )
     }
 
-    /// Reads the website's published JSON base rates and applies the website's
-    /// Rs. 5.00/L markup once. Returns nil on any failure.
+    /// Reads the website's published JSON base rates. The website applies its own
+    /// Rs. 5.00/L markup server-side, so the app does not add any markup. Returns
+    /// nil on any failure.
     private func fetchLiveJsonPrices() async -> FuelPriceFetchResult? {
         var request = URLRequest(url: Self.liveJsonUrl)
         request.setValue("Mozilla/5.0 (Zyphuel iOS Official)", forHTTPHeaderField: "User-Agent")
@@ -473,8 +475,8 @@ actor FuelPriceService {
                 return nil
             }
 
-            // Base prices only - Rs. 5.00/L markup added exactly once downstream
-            // by PricingEngine.pumpRateMarkup to produce the final customer price.
+            // The website applies its own Rs. 5.00/L markup server-side.
+            // App-side pumpRateMarkup is 0.00 — final prices shown as-is.
             guard petrolBase >= 150, petrolBase <= 600,
                   dieselBase >= 150, dieselBase <= 600,
                   octaneBase >= 150, octaneBase <= 600 else {

@@ -31,8 +31,7 @@ enum class CategoryServiceType(val label: String) {
     DOORSTEP_WORKSHOP("Doorstep & Workshop"),
     EMERGENCY_ROADSIDE("24/7 Emergency Roadside"),
     SCHEDULED_APPOINTMENT("Scheduled Appointment"),
-    FLEET_B2B("Fleet & Enterprise"),
-    WITHDRAWAL("Withdrawal Requests")
+    FLEET_B2B("Fleet & Enterprise")
 }
 
 /**
@@ -141,56 +140,4 @@ object CategoryCatalogSeed {
 
 
 
-            // 9. FLEET & BUSINESS
-            Category(
-                id = "fleet_business",
-                name = "Fleet & Business",
-                shortDescription = "Bulk fuel, recurring corporate delivery & fleet tracking",
-                iconName = "Business",
-                isActive = true,
-                sortOrder = 9,
-                availabilityStatus = CategoryAvailability.AVAILABLE,
-                serviceType = CategoryServiceType.FLEET_B2B,
-                supportedVehicleTypes = listOf(VehicleType.CAR, VehicleType.VAN, VehicleType.COMMERCIAL),
-                locationCoverage = listOf("Lahore Industrial Zones", "Sundar", "Kot Lakhpat", "Commercial Plazas"),
-                estimatedResponseTime = "Scheduled / Priority",
-                pricingConfig = PricingConfig(deliveryFee = 0.0, unitLabel = "B2B"),
-                backendServiceMapping = "fleet_b2b_v1",
-                subcategories = listOf(
-                    Subcategory("fleet_fuel_delivery", "fleet_business", "Fleet Fuel Delivery", "On-site bowser fueling directly into company fleet parking lots", "FUELING", true, 317.00, "L", "Scheduled"),
-                    Subcategory("fleet_bulk_diesel", "fleet_business", "Bulk Diesel", "Industrial grade 500L+ high-speed diesel delivery for logistics hubs", "FUELING", true, 336.00, "L", "Scheduled"),
-                    Subcategory("fleet_generator_fuel", "fleet_business", "Generator Fuel", "Scheduled automated refueling contracts for towers & plazas", "FUELING", true, 350.00, "L", "Contract"),
-                    Subcategory("fleet_corp_service", "fleet_business", "Corporate Vehicle Service", "Routine on-site maintenance packages for company employee cars", "MAINTENANCE", true, 3500.0, "Vehicle", "Custom"),
-                    Subcategory("fleet_maintenance", "fleet_business", "Fleet Maintenance", "Contractual quarterly fleet inspections & brake/oil overhauls", "MAINTENANCE", true, 15000.0, "Package", "Scheduled"),
-                    Subcategory("fleet_recurring", "fleet_business", "Recurring Fuel Orders", "Automated weekly / monthly recurring scheduled delivery runs", "AUTOMATION", true, 0.0, "Plan", "Recurring"),
-                    Subcategory("fleet_business_account", "fleet_business", "Business Account", "Corporate credit line, multi-tier billing & dedicated account manager", "ACCOUNT", true, 0.0, "Registration", "Instant", requiresVehicle = false),
-                    Subcategory("fleet_monthly_billing", "fleet_business", "Monthly Billing", "Consolidated 30-day corporate invoicing with tax documentation", "BILLING", true, 0.0, "Invoice", "Monthly", requiresVehicle = false),
-                    Subcategory("fleet_tracking", "fleet_business", "Fleet Tracking", "Real-time dispatch telemetry dashboard for business logistics teams", "PORTAL", true, 0.0, "Access", "Live", requiresVehicle = false),
-                    Subcategory("fleet_multi_vehicle", "fleet_business", "Multiple Vehicle Management", "Centralized portal to register and manage 100+ company vehicles", "MANAGEMENT", true, 0.0, "Portal", "Instant", requiresVehicle = false)
-                )
-            ),
 
-            // 10. WITHDRAWAL REQUESTS
-            Category(
-                id = "withdrawal_requests",
-                name = "Withdrawal Requests",
-                shortDescription = "Manage fuel withdrawal requests and refunds",
-                iconName = "CashWithdrawal",
-                isActive = true,
-                sortOrder = 10,
-                availabilityStatus = CategoryAvailability.AVAILABLE,
-                serviceType = CategoryServiceType.WITHDRAWAL,
-                supportedVehicleTypes = listOf(),
-                locationCoverage = listOf(),
-                estimatedResponseTime = "Processed within 24 hours",
-                pricingConfig = PricingConfig(deliveryFee = 0.0, isDynamicFuelRate = false, unitLabel = ""),
-                backendServiceMapping = "withdrawal_v1",
-                subcategories = listOf(
-                    Subcategory("withdrawal_request", "withdrawal_requests", "Submit Withdrawal Request", "Request fuel withdrawal refund or cancellation", "WITHDRAWAL", true, 0.0, "Request", "Instant", requiresVehicle = false),
-                    Subcategory("withdrawal_history", "withdrawal_requests", "Withdrawal History", "View past withdrawal requests and status", "HISTORY", true, 0.0, "Request", "Live", requiresVehicle = false),
-                    Subcategory("withdrawal_refund", "withdrawal_requests", "Refund Processing", "Process approved withdrawal refunds", "REFUND", true, 0.0, "Refund", "Scheduled", requiresVehicle = false)
-                )
-            )
-        )
-    }
-}

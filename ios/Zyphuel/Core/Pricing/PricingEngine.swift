@@ -5,11 +5,13 @@ import Foundation
 enum PricingEngine {
 
     static let maxLiters = 15
-    /// Rs. 5.00/L pump retail margin applied exactly once to the verified base
-    /// price to produce the final customer price. Matches FeeConstants.kt.
-    /// Final_Price = Verified_Base_Price + Pump_Markup_Rate.
-    /// Example: Petrol Rs.315.00 base + Rs.5.00 markup = Rs.320.00 final.
-    static let pumpRateMarkup = 5.00
+    /// App-side markup is 0.00 because the authorized website's final prices already
+    /// include Rs. 5.00/L. The website's Rs. 5.00/L margin is tracked separately as
+    /// websitePumpMarkup for display in notifications and receipts.
+    /// Matches FeeConstants.kt (PUMP_RATE_MARKUP = 0.00).
+    /// Final_Price = Verified_Base_Price (no app markup added).
+    /// Example: Petrol Rs.315.00 base = Rs.315.00 final customer price.
+    static let pumpRateMarkup = 0.00
 
     /// Markup already included in the authorized website's final prices.
     static let websitePumpMarkup = 5.00
@@ -61,6 +63,10 @@ enum PricingEngine {
     }
 
     static func pumpRate(base: Double, serviceType: String?) -> Double {
+        /// The authorized website publishes final retail rates that already include
+        /// the Rs. 5.00/L margin, so no second markup is applied.
+        /// pumpRateMarkup is 0.00; this function keeps the same signature as Android
+        /// FeeConstants.getPumpRate() for parity.
         isPumpRateApplicable(serviceType: serviceType) ? base + pumpRateMarkup : base
     }
 
@@ -87,7 +93,7 @@ enum PricingEngine {
     }
 
     /// Validates and prices a fuel order. `baseRate` is the authorized website
-    /// rate; the customer unit price adds the Rs. 5.00/L markup.
+    /// rate (final retail price, Rs. 5.00/L margin already included).
     static func price(
         baseRate: Double,
         liters: Int,

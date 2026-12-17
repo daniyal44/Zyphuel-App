@@ -331,7 +331,7 @@ struct CustomerHomeView: View {
             Button {
                 withAnimation(.easeInOut(duration: 0.2)) { showAllCategories.toggle() }
             } label: {
-                Text(showAllCategories ? "Show Featured Only ▴" : "View All 10 Categories (+3 More: EV, Lubricants, Fleet) ▾")
+                Text(showAllCategories ? "Show Featured Only ▴" : "View All Categories ▾")
                     .font(.system(size: 12, weight: .semibold))
                     .foregroundStyle(ZyphuelColor.brand)
             }
