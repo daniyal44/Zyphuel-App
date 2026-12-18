@@ -1,21 +1,20 @@
 package com.example.ui
 
-import androidx.compose.foundation.layout.Box
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Hide
-import androidx.compose.material.icons.filled.Visibility
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedButtonDefaults
+import androidx.compose.runtime.Composable
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 
 object AndroidComposables {
-    @JvmStatic
-    @androidx.compose.runtime.Composable
-    fun hideIcon() = Icons.Filled.Hide
+    @Composable
+    fun defaultModifier(): Modifier = Modifier
 
-    @JvmStatic
-    @androidx.compose.runtime.Composable
-    fun visibilityIcon() = Icons.Filled.Visibility
+    @Composable
+    fun defaultOutlinedButtonColors(
+        containerColor: androidx.compose.ui.graphics.Color,
+        contentColor: androidx.compose.ui.graphics.Color
+    ): androidx.compose.material3.ButtonColors = ButtonDefaults.outlinedButtonColors(
+        containerColor = containerColor,
+        contentColor = contentColor
+    )
 }
-

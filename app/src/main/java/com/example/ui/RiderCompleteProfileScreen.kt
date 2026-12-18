@@ -6,13 +6,8 @@ import com.example.ui.MainViewModel
 @Composable
 fun RiderCompleteProfileScreen(
     viewModel: MainViewModel,
-    isRider: Boolean,
+    isRider: Boolean = false,
     onProfileComplete: () -> Unit = {}
 ) {
     androidx.compose.material3.Text("RiderCompleteProfileScreen stub")
-}
-
-@Composable
-fun RiderCompleteProfileScreen(isRider: Boolean) {
-    RiderCompleteProfileScreen(viewModel = MainViewModel(android.app.Application::class.java.cast(android.app.Activity::class.java.cast(null).application)), isRider = isRider)
 }

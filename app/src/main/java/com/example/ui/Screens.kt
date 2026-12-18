@@ -67,7 +67,7 @@ fun AdminDashboardScreen(viewModel: MainViewModel) {
                 modifier = Modifier.padding(end = 8.dp)
             ) {
                 Icon(
-                    painter = painterResource(id = R.drawable.ic_new_version_download),
+                    painter = painterResource(id = R.drawable.ic_new_version),
                     contentDescription = "New version download",
                     tint = Color.Red
                 )
