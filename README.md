@@ -109,3 +109,38 @@ When any AI proposes something that contradicts these specifications, the **cont
 - **Live site:** [`https://zyphuel.netlify.app/`](https://zyphuel.netlify.app/)
 - **Order page (permanent fuel price source):** [`https://zyphuel.netlify.app/order`](https://zyphuel.netlify.app/order)
 - **Download app:** [`https://zyphuel.netlify.app/download/`](https://zyphuel.netlify.app/download/)
+
+---
+
+## Splash Screen Stub Fix Report (2026-12-18)
+
+### Problem
+The Android app displayed an unwanted "Splash Screen stub" text in the top right corner on app launch, along with a dark blue startup background. The stub came from `SplashScreen.kt` and `PlatformTransitionSplashScreen.kt` Composables that rendered placeholder text, and from the Android system theme `android:Theme.DeviceDefault.NoActionBar` which had a dark default background.
+
+### Root Cause
+1. `MainViewModel` initialized `_currentScreen` to `"splash"`, causing the app to render the `SplashScreen` Composable on launch.
+2. `SplashScreen.kt` displayed `Text("SplashScreen stub")` with no layout modifiers, appearing at top-right.
+3. `PlatformTransitionSplashScreen.kt` displayed `Text("PlatformTransitionSplashScreen stub")` during platform transitions.
+4. `AndroidManifest.xml` used `android:Theme.DeviceDefault.NoActionBar` without a `windowBackground`, showing the system's default dark blue background before Compose rendered.
+5. The navigation `when` block had a `"splash" -> SplashScreen(vm)` case.
+
+### Fix Applied
+1. **AndroidManifest.xml**: Added `android:windowBackground="@color/white"` to the MainActivity theme to replace the dark blue startup background with white.
+2. **MainViewModel.kt**: Changed initial `_currentScreen` from `"splash"` to `"customer_home"` so the app launches directly to the home screen, skipping the splash screen entirely.
+3. **MainActivity.kt**: Removed `"splash" -> SplashScreen(vm)` from the navigation `when` block. Removed the `PlatformTransitionSplashScreen` rendering block.
+4. **SplashScreen.kt**: Emptied the Composable to prevent any stub from rendering.
+5. **PlatformTransitionSplashScreen.kt**: Emptied the Composable to prevent any stub from rendering.
+
+### Files Modified
+- `app/src/main/AndroidManifest.xml`
+- `app/src/main/java/com/example/ui/MainViewModel.kt`
+- `app/src/main/java/com/example/MainActivity.kt`
+- `app/src/main/java/com/example/ui/SplashScreen.kt`
+- `app/src/main/java/com/example/ui/PlatformTransitionSplashScreen.kt`
+
+### Build Verification
+- `./gradlew :app:compileDebugKotlin` completed successfully with exit code 0.
+- No compilation errors after the fix.
+
+### Remaining Issues
+- The 5 reference images (bg_loading.webp, bg_login.webp, bg_admin.webp, ic_new_version.webp, ic_biometric.webp) are present in `res/drawable` but the full background wiring for loading, login, and admin screens is still pending. The ic_new_version and ic_biometric icons are already wired in AdminDashboardScreen and CustomerLoginScreen respectively.

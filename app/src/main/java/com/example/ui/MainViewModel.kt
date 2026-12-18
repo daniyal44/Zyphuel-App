@@ -122,7 +122,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     // Screen Navigation State
-    private val _currentScreen = MutableStateFlow("splash")
+    private val _currentScreen = MutableStateFlow("customer_home")
     val currentScreen: StateFlow<String> = _currentScreen.asStateFlow()
 
     private val _isTransitioningPlatform = MutableStateFlow(false)
