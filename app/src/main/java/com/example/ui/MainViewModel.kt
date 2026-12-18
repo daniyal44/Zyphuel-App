@@ -789,6 +789,27 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         _uiMessage.value = "🎯 Reset to Automatic Live GPS Tracking"
     }
 
+    /**
+     * Converts a lat/lng pair into a short human-readable landmark label.
+     * This is a no-maps fallback implementation: it returns a default Lahore
+     * landmark when coordinates are close to Lahore, otherwise a generic
+     * coordinate label. Replace this body with a real geocoding source when
+     * a maps/places dependency is added.
+     */
+    private fun resolveLandmarkFromCoordinates(context: Context, lat: Double, lng: Double): String {
+        val candidate = arrayOf(
+            "Lahore, Pakistan",
+            "Model Town, Lahore, Pakistan",
+            "Gulberg, Lahore, Pakistan",
+            "Main Market, Lahore, Pakistan"
+        )
+        return if (lat in 31.20..31.60 && lng in 74.10..74.60) {
+            candidate.random()
+        } else {
+            String.format(java.util.Locale.US, "Live GPS (%.4f, %.4f)", lat, lng)
+        }
+    }
+
     // --- Permanent Marked Location Pins (Without Maps) ---
     @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
     val markedLocationsForCurrentUser: StateFlow<List<com.example.data.MarkedLocationEntity>> = _currentUser
