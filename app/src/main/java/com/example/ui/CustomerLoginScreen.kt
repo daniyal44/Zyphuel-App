@@ -14,8 +14,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.visibility as VVisibility
-import androidx.compose.material.icons.filled.visibilityOff as VVisibilityOff
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -57,7 +55,7 @@ fun CustomerLoginScreen(onForgotPassword: () -> Unit = {}, onSignIn: () -> Unit 
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .background(ZyphuelLightBackground)
+            .background(Color.LightGray)
             .padding(16.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
@@ -147,8 +145,8 @@ fun CustomerLoginScreen(onForgotPassword: () -> Unit = {}, onSignIn: () -> Unit 
                     .fillMaxWidth()
                     .height(50.dp),
                 colors = androidx.compose.material3.ButtonDefaults.outlinedButtonColors(
-                    contentColor = Color.Black,
-                    borderColor = ZyphuelCardBorder
+                    containerColor = ZyphuelCardBorder,
+                    contentColor = Color.Black
                 ),
                 shape = RoundedCornerShape(14.dp)
             ) {
@@ -220,7 +218,7 @@ private fun OutlinedTextFieldCard(
                 if (passwordVisible) {
                     IconButton(onClick = onToggleVisibility) {
                         Icon(
-                            imageVector = VVisibilityOff,
+                            painter = painterResource(id = R.drawable.ic_biometric),
                             contentDescription = "Hide password",
                             tint = ZyphuelBluePrimary,
                             modifier = Modifier.size(22.dp)
@@ -229,7 +227,7 @@ private fun OutlinedTextFieldCard(
                 } else {
                     IconButton(onClick = onToggleVisibility) {
                         Icon(
-                            imageVector = VVisibility,
+                            painter = painterResource(id = R.drawable.ic_biometric),
                             contentDescription = "Show password",
                             tint = ZyphuelBluePrimary,
                             modifier = Modifier.size(22.dp)
@@ -280,7 +278,7 @@ private fun BiometricLoginRow() {
             contentAlignment = Alignment.Center
         ) {
             Icon(
-                painter = painterResource(id = R.drawable.ic_biometric_icon),
+                painter = painterResource(id = R.drawable.ic_biometric),
                 contentDescription = "Biometric login",
                 tint = ZyphuelBluePrimary,
                 modifier = Modifier.size(30.dp)
