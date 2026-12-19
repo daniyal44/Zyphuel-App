@@ -122,7 +122,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     // Screen Navigation State
-    private val _currentScreen = MutableStateFlow("customer_home")
+    private val _currentScreen = MutableStateFlow("splash")
     val currentScreen: StateFlow<String> = _currentScreen.asStateFlow()
 
     private val _isTransitioningPlatform = MutableStateFlow(false)
@@ -792,7 +792,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     /**
      * Converts a lat/lng pair into a short human-readable landmark label.
      * This is a no-maps fallback implementation: it returns a default Lahore
-     * landmark when coordinates are close to Lahore, otherwise a generic
+     * landmark when coordinates are close to Lahore, otherwise a generic
      * coordinate label. Replace this body with a real geocoding source when
      * a maps/places dependency is added.
      */

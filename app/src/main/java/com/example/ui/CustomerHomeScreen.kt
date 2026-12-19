@@ -1,9 +1,1 @@
-package com.example.ui
-
-import androidx.compose.runtime.Composable
-import com.example.ui.MainViewModel
-
-@Composable
-fun CustomerHomeScreen(viewModel: MainViewModel) {
-    androidx.compose.material3.Text("CustomerHomeScreen stub")
-}
+// Removed: superseded by the restored implementation in Screens.kt (commit 4b6d7e5).
