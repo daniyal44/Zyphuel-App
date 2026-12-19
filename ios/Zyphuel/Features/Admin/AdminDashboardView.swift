@@ -127,23 +127,23 @@ private struct AdminOverviewTab: View {
             appVersionAlertBanner
 
             HStack(spacing: 10) {
-                StatTile(title: "Total orders", value: "\\(allOrders.count)", caption: "all time")
-                StatTile(title: "Pending", value: "\\(pendingCount)", caption: "awaiting dispatch",
+                StatTile(title: "Total orders", value: "\(allOrders.count)", caption: "all time")
+                StatTile(title: "Pending", value: "\(pendingCount)", caption: "awaiting dispatch",
                          tint: ZyphuelColor.warning)
             }
             HStack(spacing: 10) {
-                StatTile(title: "Completed", value: "\\(allOrders.filter { $0.status == .completed }.count)",
+                StatTile(title: "Completed", value: "\(allOrders.filter { $0.status == .completed }.count)",
                          caption: "delivered", tint: ZyphuelColor.success)
                 StatTile(title: "COD collected", value: MoneyFormatter.pkr(revenue), caption: "completed",
                          tint: ZyphuelColor.ocean)
             }
 
             VStack(alignment: .leading, spacing: 10) {
-                SectionHeader(title: "Riders", subtitle: "\\(appState.users.riders.count) registered")
+                SectionHeader(title: "Riders", subtitle: "\(appState.users.riders.count) registered")
                 HStack(spacing: 10) {
-                    StatTile(title: "Verified", value: "\\(appState.users.riders.filter(\\.isVerified).count)",
+                    StatTile(title: "Verified", value: "\(appState.users.riders.filter(\\.isVerified).count)",
                              caption: "can deliver", tint: ZyphuelColor.success)
-                    StatTile(title: "Pending", value: "\\(appState.users.riders.filter { !$0.isVerified }.count)",
+                    StatTile(title: "Pending", value: "\(appState.users.riders.filter { !$0.isVerified }.count)",
                              caption: "need review", tint: ZyphuelColor.warning)
                 }
             }
@@ -152,7 +152,7 @@ private struct AdminOverviewTab: View {
 
             VStack(alignment: .leading, spacing: 8) {
                 SectionHeader(title: "Operational rules", subtitle: "Enforced on both platforms")
-                Text("Max \\(PricingEngine.maxLiters)L per fuel order • Rs. 300–400 tiered delivery • OGRA retail pump prices • COD only")
+                Text("Max \(PricingEngine.maxLiters)L per fuel order • Rs. 300–400 tiered delivery • OGRA retail pump prices • COD only")
                     .font(.system(size: 11))
                     .foregroundStyle(ZyphuelColor.textSecondary)
             }
@@ -177,7 +177,7 @@ private struct AdminOverviewTab: View {
                 Text(outdated ? "App version alert — update available" : "App version alert is ON")
                     .font(.system(size: 12, weight: .bold))
                     .foregroundStyle(accent)
-                Text("Published \\(config.appVersion.latestVersionName) (build \\(config.appVersion.latestVersionCode)) • this build \\(ZyphuelConfig.buildNumber). Users on older builds are alerted automatically.")
+                Text("Published \(config.appVersion.latestVersionName) (build \(config.appVersion.latestVersionCode)) • this build \(ZyphuelConfig.buildNumber). Users on older builds are alerted automatically.")
                     .font(.system(size: 10))
                     .foregroundStyle(ZyphuelColor.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -317,7 +317,7 @@ private struct AdminOrdersTab: View {
         await appState.users.writeAudit(
             action: "order_declined",
             performedBy: appState.currentUser?.email ?? "admin",
-            details: "Order \\(order.id) cancelled: \\(reason)"
+            details: "Order \(order.id) cancelled: \(reason)"
         )
     }
 
@@ -351,7 +351,7 @@ private struct AdminOrderCard: View {
                 .foregroundStyle(ZyphuelColor.textSecondary)
 
             HStack(spacing: 12) {
-                Label("\\(order.quantityLiters)L", systemImage: "drop.fill")
+                Label("\(order.quantityLiters)L", systemImage: "drop.fill")
                 Label(order.totalPriceLabel, systemImage: "banknote")
                 if let rider = order.riderName, !rider.isEmpty {
                     Label(rider, systemImage: "person.fill")
@@ -555,10 +555,10 @@ private struct AdminAnalyticsTab: View {
         VStack(spacing: 12) {
             SectionHeader(title: "Event counts", subtitle: "Live counts from Firestore")
             VStack(spacing: 10) {
-                AnalyticsRow(title: "Orders placed", value: "\\(appState.orders.orders.count)", accent: ZyphuelColor.brand)
-                AnalyticsRow(title: "Completed", value: "\\(appState.orders.orders.filter { $0.status == .completed }.count)", accent: ZyphuelColor.success)
-                AnalyticsRow(title: "Pending", value: "\\(appState.orders.orders.filter { $0.status == .pending }.count)", accent: ZyphuelColor.warning)
-                AnalyticsRow(title: "Cancelled", value: "\\(appState.orders.orders.filter { $0.status == .cancelled }.count)", accent: ZyphuelColor.danger)
+                AnalyticsRow(title: "Orders placed", value: "\(appState.orders.orders.count)", accent: ZyphuelColor.brand)
+                AnalyticsRow(title: "Completed", value: "\(appState.orders.orders.filter { $0.status == .completed }.count)", accent: ZyphuelColor.success)
+                AnalyticsRow(title: "Pending", value: "\(appState.orders.orders.filter { $0.status == .pending }.count)", accent: ZyphuelColor.warning)
+                AnalyticsRow(title: "Cancelled", value: "\(appState.orders.orders.filter { $0.status == .cancelled }.count)", accent: ZyphuelColor.danger)
             }
             .zyphuelCard()
         }
