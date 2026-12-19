@@ -1,6 +1,6 @@
 # Zyphuel System Architecture
 
-> **Current App Version:** `2.6.4.0.0.433 (Build 260400433)`  
+> **Current App Version:** `2.6.4.0.0.434 (Build 260400434)`  
 > **Last Synchronized:** <font color="#10b981"><b>2026-10-23</b></font>  
 > **Status:** <font color="#10b981"><b>Build Verified (37/38 Tests Passing — 1 Pre-Existing Unrelated Failure)</b></font>
 
