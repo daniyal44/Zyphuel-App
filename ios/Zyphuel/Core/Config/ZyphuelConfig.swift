@@ -8,8 +8,8 @@ enum ZyphuelConfig {
 
     // MARK: Build identity (mirrors build.gradle.kts)
     static let bundleIdentifier = "com.aistudio.zyphuel.appv2"
-    static let marketingVersion = "2.6.4.0.0.437"
-    static let buildNumber = 260400437
+    static let marketingVersion = "2.6.4.0.0.438"
+    static let buildNumber = 260400438
 
     // MARK: Business identity
     static let brandName = "Zyphuel"
