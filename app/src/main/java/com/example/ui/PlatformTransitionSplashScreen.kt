@@ -1,7 +1,1 @@
-/**
- * Platform transition splash screen intentionally removed to prevent stub from appearing.
- * App navigates directly to customer home screen on launch.
- */
-package com.example.ui
-
-// PlatformTransitionSplashScreen intentionally left empty - prevents stub from appearing on app launch
+// Removed: superseded by the restored implementation in Screens.kt (commit 4b6d7e5).
