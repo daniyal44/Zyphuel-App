@@ -1,6 +1,6 @@
 # Zyphuel Security & Play Store Compliance
 
-> **Current App Version:** `2.6.4.0.0.438 (Build 260400438)`  
+> **Current App Version:** `2.6.4.0.0.439 (Build 260400439)`  
 > **Last Synchronized:** <font color="#10b981"><b>2026-10-23</b></font>  
 > **Status:** <font color="#10b981"><b>Build Verified (37/38 Tests Passing — 1 Pre-Existing Unrelated Failure)</b></font>
 
