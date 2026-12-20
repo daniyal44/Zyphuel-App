@@ -1,6 +1,6 @@
 # Zyphuel Application - Admin Panel Documentation (`docs/Admin_panel.md`)
 
-> **Current App Version:** `2.6.4.0.0.440 (Build 260400440)`  
+> **Current App Version:** `2.6.4.0.0.441 (Build 260400441)`  
 > **Last Synchronized:** <font color="#10b981"><b>2026-10-09</b></font>  
 > **Status:** <font color="#10b981"><b>Production Verified (100% Tests Passing)</b></font>
 
