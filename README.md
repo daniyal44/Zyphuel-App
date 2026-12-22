@@ -1,8 +1,8 @@
 # Zyphuel — On-Demand Fuel Delivery (Lahore, Pakistan)
 
-<p><b>Version 2.6.4.0.0.443 (Build 260400443)</b></p>
+<p><b>Version 2.6.4.0.0.444 (Build 260400444)</b></p>
 
-![App Version v2.6.4.0.0.423](alt="App Version v2.6.4.0.0.443" https://img.shields.io/badge/App%20Version-v2.6.4.0.0.443%20(Build%20260400443)-green)
+![App Version v2.6.4.0.0.423](alt="App Version v2.6.4.0.0.444" https://img.shields.io/badge/App%20Version-v2.6.4.0.0.444%20(Build%20260400444)-green)
 
 Zyphuel is an on-demand mobile fuel delivery service operating in Lahore, Pakistan. It supplies Euro-V Super Petrol, High-Octane 97, commercial generator Diesel, LPG cylinders, and clean water refills directly to homes, construction sites, and corporate fleet yards.
 
@@ -78,7 +78,7 @@ The admin dashboard keeps only the live operational categories needed for day-to
 
 ## Project Context Files
 
-## Key Features (v2.6.4.0.0.443 Latest)
+## Key Features (v2.6.4.0.0.444 Latest)
 
 This release pins the authorized Zyphuel website as the permanent fuel price source, removes Fleet & Business and Withdrawal Requests, and turns mandatory security updates ON by default.
 
@@ -92,7 +92,7 @@ This release pins the authorized Zyphuel website as the permanent fuel price sou
 | # | File | What It Locks Down |
 |---|------|---------------------|
 | 1 | `architecture.md` | Android Jetpack Compose + MVVM solution design, StateFlow reactive pipelines, APIs, and dependencies |
-| 8 | `FEATURES_DOCUMENTATION.md` | component specifications (v2.6.4.0.0.443) |
+| 8 | `FEATURES_DOCUMENTATION.md` | component specifications (v2.6.4.0.0.444) |
 | 2 | `phases.md` | Zyphuel development phases from MVP to Phase 4 Petrol Pump Rate Engine |
 | 3 | `database.md` | Room SQLite schema (`users`, `orders`, `audit_logs`, `notifications`, `marked_locations`, `vehicles`) |
 | 4 | `prompts.md` | Google Gemini 2.0 Flash Grounding Prompts, AI Assistant system and task prompts |
