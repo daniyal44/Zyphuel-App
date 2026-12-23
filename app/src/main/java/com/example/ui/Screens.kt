@@ -4647,18 +4647,6 @@ fun CustomerHomeScreen(viewModel: MainViewModel) {
                             }
                         }
                     },
-                    actions = {
-                        val notifications by viewModel.notifications.collectAsState()
-                        var showNotificationsDialog by remember { mutableStateOf(false) }
-
-                        if (showNotificationsDialog) {
-                            NotificationsDialog(
-                                notifications = notifications,
-                                onDismiss = { showNotificationsDialog = false },
-                                onClearAll = { viewModel.clearNotifications() }
-                            )
-                        }
-                    },
                     colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.White),
                     modifier = Modifier.shadow(2.dp)
                 )
