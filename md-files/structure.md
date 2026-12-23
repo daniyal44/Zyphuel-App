@@ -1,6 +1,6 @@
 # Zyphuel Application - Codebase & Architecture Structure (`docs/structure.md`)
 
-**Last Updated:** <font color="#10b981"><b>2026-10-09</b></font> • **Application Version:** <font color="#10b981"><b>2.6.4.0.0.471 (Build 260400471)</b></font>
+**Last Updated:** <font color="#10b981"><b>2026-10-09</b></font> • **Application Version:** <font color="#10b981"><b>2.6.4.0.0.472 (Build 260400472)</b></font>
 
 ---
 
@@ -78,7 +78,7 @@ app/
   - Sat–Sun: <font color="#10b981"><b>10:00 AM – 04:00 PM PKT</b></font>
 - **`FeeConstants.kt`**: Standardizes granular delivery fees:
   - 1..10L: <font color="#10b981"><b>Rs. 300.00</b></font> | 11L: <font color="#10b981"><b>Rs. 320.00</b></font> | 12L: <font color="#10b981"><b>Rs. 340.00</b></font> | 13L: <font color="#10b981"><b>Rs. 341.00</b></font> | 14L: <font color="#10b981"><b>Rs. 380.00</b></font> | 15L (Strict Max Cap): <font color="#10b981"><b>Rs. 400.00</b></font>.
-  - Retail Pump Markup: website `WEBSITE_PUMP_MARKUP = 5.00`; app `PUMP_RATE_MARKUP = 0.00` — final prices 317/336/350 are displayed unchanged.
+  - Retail Pump Markup: website `WEBSITE_PUMP_MARKUP = 5.00` tracks the margin for receipts/admin; app `PUMP_RATE_MARKUP = 5.00` adds Rs. 5.00/L to displayed fuel prices for petrol/diesel/high-octane (317→322, 336→341, 350→355). Final displayed prices include the Rs. 5.00/L markup. No second markup is applied.
 
 ### D. Pure Code-Based Trading-Style Velocity Engine (`scripts/generate_github_graph.js`)
 - Directly evaluates codebase churn (`git log --numstat`), additions, deletions, and classifies each update as Major, Moderate, or Minor Shift.

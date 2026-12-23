@@ -1,6 +1,6 @@
 # Zyphuel Application - Admin Panel Documentation (`docs/Admin_panel.md`)
 
-> **Current App Version:** `2.6.4.0.0.471 (Build 260400471)`  
+> **Current App Version:** `2.6.4.0.0.472 (Build 260400472)`  
 > **Last Synchronized:** <font color="#10b981"><b>2026-10-09</b></font>  
 > **Status:** <font color="#10b981"><b>Production Verified (100% Tests Passing)</b></font>
 
@@ -16,7 +16,7 @@ The Admin Panel serves as the central mission control hub for Zyphuel operations
 ## 2. Key Modules & Administrative Controls
 
 ### A. Centralized Fuel Pricing & OGRA Markup Engine
-- **Base Rate & Markup**: The authorized website applies Rs. 5.00/L (`WEBSITE_PUMP_MARKUP = 5.00`): base 312/331/345 → final **317 / 336 / 350**. App-side `PUMP_RATE_MARKUP = 0.00`; the app displays the website's final prices as-is for:
+- **Base Rate & Markup**: The authorized website applies Rs. 5.00/L (`WEBSITE_PUMP_MARKUP = 5.00`): base 312/331/345 → final **317 / 336 / 350**. App-side `PUMP_RATE_MARKUP = 5.00`; the app adds Rs. 5.00/L to displayed fuel prices for petrol, diesel, and high-octane (e.g., 322/341/355). The Rs. 5.00/L is tracked as `WEBSITE_PUMP_MARKUP` for receipts and admin panel, and is not added twice to the displayed price.
   - Super Euro-V Petrol (317/L)
   - Euro-V Diesel (336/L)
   - High-Octane 97 (350/L)

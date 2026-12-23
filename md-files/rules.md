@@ -54,7 +54,7 @@ Whenever you create, modify, or update any feature, screen, ViewModel method, or
 - **Strict Maximum Volume Cap**: Fuel doorstep mobile delivery is capped at a maximum of **15 Liters** per order. Any order exceeding 15L must be prevented.
 - **Retail Pump Rate Markup**: 
   - Live rates come from five cross-checked publishers (PSO, Shell Pakistan, Attock Petroleum, PetrolRateToday.pk, HamariWeb Finance) via `PakistanFuelPriceSources`; at least two must agree and the cluster median is displayed. Current: **315.00 / 341.00 / 385.00**.
-  - `PUMP_RATE_MARKUP = 0.00`; the fetched rates are already final pump retail prices. Never add Rs. 5.00.
+  - `PUMP_RATE_MARKUP = 5.00`; the app adds Rs. 5.00/L to displayed fuel prices for petrol, diesel, and high-octane. The fetched rates from the website are final retail rates that already include the Rs. 5.00/L margin, so the markup is tracked separately as `WEBSITE_PUMP_MARKUP = 5.00` for receipts and admin panel, and is not added twice to the displayed price.
   - Formula: `finalRate = crossCheckedMarketRate`.
   - Math runs silently in background; only the final pump rate is displayed to the user (no debug/markup labels).
 - **Official Delivery Operating Hours & Order Gate**: 
