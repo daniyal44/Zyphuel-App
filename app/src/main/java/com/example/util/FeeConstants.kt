@@ -34,8 +34,8 @@ object FeeConstants {
  * include Rs. 5.00/L. The website's Rs. 5.00/L margin is tracked separately as
  * WEBSITE_PUMP_MARKUP for display in notifications and receipts.
  * * Final_Price = Verified_Base_Price (no app markup added). * Example: Petrol Rs.315.00 base = Rs.315.00 final customer price. */
-    const val PUMP_RATE_MARKUP = 0.00
-    const val PUMP_RATE_MARKUP_FLOAT = 0.00f
+    const val PUMP_RATE_MARKUP = 5.00
+    const val PUMP_RATE_MARKUP_FLOAT = 5.00f
 
 
     /** Markup already included in the authorized website's final prices. */
