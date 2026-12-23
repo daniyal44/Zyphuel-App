@@ -26,11 +26,11 @@ class FuelPumpPricingTest {
     }
 
     @Test
-    fun `test app markup is zero because website prices already include five rupees`() {
-        assertEquals(0.00, FeeConstants.PUMP_RATE_MARKUP, 0.001)
-        assertEquals(0.00f, FeeConstants.PUMP_RATE_MARKUP_FLOAT, 0.001f)
-        assertEquals(0.00, FeeConstants.PETROL_PUMP_RATE_SURCHARGE, 0.001)
-        assertEquals(0.00f, FeeConstants.PETROL_PUMP_RATE_SURCHARGE_FLOAT, 0.001f)
+    fun `test app markup is five rupees per liter for petrol diesel and high-octane`() {
+        assertEquals(5.00, FeeConstants.PUMP_RATE_MARKUP, 0.001)
+        assertEquals(5.00f, FeeConstants.PUMP_RATE_MARKUP_FLOAT, 0.001f)
+        assertEquals(5.00, FeeConstants.PETROL_PUMP_RATE_SURCHARGE, 0.001)
+        assertEquals(5.00f, FeeConstants.PETROL_PUMP_RATE_SURCHARGE_FLOAT, 0.001f)
         // The website's own markup is tracked separately for display/docs.
         assertEquals(5.00, FeeConstants.WEBSITE_PUMP_MARKUP, 0.001)
         assertEquals(5.00, FeeConstants.PETROL_PUMP_MARKUP, 0.001)
@@ -63,10 +63,10 @@ class FuelPumpPricingTest {
     }
 
     @Test
-    fun `test getPumpRate leaves final website prices unchanged`() {
-        assertEquals(317.00, FeeConstants.getPumpRate(317.00, "Petrol"), 0.001)
-        assertEquals(336.00, FeeConstants.getPumpRate(336.00, "Diesel"), 0.001)
-        assertEquals(350.00, FeeConstants.getPumpRate(350.00, "High-Octane"), 0.001)
+    fun `test getPumpRate adds five rupees per liter to petrol diesel and high-octane`() {
+        assertEquals(322.00, FeeConstants.getPumpRate(317.00, "Petrol"), 0.001)
+        assertEquals(341.00, FeeConstants.getPumpRate(336.00, "Diesel"), 0.001)
+        assertEquals(355.00, FeeConstants.getPumpRate(350.00, "High-Octane"), 0.001)
 
         // Non-fuel services are never marked up.
         assertEquals(258.65, FeeConstants.getPumpRate(258.65, "LPG Gas"), 0.001)
@@ -108,16 +108,16 @@ class FuelPumpPricingTest {
     @Test
     fun `test simulated OrderDialog grand total calculation with final website price`() {
         val finalPetrol = 317.00
-        val pumpPetrol = FeeConstants.getPumpRate(finalPetrol, "Petrol") // 317.00, no app markup
+        val pumpPetrol = FeeConstants.getPumpRate(finalPetrol, "Petrol") // 322.00, with Rs. 5.00/L app markup
         val quantity = 10 // 10 liters
         val deliveryFee = FeeConstants.calculateFuelDeliveryFee(quantity) // 300.0 for 10L
 
-        val itemSubtotal = quantity * pumpPetrol // 3170.00
-        val grandTotal = itemSubtotal + deliveryFee // 3470.00
+        val itemSubtotal = quantity * pumpPetrol // 3220.00
+        val grandTotal = itemSubtotal + deliveryFee // 3520.00
 
-        assertEquals(317.00, pumpPetrol, 0.001)
-        assertEquals(3170.00, itemSubtotal, 0.01)
-        assertEquals(3470.00, grandTotal, 0.01)
+        assertEquals(322.00, pumpPetrol, 0.001)
+        assertEquals(3220.00, itemSubtotal, 0.01)
+        assertEquals(3520.00, grandTotal, 0.01)
     }
 
     @Test
