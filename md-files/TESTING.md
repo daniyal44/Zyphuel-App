@@ -1,7 +1,7 @@
 # 🧪 Zyphuel — Testing & Release Verification
 
 **Last Updated:** <font color="#10b981"><b>2026-10-23 22:48:18 PKT</b></font>
-**App Version:** <font color="#10b981"><b>v2.6.4.0.0.481 (Build 260400481)</b></font>
+**App Version:** <font color="#10b981"><b>v2.6.4.0.0.482 (Build 260400482)</b></font>
 **Last Full Run:** <font color="#10b981"><b>2026-12-08 PKT — 65 tests, 0 failed, 0 skipped</b></font>
 **Document Status:** <font color="#10b981"><b>ACTIVE</b></font>
 
