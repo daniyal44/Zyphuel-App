@@ -1,6 +1,6 @@
 # Findings: Delivery Pricing, Pump Rate Markup, Operating Hours & Trading Graph
 
-> **Current App Version:** `2.6.4.0.0.471 (Build 260400471)`  
+> **Current App Version:** `2.6.4.0.0.472 (Build 260400472)`  
 > **Last Synchronized:** <font color="#10b981"><b>2026-10-23</b></font>  
 > **Status:** <font color="#10b981"><b>Build Verified (37/38 Tests Passing — 1 Pre-Existing Unrelated Failure)</b></font>
 

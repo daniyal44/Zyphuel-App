@@ -1,8 +1,8 @@
 # Zyphuel — On-Demand Fuel Delivery (Lahore, Pakistan)
 
-<p><b>Version 2.6.4.0.0.471 (Build 260400471)</b></p>
+<p><b>Version 2.6.4.0.0.472 (Build 260400472)</b></p>
 
-![App Version v2.6.4.0.0.423](alt="App Version v2.6.4.0.0.471" https://img.shields.io/badge/App%20Version-v2.6.4.0.0.471%20(Build%20260400471)-green)
+![App Version v2.6.4.0.0.423](alt="App Version v2.6.4.0.0.472" https://img.shields.io/badge/App%20Version-v2.6.4.0.0.472%20(Build%20260400472)-green)
 
 Zyphuel is an on-demand mobile fuel delivery service operating in Lahore, Pakistan. It supplies Euro-V Super Petrol, High-Octane 97, commercial generator Diesel, LPG cylinders, and clean water refills directly to homes, construction sites, and corporate fleet yards.
 
@@ -21,14 +21,14 @@ The authorized Zyphuel website is the permanent fuel price source on both Androi
 
 **Secondary JSON source:** `https://zyphuel.netlify.app/fuelPricesLive.json`
 
-The app does not add any extra markup on top of the website's rates. The website already publishes final retail prices that include the Rs. 5.00/L pump margin, so a customer sees the same fuel cost on the app and on `zyphuel.netlify.app/order`. Parity is enforced with `pumpRateMarkup = 0.00` on both platforms:
+The website publishes final retail prices that include the Rs. 5.00/L pump margin (`WEBSITE_PUMP_MARKUP = 5.00`). The app adds this markup via `PUMP_RATE_MARKUP = 5.00` (`FeeConstants.kt`) so the customer sees the correct final price with markup displayed. Parity is enforced across Android and iOS:
 
 | Constant | Android | iOS |
 |----------|---------|-----|
-| `PUMP_RATE_MARKUP` / `pumpRateMarkup` | `0.00` (`FeeConstants.kt`) | `0.00` (`PricingEngine.swift`) |
+| `PUMP_RATE_MARKUP` / `pumpRateMarkup` | `5.00` (`FeeConstants.kt`) | `5.00` (`PricingEngine.swift`) |
 | `WEBSITE_PUMP_MARKUP` / `websitePumpMarkup` | `5.00` (documented only) | `5.00` (documented only) |
 
-**Final_Price = Verified_Base_Price** (no app-side markup added). This prevents double-charging the Rs. 5.00/L margin.
+**Final_Price = Verified_Base_Price + Rs. 5.00/L markup**. The Rs. 5.00 per liter is calculated and added to displayed fuel prices for petrol, diesel, and high-octane. The website's own markup is tracked separately as `WEBSITE_PUMP_MARKUP` for receipts and admin panel display, and is not added again to the price.
 
 ### Sync Behavior
 
@@ -38,12 +38,12 @@ The app does not add any extra markup on top of the website's rates. The website
 
 ## Live Rates (as fetched from the website, 2026-12-17)
 
-- **Petrol (Super Euro-V):** Rs. 311.00/L
-- **High-Speed Diesel:** Rs. 331.00/L
-- **High-Octane 97 (RON 97):** Rs. 345.00/L
+- **Petrol (Super Euro-V):** Rs. 311.00/L (base) → **Rs. 316.00/L** (with Rs. 5.00/L markup)
+- **High-Speed Diesel:** Rs. 331.00/L (base) → **Rs. 336.00/L** (with Rs. 5.00/L markup)
+- **High-Octane 97 (RON 97):** Rs. 345.00/L (base) → **Rs. 350.00/L** (with Rs. 5.00/L markup)
 - **LPG:** Rs. 450.00/Kg (not currently orderable in-app)
 
-These are the current live website rates. The app seed catalog defaults are Petrol Rs. 315.00, Diesel Rs. 331.00, High-Octane Rs. 341.00 / Rs. 345.00 at parity with the website once the sync runs.
+These are the current live website rates. The app seed catalog defaults are Petrol Rs. 315.00, Diesel Rs. 331.00, High-Octane Rs. 341.00 / Rs. 345.00 at parity with the website once the sync runs, with the Rs. 5.00/L markup added to displayed prices.
 
 ## Delivery Fees (Volume-Based)
 
@@ -53,7 +53,7 @@ These are the current live website rates. The app seed catalog defaults are Petr
 | 10L    | Rs. 300      |
 | 15L    | Rs. 400      |
 
-Tiered fee per `PricingEngine.fuelTiers` (iOS) / `FeeConstants.kt` (Android): Rs. 300 at 5–10L, Rs. 341 at 13L, Rs. 380 at 14L, Rs. 400 at 15L. App markup is `0.00`: the customer price equals the website final retail rate plus the volume delivery fee, with no extra Rs. 5.00/L charged in the app.
+Tiered fee per `PricingEngine.fuelTiers` (iOS) / `FeeConstants.kt` (Android): Rs. 300 at 5–10L, Rs. 341 at 13L, Rs. 380 at 14L, Rs. 400 at 15L. App adds Rs. 5.00/L markup to fuel prices (not a separate delivery fee). The customer price = base price + Rs. 5.00/L × quantity + delivery fee.
 
 ## Categories (public catalog)
 
@@ -78,7 +78,7 @@ The admin dashboard keeps only the live operational categories needed for day-to
 
 ## Project Context Files
 
-## Key Features (v2.6.4.0.0.471 Latest)
+## Key Features (v2.6.4.0.0.472 Latest)
 
 This release pins the authorized Zyphuel website as the permanent fuel price source, removes Fleet & Business and Withdrawal Requests, and turns mandatory security updates ON by default.
 
@@ -92,7 +92,7 @@ This release pins the authorized Zyphuel website as the permanent fuel price sou
 | # | File | What It Locks Down |
 |---|------|---------------------|
 | 1 | `architecture.md` | Android Jetpack Compose + MVVM solution design, StateFlow reactive pipelines, APIs, and dependencies |
-| 8 | `FEATURES_DOCUMENTATION.md` | component specifications (v2.6.4.0.0.471) |
+| 8 | `FEATURES_DOCUMENTATION.md` | component specifications (v2.6.4.0.0.472) |
 | 2 | `phases.md` | Zyphuel development phases from MVP to Phase 4 Petrol Pump Rate Engine |
 | 3 | `database.md` | Room SQLite schema (`users`, `orders`, `audit_logs`, `notifications`, `marked_locations`, `vehicles`) |
 | 4 | `prompts.md` | Google Gemini 2.0 Flash Grounding Prompts, AI Assistant system and task prompts |

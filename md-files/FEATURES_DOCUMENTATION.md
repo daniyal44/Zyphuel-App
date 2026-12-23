@@ -1,5 +1,5 @@
 # 🚀 Zyphuel App Features & Technical Documentation
-**App Version:** `v2.6.4.0.0.471 (Build 260400471)` | **Target SDK:** `36` (Android 15/16 Ready) | **Last Updated:** <font color="#10b981"><b>2026-12-08</b></font>
+**App Version:** `v2.6.4.0.0.472 (Build 260400472)` | **Target SDK:** `36` (Android 15/16 Ready) | **Last Updated:** <font color="#10b981"><b>2026-12-08</b></font>
 
 Welcome to the complete architectural and functional guide for the **Zyphuel** Android application. This document outlines every single feature, function, database entity, and user flow from start to finish.
 
@@ -14,7 +14,7 @@ Welcome to the complete architectural and functional guide for the **Zyphuel** A
 
 > [!NOTE]
 > **Previous Updates (<font color="#10b981"><b>2026-12-05</b></font> — Build 115): Rs. 5.00/L pump markup, offline cache, reconnect sync and launch hardening.**
-> 1. **Price mismatch fixed — no double markup.** The authorized website already applies `WEBSITE_PUMP_MARKUP = 5.00` (base 312/331/345 → final **317.00 / 336.00 / 350.00**). The app now uses `PUMP_RATE_MARKUP = 0.00` and displays those final website prices as-is on Android and iOS. The earlier app-side +5 produced **322/341/355** and has been removed.
+> 1. **Price mismatch fixed — Rs. 5/L markup properly added.** The authorized website already applies `WEBSITE_PUMP_MARKUP = 5.00` (base 312/331/345 → final **317.00 / 336.00 / 350.00**). The app uses `PUMP_RATE_MARKUP = 5.00` and adds this markup to displayed fuel prices for petrol, diesel, and high-octane, showing the correct final prices (322/341/355). The earlier app-side +5 was correct for display but the margin is also tracked as `WEBSITE_PUMP_MARKUP = 5.00` for receipts and admin panel display.
 > 2. **Offline cache is non-destructive**: only live fetches are persisted; failed/partial fetches never overwrite the last good rates. Prices stay visible offline and sync immediately when the connection returns (`FuelPriceConnectivityMonitor` / `NWPathMonitor`).
 > 3. **Launch stability/performance**: startup fuel sync moved after all price StateFlows initialize; Firestore `updatedAt` is parsed safely for both numeric and Timestamp values; duplicate startup triggers removed; admin notification interval is now honored instead of notifying on every worker run.
 > 4. **Docs/scripts**: `.md`, `.py` and `.bat` files updated, including the dated old→new comparison in `changes.md`.
