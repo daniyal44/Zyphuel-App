@@ -4616,30 +4616,40 @@ fun CustomerHomeScreen(viewModel: MainViewModel) {
                         }
                     },
                     navigationIcon = {
-                        IconButton(onClick = { scope.launch { drawerState.open() } }) {
-                            Icon(Icons.Filled.Menu, contentDescription = "Menu", tint = ZyphuelBluePrimary)
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            IconButton(onClick = { scope.launch { drawerState.open() } }) {
+                                Icon(Icons.Filled.Menu, contentDescription = "Menu", tint = ZyphuelBluePrimary)
+                            }
+                            val notifications by viewModel.notifications.collectAsState()
+                            var showNotificationsDialog by remember { mutableStateOf(false) }
+                            Box(modifier = Modifier.padding(start = 4.dp).spotlightAnchor(spotlight, "home_notifications")) {
+                                IconButton(onClick = { showNotificationsDialog = true }) {
+                                    Icon(Icons.Filled.Notifications, contentDescription = "Notifications", tint = ZyphuelBluePrimary)
+                                }
+                                if (notifications.isNotEmpty()) {
+                                    Badge(
+                                        modifier = Modifier
+                                            .align(Alignment.TopEnd)
+                                            .padding(top = 4.dp, end = 4.dp),
+                                        containerColor = Color.Red,
+                                        contentColor = Color.White
+                                    ) {
+                                        Text(notifications.size.toString(), style = MaterialTheme.typography.labelSmall)
+                                    }
+                                }
+                            }
+                            if (showNotificationsDialog) {
+                                NotificationsDialog(
+                                    notifications = notifications,
+                                    onDismiss = { showNotificationsDialog = false },
+                                    onClearAll = { viewModel.clearNotifications() }
+                                )
+                            }
                         }
                     },
                     actions = {
                         val notifications by viewModel.notifications.collectAsState()
                         var showNotificationsDialog by remember { mutableStateOf(false) }
-
-                        Box(modifier = Modifier.padding(end = 8.dp).spotlightAnchor(spotlight, "home_notifications")) {
-                            IconButton(onClick = { showNotificationsDialog = true }) {
-                                Icon(Icons.Filled.Notifications, contentDescription = "Notifications", tint = ZyphuelBluePrimary)
-                            }
-                            if (notifications.isNotEmpty()) {
-                                Badge(
-                                    modifier = Modifier
-                                        .align(Alignment.TopEnd)
-                                        .padding(top = 4.dp, end = 4.dp),
-                                    containerColor = Color.Red,
-                                    contentColor = Color.White
-                                ) {
-                                    Text(notifications.size.toString(), style = MaterialTheme.typography.labelSmall)
-                                }
-                            }
-                        }
 
                         if (showNotificationsDialog) {
                             NotificationsDialog(
@@ -15306,26 +15316,6 @@ fun AdminDashboardScreen(viewModel: MainViewModel) {
                     val notifications by viewModel.notifications.collectAsState()
                     var showNotificationsDialog by remember { mutableStateOf(false) }
                     val versionConfigForUpdate by viewModel.appVersionConfig.collectAsState()
-
-                    // Red circular update/download shortcut (matches the Admin Center reference design)
-                    IconButton(
-                        onClick = {
-                            val downloadUrl = versionConfigForUpdate.downloadUrl.ifBlank { "https://zyphuel.netlify.app/download" }
-                            try {
-                                context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(downloadUrl)))
-                            } catch (e: Exception) {
-                                Toast.makeText(context, "Download latest update at https://zyphuel.netlify.app/download", Toast.LENGTH_LONG).show()
-                            }
-                        },
-                        modifier = Modifier.testTag("admin_new_version_button")
-                    ) {
-                        Image(
-                            painter = painterResource(id = R.drawable.ic_new_version),
-                            contentDescription = "Download Latest Version",
-                            modifier = Modifier.size(32.dp),
-                            contentScale = ContentScale.Fit
-                        )
-                    }
 
                     Box(modifier = Modifier.padding(end = 8.dp)) {
                         IconButton(onClick = { showNotificationsDialog = true }) {
