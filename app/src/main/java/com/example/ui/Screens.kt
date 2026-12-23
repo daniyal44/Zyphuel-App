@@ -15303,7 +15303,6 @@ fun AdminDashboardScreen(viewModel: MainViewModel) {
                 actions = {
                     val notifications by viewModel.notifications.collectAsState()
                     var showNotificationsDialog by remember { mutableStateOf(false) }
-                    val versionConfigForUpdate by viewModel.appVersionConfig.collectAsState()
 
                     Box(modifier = Modifier.padding(end = 8.dp)) {
                         IconButton(onClick = { showNotificationsDialog = true }) {
