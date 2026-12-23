@@ -4599,39 +4599,22 @@ fun CustomerHomeScreen(viewModel: MainViewModel) {
                 TopAppBar(
                     title = {
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-                                // Flame logo mark (abstract flame shape in blue)
-                                Surface(
-                                    shape = RoundedCornerShape(4.dp),
-                                    color = Color(0xFFE0F2FE),
-                                    modifier = Modifier.size(32.dp)
-                                ) {
-                                    Icon(
-                                        imageVector = androidx.compose.ui.graphics.vector.ImageVector.builder(
-                                            path = androidx.compose.foundation.path.Path().apply {
-                                                moveTo(0.5f, 0f)
-                                                cubicTo(0.5f, 0.8f, 0.1f, 1f, 0f, 0.5f)
-                                                cubicTo(0.1f, 0.2f, 0.5f, 0f, 0.9f, 0.5f)
-                                                cubicTo(0.5f, 0.8f, 0.9f, 1f, 0.5f, 1f)
-                                                close()
-                                            },
-                                            ctlPoints = intArrayOf(1, 1, 1, 1, 1, 1),
-                                            curves = floatArrayOf(0f, 0f, 0f, 0f)
-                                        }.build(),
-                                        contentDescription = "Zyphuel logo",
-                                        tint = ZyphuelBluePrimary,
-                                        modifier = Modifier.size(20.dp)
-                                    )
-                                }
-                                // yphuel text
-                                Text(
-                                    "yphuel",
-                                    style = MaterialTheme.typography.titleMedium.copy(
-                                        fontWeight = FontWeight.Bold,
-                                        color = ZyphuelBluePrimary
-                                    ),
-                                    fontSpark = false
+                            // Flame logo mark
+                            Icon(
+                                imageVector = Icons.Filled.Whatshot,
+                                contentDescription = "Zyphuel logo",
+                                tint = ZyphuelBluePrimary,
+                                modifier = Modifier.size(32.dp)
+                            )
+                            // yphuel text
+                            Text(
+                                "yphuel",
+                                style = MaterialTheme.typography.titleMedium.copy(
+                                    fontWeight = FontWeight.Bold,
+                                    color = ZyphuelBluePrimary
                                 )
-                            }
+                            )
+                        }
                     },
                     navigationIcon = {
                         IconButton(onClick = { scope.launch { drawerState.open() } }) {
