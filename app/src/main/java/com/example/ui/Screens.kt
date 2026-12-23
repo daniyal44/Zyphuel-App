@@ -4599,19 +4599,19 @@ fun CustomerHomeScreen(viewModel: MainViewModel) {
                 TopAppBar(
                     title = {
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-                            // Flame logo mark (blue abstract flame shape)
+                            // Flame logo mark
                             Icon(
                                 imageVector = Icons.Filled.Whatshot,
                                 contentDescription = "Zyphuel logo",
                                 tint = ZyphuelBluePrimary,
                                 modifier = Modifier.size(32.dp)
                             )
-                            // ZYPHUEL text in bold blue on black background
+                            // yphuel text (lowercase)
                             Text(
-                                "ZYPHUEL",
+                                "yphuel",
                                 style = MaterialTheme.typography.titleMedium.copy(
                                     fontWeight = FontWeight.Bold,
-                                    color = Color(0xFFFFFFFF)
+                                    color = ZyphuelBluePrimary
                                 )
                             )
                         }
