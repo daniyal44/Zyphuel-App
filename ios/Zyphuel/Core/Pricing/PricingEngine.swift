@@ -11,7 +11,7 @@ enum PricingEngine {
     /// Matches FeeConstants.kt (PUMP_RATE_MARKUP = 0.00).
     /// Final_Price = Verified_Base_Price (no app markup added).
     /// Example: Petrol Rs.315.00 base = Rs.315.00 final customer price.
-    static let pumpRateMarkup = 0.00
+        static let pumpRateMarkup = 5.00
 
     /// Markup already included in the authorized website's final prices.
     static let websitePumpMarkup = 5.00
