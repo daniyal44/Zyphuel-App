@@ -1,7 +1,7 @@
 # 🔁 Zyphuel — Database Migrations
 
 **Last Updated:** <font color="#10b981"><b>2026-10-23 22:48:18 PKT</b></font>
-**App Version:** <font color="#10b981"><b>v2.6.4.0.0.496 (Build 260400496)</b></font>
+**App Version:** <font color="#10b981"><b>v2.6.4.0.0.497 (Build 260400497)</b></font>
 **Current Room Version:** <font color="#10b981"><b>13</b></font>
 **Document Status:** <font color="#10b981"><b>ACTIVE</b></font>
 
