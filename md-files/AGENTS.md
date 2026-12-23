@@ -1,6 +1,6 @@
 # Zyphuel Project Rules & Maintenance Guidelines
 
-**Last Updated:** <font color="#10b981"><b>2026-11-18</b></font> • **Application Version:** <font color="#10b981"><b>2.6.4.0.0.474 (Build 260400474)</b></font>
+**Last Updated:** <font color="#10b981"><b>2026-11-18</b></font> • **Application Version:** <font color="#10b981"><b>2.6.4.0.0.475 (Build 260400475)</b></font>
 
 ---
 

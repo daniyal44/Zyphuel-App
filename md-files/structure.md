@@ -1,6 +1,6 @@
 # Zyphuel Application - Codebase & Architecture Structure (`docs/structure.md`)
 
-**Last Updated:** <font color="#10b981"><b>2026-10-09</b></font> • **Application Version:** <font color="#10b981"><b>2.6.4.0.0.474 (Build 260400474)</b></font>
+**Last Updated:** <font color="#10b981"><b>2026-10-09</b></font> • **Application Version:** <font color="#10b981"><b>2.6.4.0.0.475 (Build 260400475)</b></font>
 
 ---
 

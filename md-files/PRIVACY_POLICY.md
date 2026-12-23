@@ -2,7 +2,7 @@
 
 **Effective Date:** <font color="#10b981"><b>2026-10-13</b></font> (October 2026)  
 **Last Updated:** <font color="#10b981"><b>2026-10-23</b></font>  
-**Application Version:** <font color="#10b981"><b>2.6.4.0.0.474 (Build 260400474)</b></font>  
+**Application Version:** <font color="#10b981"><b>2.6.4.0.0.475 (Build 260400475)</b></font>  
 **Package Name:** `com.aistudio.zyphuel.appv2`  
 **Official Website:** [https://zyphuel.netlify.app/privacy](https://zyphuel.netlify.app/privacy)  
 **Privacy Policy URL:** [https://zyphuel.netlify.app/privacy](https://zyphuel.netlify.app/privacy)  
