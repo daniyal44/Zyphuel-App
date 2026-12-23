@@ -22,26 +22,55 @@ class CategoryRepository(private val context: Context) {
     private val pricePrefs: SharedPreferences = context.getSharedPreferences("zyphuel_prices", Context.MODE_PRIVATE)
     private val scope = CoroutineScope(Dispatchers.IO)
 
-    private val _categories = MutableStateFlow<List<Category>>(CategoryCatalogSeed.getDefaultCategories())
+    private val _categories = MutableStateFlow(dedupe(CategoryCatalogSeed.getDefaultCategories()))
     val categories: StateFlow<List<Category>> = _categories.asStateFlow()
+
+    /**
+     * Guarantees a category list with no repeated entries.
+     *
+     * The seed has historically been regenerated and merged by tooling, which can leave the
+     * same category id (or the same category name under a second id) listed twice, and the
+     * same service item twice inside a category. Duplicates are visible to the admin as
+     * repeated cards in Admin → Categories, so they are collapsed once, centrally, here.
+     */
+    private fun dedupe(input: List<Category>): List<Category> {
+        val seenCategoryIds = mutableSetOf<String>()
+        val seenCategoryNames = mutableSetOf<String>()
+        val result = mutableListOf<Category>()
+
+        for (category in input.sortedBy { it.sortOrder }) {
+            val nameKey = category.name.trim().lowercase()
+            if (!seenCategoryIds.add(category.id)) continue
+            if (!seenCategoryNames.add(nameKey)) continue
+
+            val seenSubIds = mutableSetOf<String>()
+            val seenSubNames = mutableSetOf<String>()
+            val uniqueSubs = category.subcategories.filter { sub ->
+                seenSubIds.add(sub.id) && seenSubNames.add(sub.name.trim().lowercase())
+            }
+            result += category.copy(subcategories = uniqueSubs)
+        }
+        return result
+    }
 
     init {
         loadSavedCategoryOverrides()
 
         // Seed the fuel catalog with the customer pump rate immediately, using the
-        // last live/cached website rates. This prevents raw seed values (310/341/348)
-        // from appearing as a fake price before the first network sync completes.
+        // last live/cached website rates. Old v13 caches stored BASE rates and could
+        // show 310/341/348; if the cached value is lower than the final fallback we
+        // use the current final website fallback instead.
         try {
             syncLiveFuelPrices(
-                petrol = pricePrefs.getFloat(
+                petrol = finalCachedPrice(
                     com.example.data.AuthorizedFuelPriceService.KEY_PETROL,
                     com.example.data.AuthorizedFuelPriceService.VERIFIED_PETROL_PRICE
                 ),
-                diesel = pricePrefs.getFloat(
+                diesel = finalCachedPrice(
                     com.example.data.AuthorizedFuelPriceService.KEY_DIESEL,
                     com.example.data.AuthorizedFuelPriceService.VERIFIED_DIESEL_PRICE
                 ),
-                octane = pricePrefs.getFloat(
+                octane = finalCachedPrice(
                     com.example.data.AuthorizedFuelPriceService.KEY_HIGH_OCTANE,
                     com.example.data.AuthorizedFuelPriceService.VERIFIED_HIGH_OCTANE_PRICE
                 )
@@ -49,6 +78,11 @@ class CategoryRepository(private val context: Context) {
         } catch (e: Exception) {
             DebugLogger.w("CategoryRepository", "Initial fuel pump price sync failed: ${e.message}")
         }
+    }
+
+    private fun finalCachedPrice(key: String, fallback: Float): Float {
+        val cached = pricePrefs.getFloat(key, fallback)
+        return if (cached in 150f..600f && cached >= fallback - 0.5f) cached else fallback
     }
 
     private fun loadSavedCategoryOverrides() {
@@ -85,9 +119,9 @@ class CategoryRepository(private val context: Context) {
      * Synchronizes live dynamic fuel prices into the Fuel & Energy category & subcategories.
      */
     fun syncLiveFuelPrices(petrol: Float, diesel: Float, octane: Float, lpg: Float = 0f, water: Float = 0f) {
-        val pumpPetrol = petrol.toDouble() + com.example.util.FeeConstants.PETROL_PUMP_RATE_SURCHARGE
-        val pumpOctane = octane.toDouble() + com.example.util.FeeConstants.PETROL_PUMP_RATE_SURCHARGE
-        val pumpDiesel = diesel.toDouble() + com.example.util.FeeConstants.PETROL_PUMP_RATE_SURCHARGE
+        val pumpPetrol = petrol.toDouble()
+        val pumpOctane = octane.toDouble()
+        val pumpDiesel = diesel.toDouble()
 
         val currentList = _categories.value.map { category ->
             if (category.id == "fuel_energy") {

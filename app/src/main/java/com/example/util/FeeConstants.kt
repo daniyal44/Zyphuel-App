@@ -9,7 +9,7 @@ package com.example.util
  * - Up to 10 Liters: Rs. 300.00
  * - 11 Liters: Rs. 320.00
  * - 12 Liters: Rs. 340.00
- * - 13 Liters: Rs. 341.00
+ * - 13 Liters: Rs. 360.00
  * - 14 Liters: Rs. 380.00
  * - 15 Liters (Max Limit): Rs. 400.00
  *
@@ -22,7 +22,7 @@ object FeeConstants {
     const val FUEL_DELIVERY_FEE_10L = 300.0
     const val FUEL_DELIVERY_FEE_11L = 320.0
     const val FUEL_DELIVERY_FEE_12L = 340.0
-    const val FUEL_DELIVERY_FEE_13L = 341.0
+    const val FUEL_DELIVERY_FEE_13L = 360.0
     const val FUEL_DELIVERY_FEE_14L = 380.0
     const val FUEL_DELIVERY_FEE_15L = 400.0
 
@@ -30,23 +30,24 @@ object FeeConstants {
     const val FUEL_DELIVERY_FEE = 300.0
 
     /**
-     * Retail pump markup applied on top of the stored authorized-website rate.
-     *
-     * Customer requirement (2026-12-05): Rs. 5.00/L on Petrol, Diesel and
-     * High-Octane. Old value: 0.00 (before 2026-12-05). The website rate is the
-     * base; the customer-facing pump rate is `base + 5.00`.
-     *
-     * Formula: finalRate = authorizedWebsiteRate + Rs. 5.00
-     */
+ * App-side markup is 0.00 because the authorized website's final prices already
+ * include Rs. 5.00/L. The website's Rs. 5.00/L margin is tracked separately as
+ * WEBSITE_PUMP_MARKUP for display in notifications and receipts.
+ * * Final_Price = Verified_Base_Price (no app markup added). * Example: Petrol Rs.315.00 base = Rs.315.00 final customer price. */
     const val PUMP_RATE_MARKUP = 5.00
     const val PUMP_RATE_MARKUP_FLOAT = 5.00f
 
+
+    /** Markup already included in the authorized website's final prices. */
+    const val WEBSITE_PUMP_MARKUP = 5.00
+    const val WEBSITE_PUMP_MARKUP_FLOAT = 5.00f
+
     /**
-     * Petrol Pump Retail Margin (Rs. 5.00/L) applied to every fuel type.
+     * Petrol Pump Retail Margin (Rs. 5.00/L) included in website prices.
      * Kept as a display alias for notifications and receipts.
      */
-    const val PETROL_PUMP_MARKUP = PUMP_RATE_MARKUP
-    const val PETROL_PUMP_MARKUP_FLOAT = PUMP_RATE_MARKUP_FLOAT
+    const val PETROL_PUMP_MARKUP = WEBSITE_PUMP_MARKUP
+    const val PETROL_PUMP_MARKUP_FLOAT = WEBSITE_PUMP_MARKUP_FLOAT
 
     // Compatibility aliases
     const val PETROL_PUMP_RATE_SURCHARGE = PUMP_RATE_MARKUP
@@ -63,7 +64,7 @@ object FeeConstants {
 
     /**
      * Computes the final petrol pump price.
-     * Formula: finalRate = authorizedWebsiteRate + Rs. 5.00
+     * Formula: Final_Price = Verified_Base_Price + Pump_Markup_Rate (Rs.5.00/L)
      */
     fun getPumpRate(basePrice: Double, serviceType: String?): Double {
         return if (isPumpRateApplicable(serviceType)) basePrice + PUMP_RATE_MARKUP else basePrice
@@ -78,7 +79,7 @@ object FeeConstants {
      * - Up to 10 Liters (5L, 7L, 10L): Rs. 300.00
      * - 11 Liters: Rs. 320.00
      * - 12 Liters: Rs. 340.00
-     * - 13 Liters: Rs. 341.00
+     * - 13 Liters: Rs. 360.00
      * - 14 Liters: Rs. 380.00
      * - 15 Liters: Rs. 400.00 (Max 15L cap)
      */

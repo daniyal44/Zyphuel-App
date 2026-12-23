@@ -74,7 +74,6 @@ object CategoryIconHelper {
             "battery_services" -> ZyphuelBlueSecondary
             "lubricants_fluids" -> ZyphuelBlueDark
             "ev_services" -> ZyphuelBlueSecondary
-            "fleet_business" -> ZyphuelBlueDark
             else -> ZyphuelBluePrimary
         }
     }
@@ -395,14 +394,14 @@ fun CategoryGridSection(
 ) {
     var selectedTab by remember { mutableIntStateOf(0) } // 0: All Services, 1: Emergency & Fuel, 2: Care & Maintenance
 
-    val livePetrol = viewModel?.petrolPumpPrice?.collectAsState()?.value ?: (310.00f + com.example.util.FeeConstants.PUMP_RATE_MARKUP_FLOAT)
-    val liveDiesel = viewModel?.dieselPumpPrice?.collectAsState()?.value ?: (341.00f + com.example.util.FeeConstants.PUMP_RATE_MARKUP_FLOAT)
-    val liveOctane = viewModel?.highOctanePumpPrice?.collectAsState()?.value ?: (348.00f + com.example.util.FeeConstants.PUMP_RATE_MARKUP_FLOAT)
+    val livePetrol = viewModel?.petrolPumpPrice?.collectAsState()?.value ?: 315.00f
+    val liveDiesel = viewModel?.dieselPumpPrice?.collectAsState()?.value ?: 341.00f
+    val liveOctane = viewModel?.highOctanePumpPrice?.collectAsState()?.value ?: 385.00f
 
     val displayedCategories = when (selectedTab) {
         0 -> categories
         1 -> categories.filter { it.id in listOf("fuel_energy", "roadside_assistance", "battery_services", "tyres_wheels") }
-        2 -> categories.filter { it.id in listOf("auto_repair", "auto_detailing", "lubricants_fluids", "ev_services", "fleet_business") }
+        2 -> categories.filter { it.id in listOf("auto_repair", "auto_detailing", "lubricants_fluids", "ev_services") }
         else -> categories
     }
 
@@ -1330,23 +1329,6 @@ fun AdminCategoryManagementTab(
         modifier = modifier.fillMaxSize(),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
-        item {
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                colors = CardDefaults.cardColors(containerColor = Color(0xFFEFF6FF)),
-                border = BorderStroke(1.dp, Color(0xFFBFDBFE))
-            ) {
-                Row(modifier = Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Filled.Tune, contentDescription = null, tint = ZyphuelBluePrimary, modifier = Modifier.size(24.dp))
-                    Spacer(modifier = Modifier.width(10.dp))
-                    Column {
-                        Text("Category & Current Active Offerings Control", fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleSmall, color = ZyphuelBlueDark)
-                        Text("Live overview of all current Zyphuel services, active fuel items, tiered delivery fees, operating hours, and blocked categories.", style = MaterialTheme.typography.labelSmall, color = Color.DarkGray)
-                    }
-                }
-            }
-        }
-
         // --- CURRENT ACTIVE ZYPHUEL OFFERINGS & LIVE OPERATIONS SUMMARY ---
         item {
             Card(
@@ -1388,6 +1370,11 @@ fun AdminCategoryManagementTab(
                             )
                         }
                     }
+
+                    Text(
+                        text = "Live overview of all current Zyphuel services, active fuel items, tiered delivery fees, operating hours, and blocked categories.",
+                        style = MaterialTheme.typography.labelSmall.copy(color = Color.DarkGray)
+                    )
 
                     // Active Fuel Items Grid (Petrol, Diesel, High-Octane)
                     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -1442,6 +1429,15 @@ fun AdminCategoryManagementTab(
                             )
                             Text(
                                 text = "• 1L–10L (5L, 7L, 10L): Rs. 300  |  11L: Rs. 320  |  12L: Rs. 340\n• 13L: Rs. 360  |  14L: Rs. 380  |  15L (Max Cap): Rs. 400",
+                                style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.5.sp, color = Color.Black, lineHeight = 15.sp)
+                            )
+                            Spacer(modifier = Modifier.height(2.dp))
+                            Text(
+                                text = "Per-Liter Retail Margin (already inside the rates above):",
+                                style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold, color = ZyphuelBlueDark)
+                            )
+                            Text(
+                                text = "• Rs. ${String.format(java.util.Locale.US, "%.2f", com.example.util.FeeConstants.PETROL_PUMP_MARKUP)}/L petrol pump margin  |  App-side surcharge: Rs. ${String.format(java.util.Locale.US, "%.2f", com.example.util.FeeConstants.PUMP_RATE_MARKUP)}/L",
                                 style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.5.sp, color = Color.Black, lineHeight = 15.sp)
                             )
                             Spacer(modifier = Modifier.height(2.dp))
@@ -1664,7 +1660,9 @@ fun AdminCategoryManagementTab(
             }
         }
 
-        items(categories) { cat ->
+        // The focused category is already rendered in the spotlight card above, so the
+        // management list below deliberately excludes it to avoid showing it twice.
+        items(categories.filter { it.id != currentCategory?.id }) { cat ->
             val isExpanded = expandedCatId == cat.id
             val accentColor = CategoryIconHelper.getCategoryColor(cat.id)
 

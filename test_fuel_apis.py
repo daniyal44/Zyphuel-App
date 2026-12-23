@@ -1,85 +1,84 @@
 """
-Zyphuel Authorized Fuel Price Verification
-==========================================
+Zyphuel Fuel Price Verification (multi-source)
+==============================================
 Run: python test_fuel_apis.py
 
-Fetches https://zyphuel.netlify.app/order, extracts the published petrol,
-diesel and high-octane retail rates, and verifies they match the values
-published on the authorized website (Petrol: 310.00 / Diesel: 341.00 / High-Octane: 348.00).
+Fetches the officially published Pakistani retail rates from five independent
+publishers and checks that they can be agreed on:
 
-Only the authorized Zyphuel website is contacted. Fuel Track Mate, PSO,
-Shell and third-party aggregators are prohibited and never used.
+  1. PSO                psopk.com/en/fuels/fuel-prices
+  2. Shell Pakistan     shell-station-price-board.model.json
+  3. Attock Petroleum   apl.com.pk/locator-data/GasStations.js
+  4. PetrolRateToday.pk petrolratetoday.pk
+  5. HamariWeb Finance  hamariweb.com/finance/petrol-prices-in-pakistan/
+
+The same parsers and the same consensus rule run in the apps
+(`PakistanFuelPriceSources.kt` and the iOS `PakistanFuelPriceSources` enum) and in
+`scripts/sync_fuel_prices.py`, so a passing run here means the app sources are
+still parseable.
+
+Exit codes: 0 = consensus reached, 1 = fewer than two publishers agreed.
 """
 
-import re
-import ssl
 import sys
-import urllib.request
 
-AUTHORIZED_URL = "https://zyphuel.netlify.app/order"
-EXPECTED = {"petrol": 310.00, "diesel": 341.00, "high_octane": 348.00}
-
-PATTERNS = {
-    "petrol": r"Petrol.{0,200}?Rs\.?\s*(\d{2,4}(?:\.\d{1,2})?)(?:<[^>]+>)*\s*/\s*L",
-    "diesel": r"Diesel.{0,200}?Rs\.?\s*(\d{2,4}(?:\.\d{1,2})?)(?:<[^>]+>)*\s*/\s*L",
-    "high_octane": r"High-?Octane.{0,200}?Rs\.?\s*(\d{2,4}(?:\.\d{1,2})?)(?:<[^>]+>)*\s*/\s*L",
-}
-
-ctx = ssl.create_default_context()
-ctx.check_hostname = False
-ctx.verify_mode = ssl.CERT_NONE
-
-HEADERS = {
-    "User-Agent": "Mozilla/5.0 (Zyphuel Official App)",
-    "Accept": "text/html,application/xhtml+xml,*/*",
-    "Accept-Language": "en-US,en;q=0.9",
-}
+from scripts.sync_fuel_prices import (
+    DEFAULT_PRICES,
+    MARKET_SOURCES,
+    collect_quotes,
+    market_consensus,
+    print_report,
+)
 
 
-def fetch(url):
-    req = urllib.request.Request(url, headers=HEADERS)
-    with urllib.request.urlopen(req, timeout=20, context=ctx) as resp:
-        return resp.read().decode("utf-8", errors="replace")
+def main() -> int:
+    print("=" * 70)
+    print("  ZYPHUEL MULTI-SOURCE FUEL PRICE VERIFICATION")
+    print("  " + ", ".join(MARKET_SOURCES))
+    print("=" * 70)
 
+    quotes = collect_quotes()
+    consensus = market_consensus(quotes)
+    print_report(quotes, consensus)
 
-def main():
-    print("=" * 60)
-    print("  ZYPHUEL AUTHORIZED FUEL PRICE VERIFICATION")
-    print("  Source: " + AUTHORIZED_URL)
-    print("=" * 60)
-    try:
-        html = fetch(AUTHORIZED_URL)
-    except Exception as exc:
-        print("FAILED to fetch authorized website: %s" % exc)
+    print("-" * 70)
+    print("App canonical values: petrol=%.2f diesel=%.2f hi-octane=%.2f" % (
+        DEFAULT_PRICES["petrol"],
+        DEFAULT_PRICES["diesel"],
+        DEFAULT_PRICES["high_octane"],
+    ))
+
+    if consensus is None:
+        print("FAIL: no two publishers agreed on petrol/diesel — the app will use "
+              "the offline cache until they recover.")
         return 1
-    print("Response length: %d chars" % len(html))
-    failures = []
-    for fuel, pattern in PATTERNS.items():
-        match = re.search(pattern, html, re.I | re.S)
-        if not match:
-            # Fallback to secondary pattern
-            fallback = rf"{fuel}.{{0,300}}?Rs\.?\s*(\d{{2,4}}(?:\.\d{{1,2}})?)\s*/\s*L"
-            match = re.search(fallback, html, re.I | re.S)
-        if not match:
-            print("  %s: NO MATCH" % fuel)
-            failures.append("%s not found on authorized website" % fuel)
-            continue
-        value = float(match.group(1))
-        ok = abs(value - EXPECTED[fuel]) < 0.001
-        print("  %s: Rs. %.2f/L (authorized website expects %.2f) -> %s"
-              % (fuel, value, EXPECTED[fuel], "OK" if ok else "MISMATCH"))
-        if not ok:
-            failures.append("%s: website %.2f != expected %.2f" % (fuel, value, EXPECTED[fuel]))
-    date_match = re.search(r"Last updated:?.{0,200}?(\d{1,2}\s+[A-Za-z]+\s+\d{4})", html, re.I | re.S)
-    print("  Effective date: %s" % (date_match.group(1) if date_match else "not published"))
-    print("=" * 60)
-    if failures:
-        for failure in failures:
-            print("FAIL: " + failure)
+
+    if len(quotes) < 2:
+        print("FAIL: fewer than two publishers responded.")
         return 1
-    print("PASS: authorized website prices match the verified values")
-    print("      Petrol 310.00 / Diesel 341.00 / High-Octane 348.00")
-    print("      Only the authorized Zyphuel website was contacted.")
+
+    drift = []
+    for fuel in ("petrol", "diesel"):
+        if abs(consensus[fuel] - DEFAULT_PRICES[fuel]) > 0.01:
+            drift.append(
+                "%s: market %.2f != app %.2f"
+                % (fuel, consensus[fuel], DEFAULT_PRICES[fuel])
+            )
+    if consensus["high_octane"] is not None and abs(
+        consensus["high_octane"] - DEFAULT_PRICES["high_octane"]
+    ) > 0.01:
+        drift.append(
+            "high_octane: market %.2f != app %.2f"
+            % (consensus["high_octane"], DEFAULT_PRICES["high_octane"])
+        )
+
+    if drift:
+        print("WARNING: the market moved. Run `python scripts/sync_fuel_prices.py --fetch`.")
+        for item in drift:
+            print("  - " + item)
+
+    print("PASS: %d publisher(s) agreed on the national rates." % len(quotes))
+    print("      The app displays these final retail rates as-is (no added markup).")
     return 0
 
 

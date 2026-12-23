@@ -29,6 +29,7 @@ import com.example.util.GlobalErrorBoundary
 import com.example.util.LocalAppLanguage
 import com.example.util.UnifiedAssetManager
 
+
 class MainActivity : FragmentActivity() {
     private var viewModel: MainViewModel? = null
     private var initError: Throwable? = null
@@ -76,7 +77,18 @@ class MainActivity : FragmentActivity() {
 
         // Initialize MainViewModel — if it fails, show a recovery screen instead of crashing
         try {
-            viewModel = ViewModelProvider(this)[MainViewModel::class.java]
+            viewModel = ViewModelProvider(
+                this,
+                object : androidx.lifecycle.ViewModelProvider.Factory {
+                    @Suppress("UNCHECKED_CAST")
+                    override fun <T : androidx.lifecycle.ViewModel> create(modelClass: Class<T>): T {
+                        // Direct construction: avoids reflective factory lookup, which was
+                        // failing with "Cannot create an instance of MainViewModel" and hiding
+                        // the real cause. Any constructor error now surfaces as-is.
+                        return MainViewModel(application) as T
+                    }
+                }
+            )[MainViewModel::class.java]
             DebugLogger.i("MainActivity", "MainViewModel initialized successfully")
         } catch (e: Exception) {
             DebugLogger.e("MainActivity", "CRITICAL: MainViewModel init crashed: ${e.message}", e)
@@ -257,7 +269,6 @@ class MainActivity : FragmentActivity() {
                                 }
                             }
 
-                            // 3-Second Delayed Logo Animation Platform Transition Splash Screen
                             if (isTransitioningPlatform) {
                                 PlatformTransitionSplashScreen(targetPlatformName = transitionTargetPlatformName)
                             }
@@ -295,8 +306,7 @@ class MainActivity : FragmentActivity() {
                                                 vm.dismissBiometricEnrollPrompt(decline = false)
                                             },
                                             // Cancel / hardware error: dismiss without remembering, so it may offer again next login.
-                                            onError = { _, _ -> vm.dismissBiometricEnrollPrompt(decline = false) },
-                                            // A non-matching scan keeps the system sheet up for retry — do nothing here.
+                                            onError = { errorCode: Int, errString: CharSequence -> },
                                             onFailed = { }
                                         )
                                     },
@@ -306,7 +316,7 @@ class MainActivity : FragmentActivity() {
 
                             // Global Outdated App Version Message Bar (for Auth/Portal screens; Home screens render it inline)
                             val isOutdatedGlobal by vm.isOutdatedAppVersion.collectAsState()
-                            if (isOutdatedGlobal && currentScreen !in listOf("customer_home", "rider_home", "splash")) {
+                            if (isOutdatedGlobal && currentScreen !in listOf("customer_home", "rider_home", "splash", "admin_dashboard")) {
                                 androidx.compose.foundation.layout.Box(
                                     modifier = Modifier
                                         .align(androidx.compose.ui.Alignment.TopCenter)
@@ -359,4 +369,3 @@ class MainActivity : FragmentActivity() {
         }
     }
 }
-

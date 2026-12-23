@@ -1,0 +1,8 @@
+com.example.app-pngs-0 D:\Games\New folder-web\Claude\app\build\generated\res\pngs\debug
+com.example.app-res-1 D:\Games\New folder-web\Claude\app\build\generated\res\processDebugGoogleServices
+com.example.app-updated_navigation_xml-2 D:\Games\New folder-web\Claude\app\build\generated\updated_navigation_xml\debug
+com.example.app-packageDebugResources-3 D:\Games\New folder-web\Claude\app\build\intermediates\incremental\debug\packageDebugResources\merged.dir
+com.example.app-packageDebugResources-4 D:\Games\New folder-web\Claude\app\build\intermediates\incremental\debug\packageDebugResources\stripped.dir
+com.example.app-debug-5 D:\Games\New folder-web\Claude\app\build\intermediates\merged_res\debug\mergeDebugResources
+com.example.app-debug-6 D:\Games\New folder-web\Claude\app\src\debug\res
+com.example.app-main-7 D:\Games\New folder-web\Claude\app\src\main\res

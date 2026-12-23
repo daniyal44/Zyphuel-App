@@ -28,7 +28,7 @@ struct LegalView: View {
                     section(
                         title: "Pricing, COD and limits",
                         body: """
-                        Fuel is delivered Cash on Delivery only. The pump rate shown includes a Rs. 5.00 per litre service markup on the official OGRA base rate.
+                        Fuel is delivered Cash on Delivery only. The pump rate shown is the final retail rate published by the authorized Zyphuel website, which already includes the Rs. 5.00/L pump margin on the official OGRA base rate. No additional markup is applied by the app.
 
                         Doorstep delivery fee: Rs. 300 up to 10L, then Rs. 320 / 340 / 360 / 380 / 400 for 11L to 15L. The maximum is 15 litres per order.
 

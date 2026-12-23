@@ -97,6 +97,13 @@ data class OrderEntity(
     val serviceType: String, // "Petrol", "Diesel", "High-Octane"
     val quantity: Int, // Volume in Liters
     val totalPrice: Double,
+    // Pricing snapshot - immutable, stored at order time
+    val basePrice: Double = 0.0, // Verified base price at order time (before any markup)
+    val markupAtOrderTime: Double = 5.0, // Rs. 5.00/L markup at order time (0.00 since website includes it)
+    val finalPricePerLitre: Double = 0.0, // Final customer price per litre at order time
+    val priceSource: String = "Market consensus", // e.g. "Website", "Market consensus", "Cache"
+    val priceVersion: String = "v1.0", // Price version identifier for immutability
+
     val deliveryAddress: String,
     val paymentMethod: String = "Cash on Delivery",
     val status: String, // "Pending", "Assigned", "Delivering", "Completed", "Cancelled"
@@ -285,7 +292,6 @@ abstract class AppDatabase : RoomDatabase() {
                     "zyphuel_database"
                 )
                     .addMigrations(MIGRATION_12_TO_13, MIGRATION_13_TO_14)
-                    .fallbackToDestructiveMigration()
                     .build()
                 INSTANCE = instance
                 instance

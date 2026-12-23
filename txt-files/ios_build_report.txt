@@ -1,0 +1,40 @@
+﻿Zyphuel iOS toolchain report
+Generated: 2026-11-06 19:56:46
+
+[=] ios/project.yml already current
+[+] Firebase iOS SDK: latest release 13.1.1
+[+] GoogleSignIn-iOS: latest release 10.1.0
+
+Structure checks
+  [ok] project.yml
+  [ok] Config/Info.plist
+  [ok] Config/Zyphuel.entitlements
+  [ok] Zyphuel/App/ZyphuelApp.swift
+  [ok] Zyphuel/App/AppState.swift
+  [ok] Zyphuel/Core/Config/ZyphuelConfig.swift
+  [ok] Zyphuel/Core/Models/Models.swift
+  [ok] Zyphuel/Core/Pricing/PricingEngine.swift
+  [ok] Zyphuel/Core/Security/Security.swift
+  [ok] Zyphuel/Core/Services/AuthService.swift
+  [ok] Zyphuel/Core/Services/OrderService.swift
+  [ok] Zyphuel/Features/Auth/AuthView.swift
+  [ok] Zyphuel/Features/Home/CustomerHomeView.swift
+  [ok] Zyphuel/Features/Order/OrderViews.swift
+  [ok] Zyphuel/Features/Rider/RiderHomeView.swift
+  [ok] Zyphuel/Features/Admin/AdminDashboardView.swift
+  [ok] Zyphuel/Features/Profile/ProfileView.swift
+  [ok] Tests/ZyphuelLogicTests.swift
+
+  [ok] firebase/firebase-ios-sdk URL intact
+  [ok] google/GoogleSignIn-iOS URL intact
+  [ok] version pins: 13.1.1, 10.1.0
+
+  [ok] Config/Info.plist is valid XML
+  [ok] Config/Zyphuel.entitlements is valid XML
+
+  Swift files: 23 app, 1 test
+  Swift lines: 6768
+
+[info] GoogleService-Info.plist missing. Add it from Firebase Console before running on a device.
+
+RESULT: PASS - structure, pins and plist files are valid.
