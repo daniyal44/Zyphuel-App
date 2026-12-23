@@ -40,7 +40,6 @@ DOC_HEADER_GLOBS = [
     "GLOBAL_AUDIT_AND_FEATURE_INTEGRITY.md",
     "WEBSITE_INTEGRATION_AND_PLAY_STORE_GUIDE.md",
     "PLAY_STORE_ASO_BLUEPRINT.md",
-    "MASTER_GLOBAL_SEO_AEO_GEO_STRATEGY.md",
     "rule.md",
     "rules.md",
     "MEMORY.md",
@@ -48,6 +47,7 @@ DOC_HEADER_GLOBS = [
     "docs/*.md",
     "docs_dev/*.md",
     "vibe-coding-context-files/*.md",
+    "md-files/*.md",
 ]
 HEADER_LINES = 12
 

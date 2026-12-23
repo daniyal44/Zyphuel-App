@@ -208,6 +208,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         // Fuel-price startup sync is started later (after every price StateFlow has
         // been initialized) so launch ordering is deterministic and cannot NPE.
         com.example.auth.FirebaseAuthProvider.getInstance(application).ensureAuthSession()
+        // Trigger once-daily price notification on app open (only if allowed and not sent today)
+        triggerOnceDailyAppOpenPriceNotification(application)
     }
 
     fun setAppLanguage(language: AppLanguage) {
