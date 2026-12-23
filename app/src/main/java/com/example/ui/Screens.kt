@@ -4598,64 +4598,47 @@ fun CustomerHomeScreen(viewModel: MainViewModel) {
             topBar = {
                 TopAppBar(
                     title = {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Image(
-                                painter = painterResource(id = R.drawable.logo),
-                                contentDescription = "App Logo",
-                                modifier = Modifier.size(30.dp),
-                                contentScale = ContentScale.Fit
+                        Text(
+                            "yphuel",
+                            style = MaterialTheme.typography.titleMedium.copy(
+                                fontWeight = FontWeight.Bold,
+                                color = ZyphuelBluePrimary
                             )
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Text(
-                                "Zyphuel",
-                                style = MaterialTheme.typography.titleLarge.copy(
-                                    fontWeight = FontWeight.Bold,
-                                    color = ZyphuelBluePrimary
-                                )
-                            )
-                        }
+                        )
                     },
                     navigationIcon = {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            IconButton(onClick = { scope.launch { drawerState.open() } }) {
-                                Icon(Icons.Filled.Menu, contentDescription = "Menu", tint = ZyphuelBluePrimary)
+                        IconButton(onClick = { scope.launch { drawerState.open() } }) {
+                            Icon(Icons.Filled.Menu, contentDescription = "Menu", tint = Color(0xFF374151))
+                        }
+                    },
+                    actions = {
+                        val notifications by viewModel.notifications.collectAsState()
+                        var showNotificationsDialog by remember { mutableStateOf(false) }
+                        // Download icon
+                        IconButton(onClick = { }) {
+                            Icon(Icons.Filled.FileDownload, contentDescription = "Download", tint = ZyphuelBluePrimary)
+                        }
+                        // Notification bell with badge
+                        Box {
+                            IconButton(onClick = { showNotificationsDialog = true }) {
+                                Icon(Icons.Filled.Notifications, contentDescription = "Notifications", tint = ZyphuelBluePrimary)
                             }
-                            val notifications by viewModel.notifications.collectAsState()
-                            var showNotificationsDialog by remember { mutableStateOf(false) }
-                            var notificationToggle by remember { mutableStateOf(false) }
-                            Box(modifier = Modifier.padding(start = 4.dp).spotlightAnchor(spotlight, "home_notifications")) {
-                                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Start) {
-                                    Switch(
-                                        checked = notificationToggle,
-                                        onCheckedChange = { notificationToggle = it },
-                                        colors = SwitchDefaults.colors(
-                                            checkedThumbColor = Color.White,
-                                            checkedTrackColor = ZyphuelBluePrimary
-                                        )
-                                    )
-                                    Spacer(modifier = Modifier.width(4.dp))
-                                    IconButton(onClick = { showNotificationsDialog = true }) {
-                                        Icon(Icons.Filled.Notifications, contentDescription = "Notifications", tint = ZyphuelBluePrimary)
-                                    }
-                                    if (notifications.isNotEmpty()) {
-                                        Badge(
-                                            modifier = Modifier
-                                                .padding(top = 4.dp, end = 4.dp),
-                                            containerColor = Color.Red,
-                                            contentColor = Color.White
-                                        ) {
-                                            Text(notifications.size.toString(), style = MaterialTheme.typography.labelSmall)
-                                        }
-                                    }
+                            if (notifications.isNotEmpty()) {
+                                Badge(
+                                    modifier = Modifier.align(Alignment.TopEnd),
+                                    containerColor = Color(0xFFFF1493),
+                                    contentColor = Color.White
+                                ) {
+                                    Text(notifications.size.toString(), style = MaterialTheme.typography.labelSmall)
                                 }
                             }
-                            if (showNotificationsDialog) {
-                                NotificationsDialog(
-                                    notifications = notifications,
-                                    onDismiss = { showNotificationsDialog = false },
-                                    onClearAll = { viewModel.clearNotifications() }
-                                )
-                            }
+                        }
+                        if (showNotificationsDialog) {
+                            NotificationsDialog(
+                                notifications = notifications,
+                                onDismiss = { showNotificationsDialog = false },
+                                onClearAll = { viewModel.clearNotifications() }
+                            )
                         }
                     },
                     colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.White),
