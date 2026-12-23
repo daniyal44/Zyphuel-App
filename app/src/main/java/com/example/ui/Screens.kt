@@ -4623,38 +4623,39 @@ fun CustomerHomeScreen(viewModel: MainViewModel) {
                             val notifications by viewModel.notifications.collectAsState()
                             var showNotificationsDialog by remember { mutableStateOf(false) }
                             var notificationToggle by remember { mutableStateOf(false) }
-                    Box(modifier = Modifier.padding(start = 4.dp).spotlightAnchor(spotlight, "home_notifications")) {
-                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Start) {
-                            Switch(
-                                checked = notificationToggle,
-                                onCheckedChange = { notificationToggle = it },
-                                colors = SwitchDefaults.colors(
-                                    checkedThumbColor = Color.White,
-                                    checkedTrackColor = ZyphuelBluePrimary
-                                )
-                            )
-                            Spacer(modifier = Modifier.width(4.dp))
-                            IconButton(onClick = { showNotificationsDialog = true }) {
-                                Icon(Icons.Filled.Notifications, contentDescription = "Notifications", tint = ZyphuelBluePrimary)
-                            }
-                            if (notifications.isNotEmpty()) {
-                                Badge(
-                                    modifier = Modifier
-                                        .align(Alignment.TopEnd)
-                                        .padding(top = 4.dp, end = 4.dp),
-                                    containerColor = Color.Red,
-                                    contentColor = Color.White
-                                ) {
-                                    Text(notifications.size.toString(), style = MaterialTheme.typography.labelSmall)
+                            Box(modifier = Modifier.padding(start = 4.dp).spotlightAnchor(spotlight, "home_notifications")) {
+                                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Start) {
+                                    Switch(
+                                        checked = notificationToggle,
+                                        onCheckedChange = { notificationToggle = it },
+                                        colors = SwitchDefaults.colors(
+                                            checkedThumbColor = Color.White,
+                                            checkedTrackColor = ZyphuelBluePrimary
+                                        )
+                                    )
+                                    Spacer(modifier = Modifier.width(4.dp))
+                                    IconButton(onClick = { showNotificationsDialog = true }) {
+                                        Icon(Icons.Filled.Notifications, contentDescription = "Notifications", tint = ZyphuelBluePrimary)
+                                    }
+                                    if (notifications.isNotEmpty()) {
+                                        Badge(
+                                            modifier = Modifier
+                                                .padding(top = 4.dp, end = 4.dp),
+                                            containerColor = Color.Red,
+                                            contentColor = Color.White
+                                        ) {
+                                            Text(notifications.size.toString(), style = MaterialTheme.typography.labelSmall)
+                                        }
+                                    }
                                 }
                             }
-                        }
-                        if (showNotificationsDialog) {
-                            NotificationsDialog(
-                                notifications = notifications,
-                                onDismiss = { showNotificationsDialog = false },
-                                onClearAll = { viewModel.clearNotifications() }
-                            )
+                            if (showNotificationsDialog) {
+                                NotificationsDialog(
+                                    notifications = notifications,
+                                    onDismiss = { showNotificationsDialog = false },
+                                    onClearAll = { viewModel.clearNotifications() }
+                                )
+                            }
                         }
                     },
                     colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.White),
@@ -15313,6 +15314,7 @@ fun AdminDashboardScreen(viewModel: MainViewModel) {
                 actions = {
                     val notifications by viewModel.notifications.collectAsState()
                     var showNotificationsDialog by remember { mutableStateOf(false) }
+                    val versionConfigForUpdate by viewModel.appVersionConfig.collectAsState()
 
                     Box(modifier = Modifier.padding(end = 8.dp)) {
                         IconButton(onClick = { showNotificationsDialog = true }) {
@@ -20303,12 +20305,19 @@ fun OutdatedAppVersionMessageBar(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     modifier = Modifier.weight(1f)
                 ) {
-                    Image(
-                        painter = painterResource(id = R.drawable.new_version_downoad_icon),
-                        contentDescription = "Download Latest Version",
-                        modifier = Modifier.size(40.dp),
-                        contentScale = ContentScale.Fit
-                    )
+                    Box(
+                        modifier = Modifier
+                            .size(34.dp)
+                            .background(Color(0xFFD97706), CircleShape),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            imageVector = Icons.Filled.SystemUpdate,
+                            contentDescription = "New Version Available",
+                            tint = Color.White,
+                            modifier = Modifier.size(20.dp)
+                        )
+                    }
                     Column {
                         Text(
                             text = if (versionConfig.forceUpdate) "🔒 Security Update Required (v${versionConfig.latestVersionName})" else "🚀 New Version Available (v${versionConfig.latestVersionName})",
