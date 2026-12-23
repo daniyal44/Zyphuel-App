@@ -42,7 +42,8 @@ enum class CategoryAvailability(val label: String, val colorHex: Long) {
     BUSY("High Demand", 0xFFF59E0B),           // Amber
     COMING_SOON("Coming Soon", 0xFF64748B),      // Slate
     CLOSED("Closed", 0xFFEF4444),               // Red
-    EMERGENCY_ONLY("Emergency Only", 0xFFDC2626) // Deep Red
+    EMERGENCY_ONLY("Emergency Only", 0xFFDC2626), // Deep Red
+    UNAVAILABLE("Unavailable", 0xFF9CA3AF) // Gray
 }
 
 /**
@@ -130,44 +131,13 @@ object CategoryCatalogSeed {
                 backendServiceMapping = "fuel_delivery_v1",
                 subcategories = listOf(
                     // Current Active Fuel Products
-                    Subcategory("petrol_regular", "fuel_energy", "Super Euro-V Petrol", "Certified Euro-V motor gasoline • 5L to 15L Max • Rs. 300–400 tiered delivery", "PETROL", true, 310.00, "L", "Direct Dispatch", badgeText = "CURRENT LIVE"),
-                    Subcategory("petrol_octane", "fuel_energy", "High-Octane (RON 97)", "HOBC 97-Octane for luxury, turbo & performance vehicles • 5L to 15L Max", "PETROL", true, 348.00, "L", "Direct Dispatch", badgeText = "CURRENT LIVE"),
-                    Subcategory("diesel_regular", "fuel_energy", "High-Speed Euro-V Diesel", "Euro-V High-Speed Diesel for SUVs, pickups & commercial vehicles • 5L to 15L Max", "DIESEL", true, 341.00, "L", "Direct Dispatch", badgeText = "CURRENT LIVE"),
-                    Subcategory("diesel_generator", "fuel_energy", "Generator Diesel", "Backup Euro-V diesel delivery for home and commercial generators • Max 15L", "DIESEL", true, 341.00, "L", "Scheduled Dispatch", requiresVehicle = false, badgeText = "CURRENT LIVE"),
-
+                    Subcategory("petrol_regular", "fuel_energy", "Super Euro-V Petrol", "Certified Euro-V motor gasoline • 5L to 15L Max • Rs. 300–400 tiered delivery", "PETROL", true, 317.00, "L", "Direct Dispatch", badgeText = "CURRENT LIVE"),
+                    Subcategory("petrol_octane", "fuel_energy", "High-Octane (RON 97)", "HOBC 97-Octane for luxury, turbo & performance vehicles • 5L to 15L Max", "PETROL", true, 350.00, "L", "Direct Dispatch", badgeText = "CURRENT LIVE"),
+                    Subcategory("diesel_regular", "fuel_energy", "High-Speed Euro-V Diesel", "Euro-V High-Speed Diesel for SUVs, pickups & commercial vehicles • 5L to 15L Max", "DIESEL", true, 336.00, "L", "Direct Dispatch", badgeText = "CURRENT LIVE"),
+                    Subcategory("diesel_generator", "fuel_energy", "Generator Diesel", "Backup Euro-V diesel delivery for home and commercial generators • Max 15L", "DIESEL", true, 336.00, "L", "Scheduled Dispatch", requiresVehicle = false, badgeText = "CURRENT LIVE")
                 )
             ),
-
-
-
-            // 9. FLEET & BUSINESS
-            Category(
-                id = "fleet_business",
-                name = "Fleet & Business",
-                shortDescription = "Bulk fuel, recurring corporate delivery & fleet tracking",
-                iconName = "Business",
-                isActive = true,
-                sortOrder = 9,
-                availabilityStatus = CategoryAvailability.AVAILABLE,
-                serviceType = CategoryServiceType.FLEET_B2B,
-                supportedVehicleTypes = listOf(VehicleType.CAR, VehicleType.VAN, VehicleType.COMMERCIAL),
-                locationCoverage = listOf("Lahore Industrial Zones", "Sundar", "Kot Lakhpat", "Commercial Plazas"),
-                estimatedResponseTime = "Scheduled / Priority",
-                pricingConfig = PricingConfig(deliveryFee = 0.0, unitLabel = "B2B"),
-                backendServiceMapping = "fleet_b2b_v1",
-                subcategories = listOf(
-                    Subcategory("fleet_fuel_delivery", "fleet_business", "Fleet Fuel Delivery", "On-site bowser fueling directly into company fleet parking lots", "FUELING", true, 310.00, "L", "Scheduled"),
-                    Subcategory("fleet_bulk_diesel", "fleet_business", "Bulk Diesel", "Industrial grade 500L+ high-speed diesel delivery for logistics hubs", "FUELING", true, 341.00, "L", "Scheduled"),
-                    Subcategory("fleet_generator_fuel", "fleet_business", "Generator Fuel", "Scheduled automated refueling contracts for towers & plazas", "FUELING", true, 348.00, "L", "Contract"),
-                    Subcategory("fleet_corp_service", "fleet_business", "Corporate Vehicle Service", "Routine on-site maintenance packages for company employee cars", "MAINTENANCE", true, 3500.0, "Vehicle", "Custom"),
-                    Subcategory("fleet_maintenance", "fleet_business", "Fleet Maintenance", "Contractual quarterly fleet inspections & brake/oil overhauls", "MAINTENANCE", true, 15000.0, "Package", "Scheduled"),
-                    Subcategory("fleet_recurring", "fleet_business", "Recurring Fuel Orders", "Automated weekly / monthly recurring scheduled delivery runs", "AUTOMATION", true, 0.0, "Plan", "Recurring"),
-                    Subcategory("fleet_business_account", "fleet_business", "Business Account", "Corporate credit line, multi-tier billing & dedicated account manager", "ACCOUNT", true, 0.0, "Registration", "Instant", requiresVehicle = false),
-                    Subcategory("fleet_monthly_billing", "fleet_business", "Monthly Billing", "Consolidated 30-day corporate invoicing with tax documentation", "BILLING", true, 0.0, "Invoice", "Monthly", requiresVehicle = false),
-                    Subcategory("fleet_tracking", "fleet_business", "Fleet Tracking", "Real-time dispatch telemetry dashboard for business logistics teams", "PORTAL", true, 0.0, "Access", "Live", requiresVehicle = false),
-                    Subcategory("fleet_multi_vehicle", "fleet_business", "Multiple Vehicle Management", "Centralized portal to register and manage 100+ company vehicles", "MANAGEMENT", true, 0.0, "Portal", "Instant", requiresVehicle = false)
-                )
-            )
         )
     }
 }
+

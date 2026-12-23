@@ -24,9 +24,6 @@ class AppRepository(context: Context) {
         "zyphuel_database"
     )
         .addMigrations(com.example.data.MIGRATION_12_TO_13, com.example.data.MIGRATION_13_TO_14)
-        // Safety net: if user's DB is an ancient version (< 12) with no migration path,
-        // wipe and recreate rather than crashing the app on startup.
-        .fallbackToDestructiveMigration()
         .build()
 
     val userDao = db.userDao()
@@ -260,7 +257,9 @@ class AppRepository(context: Context) {
         deliveryAddress: String,
         destLat: Double? = null,
         destLng: Double? = null,
-        paymentMethod: String = "Cash on Delivery"
+        paymentMethod: String = "Cash on Delivery",
+        priceSource: String = "Market consensus",
+        priceVersion: String = ""
     ): OrderEntity {
         val order = OrderEntity(
             customerEmail = customerEmail,
@@ -269,6 +268,12 @@ class AppRepository(context: Context) {
             serviceType = serviceType,
             quantity = quantity,
             totalPrice = totalPrice,
+            // Pricing snapshot - immutable, stored at order time
+            basePrice = (totalPrice / quantity) - 5.0,
+            markupAtOrderTime = 5.0,
+            finalPricePerLitre = totalPrice / quantity,
+            priceSource = priceSource,
+            priceVersion = priceVersion,
             deliveryAddress = deliveryAddress,
             paymentMethod = paymentMethod,
             status = "Pending",

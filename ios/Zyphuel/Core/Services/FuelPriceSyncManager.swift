@@ -45,6 +45,22 @@ final class FuelPriceSyncManager: ObservableObject {
     @Published private(set) var cachedRates: FuelRates
     @Published private(set) var isLive: Bool
     @Published private(set) var lastSyncedAt: Date?
+    /// e.g. "Market: PSO + Shell + PetrolRateToday + HamariWeb" — which publishers agreed.
+    @Published private(set) var source: String
+    /// The notified effective date for the displayed rates, when a publisher supplies one.
+    @Published private(set) var effectiveDate: String?
+
+    /// Publishers that agreed on the displayed rate, in vote order.
+    var publishers: [String] {
+        guard source.hasPrefix("Market: ") else { return [] }
+        return source.dropFirst("Market: ".count)
+            .components(separatedBy: " + ")
+            .map { $0.trimmingCharacters(in: .whitespaces) }
+            .filter { !$0.isEmpty }
+    }
+
+    /// True only when the rate came from the multi-publisher market vote.
+    var isMarketConsensus: Bool { source.hasPrefix("Market: ") }
 
     private init() {
         if let cached = Self.loadCachedRates(from: defaults) {
@@ -52,10 +68,15 @@ final class FuelPriceSyncManager: ObservableObject {
             isLive = defaults.bool(forKey: Key.isLive)
             let millis = defaults.double(forKey: Key.lastUpdated)
             lastSyncedAt = millis > 0 ? Date(timeIntervalSince1970: millis / 1000) : nil
+            source = defaults.string(forKey: Key.source) ?? "No live fetch yet"
+            let savedDate = defaults.string(forKey: Key.effectiveDate) ?? ""
+            effectiveDate = savedDate.isEmpty ? nil : savedDate
         } else {
             cachedRates = .fallback
             isLive = false
             lastSyncedAt = nil
+            source = "No live fetch yet"
+            effectiveDate = nil
         }
         defaults.set(1, forKey: Key.cacheVersion)
     }
@@ -153,6 +174,8 @@ final class FuelPriceSyncManager: ObservableObject {
         cachedRates = rates
         self.isLive = isLive
         lastSyncedAt = now
+        self.source = source
+        self.effectiveDate = effectiveDate
         ServiceCatalog.updateFuelPrices(petrol: petrol, diesel: diesel, highOctane: highOctane)
         NotificationCenter.default.post(name: Self.pricesDidUpdate, object: rates)
     }
