@@ -56,11 +56,10 @@ AGREEMENT_TOLERANCE = 1.5
 MIN_PRICE = 150.0
 MAX_PRICE = 600.0
 
-# The rates from publishers are verified base prices (OGRA ceiling rates).
-# The Rs. 5.00/L pump markup is applied exactly once downstream
-# by FeeConstants.PUMP_RATE_MARKUP / PricingEngine.pumpRateMarkup.
-# Website publishes base rates; app adds markup to get final customer price.
-PUMP_RATE_MARKUP = 5.00  # App-side Rs.5.00/L pump markup (matches FeeConstants.kt)
+# The rates from publishers are already final retail pump rates (Rs. 5.00/L
+# margin already included). The app does NOT add a second markup, so
+# PUMP_RATE_MARKUP stays 0.00 (matches FeeConstants.kt / PricingEngine.swift).
+PUMP_RATE_MARKUP = 0.00  # App-side markup: 0.00 (website rates are final)
 WEBSITE_PUMP_MARKUP = 5.00  # Website's own markup already in its rates
 
 USER_AGENT = (
