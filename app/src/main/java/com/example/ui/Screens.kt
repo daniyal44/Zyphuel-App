@@ -750,6 +750,59 @@ fun ZyphuelTextLogo(modifier: Modifier = Modifier, fontSize: TextUnit = 28.sp) {
 }
 
 @Composable
+fun CustomerHomeBrandLogo(modifier: Modifier = Modifier) {
+    Image(
+        painter = painterResource(id = R.drawable.zyphuel_logo),
+        contentDescription = "Zyphuel brand logo",
+        modifier = modifier
+            .widthIn(max = 180.dp)
+            .fillMaxWidth()
+            .height(48.dp)
+            .testTag("customer_home_brand_logo"),
+        contentScale = ContentScale.Fit
+    )
+}
+
+@Composable
+fun CustomerHomeTopBar(
+    notifications: List<NotificationEntity>,
+    onMenuClick: () -> Unit,
+    onDownloadClick: () -> Unit,
+    onNotificationsClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    TopAppBar(
+        title = { CustomerHomeBrandLogo() },
+        navigationIcon = {
+            IconButton(onClick = onMenuClick) {
+                Icon(Icons.Filled.Menu, contentDescription = "Menu", tint = Color(0xFF374151))
+            }
+        },
+        actions = {
+            IconButton(onClick = onDownloadClick) {
+                Icon(Icons.Filled.FileDownload, contentDescription = "Download", tint = ZyphuelBluePrimary)
+            }
+            Box {
+                IconButton(onClick = onNotificationsClick) {
+                    Icon(Icons.Filled.Notifications, contentDescription = "Notifications", tint = ZyphuelBluePrimary)
+                }
+                if (notifications.isNotEmpty()) {
+                    Badge(
+                        modifier = Modifier.align(Alignment.TopEnd),
+                        containerColor = Color(0xFFFF1493),
+                        contentColor = Color.White
+                    ) {
+                        Text(notifications.size.toString(), style = MaterialTheme.typography.labelSmall)
+                    }
+                }
+            }
+        },
+        colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.White),
+        modifier = modifier.testTag("customer_home_top_bar")
+    )
+}
+
+@Composable
 fun ZyphuelOuterLogo(modifier: Modifier = Modifier, scale: Float = 1f) {
     Image(
         painter = painterResource(id = R.drawable.logo),
@@ -4596,64 +4649,21 @@ fun CustomerHomeScreen(viewModel: MainViewModel) {
         Box(modifier = Modifier.fillMaxSize()) {
             Scaffold(
             topBar = {
-                TopAppBar(
-                    title = {
-                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-                            // Flame logo mark
-                            Icon(
-                                imageVector = Icons.Filled.Whatshot,
-                                contentDescription = "Zyphuel logo",
-                                tint = ZyphuelBluePrimary,
-                                modifier = Modifier.size(32.dp)
-                            )
-                            // yphuel text (lowercase)
-                            Text(
-                                "yphuel",
-                                style = MaterialTheme.typography.titleMedium.copy(
-                                    fontWeight = FontWeight.Bold,
-                                    color = ZyphuelBluePrimary
-                                )
-                            )
-                        }
-                    },
-                    navigationIcon = {
-                        IconButton(onClick = { scope.launch { drawerState.open() } }) {
-                            Icon(Icons.Filled.Menu, contentDescription = "Menu", tint = Color(0xFF374151))
-                        }
-                    },
-                    actions = {
-                        val notifications by viewModel.notifications.collectAsState()
-                        var showNotificationsDialog by remember { mutableStateOf(false) }
-                        // Download icon
-                        IconButton(onClick = { }) {
-                            Icon(Icons.Filled.FileDownload, contentDescription = "Download", tint = ZyphuelBluePrimary)
-                        }
-                        // Notification bell with badge
-                        Box {
-                            IconButton(onClick = { showNotificationsDialog = true }) {
-                                Icon(Icons.Filled.Notifications, contentDescription = "Notifications", tint = ZyphuelBluePrimary)
-                            }
-                            if (notifications.isNotEmpty()) {
-                                Badge(
-                                    modifier = Modifier.align(Alignment.TopEnd),
-                                    containerColor = Color(0xFFFF1493),
-                                    contentColor = Color.White
-                                ) {
-                                    Text(notifications.size.toString(), style = MaterialTheme.typography.labelSmall)
-                                }
-                            }
-                        }
-                        if (showNotificationsDialog) {
-                            NotificationsDialog(
-                                notifications = notifications,
-                                onDismiss = { showNotificationsDialog = false },
-                                onClearAll = { viewModel.clearNotifications() }
-                            )
-                        }
-                    },
-                    colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.White),
-                    modifier = Modifier.shadow(2.dp)
+                val notifications by viewModel.notifications.collectAsState()
+                var showNotificationsDialog by remember { mutableStateOf(false) }
+                CustomerHomeTopBar(
+                    notifications = notifications,
+                    onMenuClick = { scope.launch { drawerState.open() } },
+                    onDownloadClick = { },
+                    onNotificationsClick = { showNotificationsDialog = true }
                 )
+                if (showNotificationsDialog) {
+                    NotificationsDialog(
+                        notifications = notifications,
+                        onDismiss = { showNotificationsDialog = false },
+                        onClearAll = { viewModel.clearNotifications() }
+                    )
+                }
             },
             floatingActionButton = {
                 // Large action trigger floating button - ONLY displayed when deliveries are open
