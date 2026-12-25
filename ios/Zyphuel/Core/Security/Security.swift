@@ -299,11 +299,31 @@ enum KeychainStore {
         return SecItemAdd(attributes as CFDictionary, nil) == errSecSuccess
     }
 
-    static func get(_ key: Key) -> String? {
+    /// Stores a credential under a stable user-scoped Keychain account without exposing
+    /// the account id in the value. Used for local security PIN hashes only.
+    @discardableResult
+    static func set(_ value: String, account: String) -> Bool {
+        guard let data = value.data(using: .utf8), !account.isEmpty else { return false }
         let query: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,
             kSecAttrService as String: service,
-            kSecAttrAccount as String: key.rawValue,
+            kSecAttrAccount as String: account
+        ]
+        SecItemDelete(query as CFDictionary)
+        var attributes = query
+        attributes[kSecValueData as String] = data
+        attributes[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
+        return SecItemAdd(attributes as CFDictionary, nil) == errSecSuccess
+    }
+
+    static func get(_ key: Key) -> String? { get(account: key.rawValue) }
+
+    static func get(account: String) -> String? {
+        guard !account.isEmpty else { return nil }
+        let query: [String: Any] = [
+            kSecClass as String: kSecClassGenericPassword,
+            kSecAttrService as String: service,
+            kSecAttrAccount as String: account,
             kSecReturnData as String: true,
             kSecMatchLimit as String: kSecMatchLimitOne
         ]
@@ -314,18 +334,21 @@ enum KeychainStore {
         return String(data: data, encoding: .utf8)
     }
 
-    static func remove(_ key: Key) {
+    static func remove(_ key: Key) { remove(account: key.rawValue) }
+
+    static func remove(account: String) {
+        guard !account.isEmpty else { return }
         let query: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,
             kSecAttrService as String: service,
-            kSecAttrAccount as String: key.rawValue
+            kSecAttrAccount as String: account
         ]
         SecItemDelete(query as CFDictionary)
     }
 
     static func reset() {
         [Key.sessionEmail, .sessionRole, .rateLimiterState, .biometricLockEnabled,
-         .emailGatewayAppPassword]
+         .biometricCheckoutEnabled, .emailGatewayAppPassword]
             .forEach(remove)
     }
 }
@@ -337,14 +360,14 @@ enum KeychainStore {
 @MainActor
 final class BiometricLock: ObservableObject {
     @Published private(set) var isEnabled: Bool
+    @Published private(set) var isCheckoutEnabled: Bool
     @Published private(set) var isLocked: Bool
     @Published private(set) var lastError: String?
-
-    private let context = LAContext()
 
     init() {
         let enabled = KeychainStore.get(.biometricLockEnabled) == "true"
         self.isEnabled = enabled
+        self.isCheckoutEnabled = KeychainStore.get(.biometricCheckoutEnabled) == "true"
         self.isLocked = enabled
     }
 
