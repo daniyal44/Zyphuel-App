@@ -152,6 +152,23 @@ final class OperatingHoursTests: XCTestCase {
 
 final class SecurityTests: XCTestCase {
 
+    func testPINPolicyRequiresSixToEightDigits() {
+        XCTAssertTrue(SecurityPINPolicy.isValid("123456"))
+        XCTAssertTrue(SecurityPINPolicy.isValid("12345678"))
+        XCTAssertFalse(SecurityPINPolicy.isValid("12345"))
+        XCTAssertFalse(SecurityPINPolicy.isValid("123456789"))
+        XCTAssertFalse(SecurityPINPolicy.isValid("12a456"))
+        XCTAssertFalse(SecurityPINPolicy.isValid(" 123456"))
+    }
+
+    func testSecurityDeviceDocumentIDIsStableAndScopedToOwner() {
+        XCTAssertEqual(SecurityDeviceRecord.documentID(ownerUID: "user-a", deviceID: "device-1"), "user-a_device-1")
+        XCTAssertNotEqual(
+            SecurityDeviceRecord.documentID(ownerUID: "user-a", deviceID: "device-1"),
+            SecurityDeviceRecord.documentID(ownerUID: "user-b", deviceID: "device-1")
+        )
+    }
+
     func testPasswordHashRoundTrip() throws {
         let encoded = try PasswordHasher.hash("Zyphuel#2026", iterations: 1_000)
         XCTAssertTrue(PasswordHasher.verify("Zyphuel#2026", against: encoded))
