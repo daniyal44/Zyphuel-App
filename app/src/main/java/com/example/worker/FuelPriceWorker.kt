@@ -120,12 +120,11 @@ class FuelPriceWorker(
             val allowSending =
                 priceNotifsAllowed && systemNotifsEnabled && intervalElapsed && anyPriceChanged
 
-            // The cross-checked market rates are already final pump retail prices,
-            // and PUMP_RATE_MARKUP is 0.00, so the fetched value is displayed unchanged.
-            val pumpMarkup = com.example.util.FeeConstants.PUMP_RATE_MARKUP_FLOAT
-            val displayPetrol = newPetrol + pumpMarkup
-            val displayDiesel = newDiesel + pumpMarkup
-            val displayOctane = newOctane + pumpMarkup
+            // FuelPriceWorker persists and compares raw source rates. Notifications
+            // derive each customer pump price through the shared helper exactly once.
+            val displayPetrol = com.example.util.FeeConstants.getPumpRate(newPetrol, "Petrol")
+            val displayDiesel = com.example.util.FeeConstants.getPumpRate(newDiesel, "Diesel")
+            val displayOctane = com.example.util.FeeConstants.getPumpRate(newOctane, "High-Octane")
 
             val title = if (anyPriceChanged) {
                 "⛽ Fuel Prices Updated"

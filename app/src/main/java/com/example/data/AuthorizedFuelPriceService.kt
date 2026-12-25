@@ -33,11 +33,11 @@ data class FuelPriceFetchResult(
  *   - Diesel (Hi-Cetane Euro 5): Rs. 341.00/L
  *   - High-Octane (Euro 5, Lahore): Rs. 385.00/L
  *
- * These values are ALREADY final retail pump prices — the Rs. 5.00/L retail
- * margin is baked into them by the publishers. Every consumer therefore uses
- * FeeConstants.PUMP_RATE_MARKUP = 0.00 and displays the value unchanged.
- * (`WEBSITE_PUMP_MARKUP = 5.00` only documents the margin already inside the
- * number, for receipts and notifications; adding it would double-charge.)
+ * Fetches, cache entries and Firestore documents retain raw/base source rates.
+
+ * The Rs. 5.00/L margin is derived only for customer-facing prices.
+
+
  *
  * Fallbacks, in order: the Zyphuel website JSON, the website `/order` page,
  * the device's last live cache, then the last verified constants.
@@ -47,7 +47,7 @@ object AuthorizedFuelPriceService {
     const val AUTHORIZED_URL = "https://zyphuel.netlify.app/order"
     const val LIVE_JSON_URL = "https://zyphuel.netlify.app/fuelPricesLive.json"
 
-    /** Markup the authorized website adds to its JSON base rates. */
+    /** Compatibility alias for the customer-facing Rs. 5.00/L price margin. */
     const val WEBSITE_PUMP_MARKUP = 5.00f
 
     // Offline cache keys (SharedPreferences "zyphuel_prices"). The iOS mirror uses the
@@ -81,8 +81,8 @@ object AuthorizedFuelPriceService {
     }
 
     /**
-     * Reads `fuelPricesLive.json` published by the authorized website and applies the
-     * website's Rs. 5.00/L markup once. Returns null on any failure so the caller can
+     * Reads raw source values from `fuelPricesLive.json` without applying customer markup.
+     * Returns null on failure so the caller can
      * fall back to `/order` or the offline cache.
      */
     private fun fetchLiveJsonPrices(): FuelPriceFetchResult? {
@@ -108,8 +108,8 @@ object AuthorizedFuelPriceService {
                 if (!isValidPrice(petrolBase) || !isValidPrice(dieselBase) ||
                     !isValidPrice(octaneBase)) return null
 
-                // Final retail rates: the Rs. 5.00/L margin is already inside these
-                // values, so nothing is added downstream (PUMP_RATE_MARKUP = 0.00).
+                // Source rates remain unchanged; customer markup is applied downstream.
+
                 val updated = json.optString("lastUpdated").takeIf { it.isNotBlank() }
                 com.example.util.DebugLogger.i(
                     "AuthorizedFuelPriceService",

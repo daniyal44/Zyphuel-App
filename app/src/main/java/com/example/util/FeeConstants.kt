@@ -30,20 +30,20 @@ object FeeConstants {
     const val FUEL_DELIVERY_FEE = 300.0
 
     /**
- * App-side markup is 0.00 because the authorized website's final prices already
- * include Rs. 5.00/L. The website's Rs. 5.00/L margin is tracked separately as
- * WEBSITE_PUMP_MARKUP for display in notifications and receipts.
- * * Final_Price = Verified_Base_Price (no app markup added). * Example: Petrol Rs.315.00 base = Rs.315.00 final customer price. */
+     * Source rates remain raw. Add the Rs. 5.00/L margin only through getPumpRate()
+     * when deriving a customer-facing price.
+     */
+
+    /** Compatibility alias for the customer-facing Rs. 5.00/L margin. */
     const val PUMP_RATE_MARKUP = 5.00
     const val PUMP_RATE_MARKUP_FLOAT = 5.00f
 
-
-    /** Markup already included in the authorized website's final prices. */
+    /** Rs. 5.00/L compatibility aliases for notification copy. */
     const val WEBSITE_PUMP_MARKUP = 5.00
     const val WEBSITE_PUMP_MARKUP_FLOAT = 5.00f
 
     /**
-     * Petrol Pump Retail Margin (Rs. 5.00/L) included in website prices.
+     * Customer-facing fuel pump margin (Rs. 5.00/L), retained as a compatibility alias.
      * Kept as a display alias for notifications and receipts.
      */
     const val PETROL_PUMP_MARKUP = WEBSITE_PUMP_MARKUP
@@ -75,7 +75,9 @@ object FeeConstants {
     }
 
     /**
-     * Calculates the tiered delivery fee based on fuel volume in liters:
+     * Calculates order total from already-marked customer pump prices plus delivery fee.
+     * Price arguments are not marked up again.
+     * Delivery-fee tiers by total fuel volume:
      * - Up to 10 Liters (5L, 7L, 10L): Rs. 300.00
      * - 11 Liters: Rs. 320.00
      * - 12 Liters: Rs. 340.00
@@ -83,6 +85,42 @@ object FeeConstants {
      * - 14 Liters: Rs. 380.00
      * - 15 Liters: Rs. 400.00 (Max 15L cap)
      */
+    fun calculateFuelPumpSubtotal(
+        petrolLiters: Int,
+        dieselLiters: Int,
+        highOctaneLiters: Int,
+        petrolPumpPrice: Double,
+        dieselPumpPrice: Double,
+        highOctanePumpPrice: Double
+    ): Double {
+        return petrolLiters.coerceAtLeast(0) * petrolPumpPrice +
+            dieselLiters.coerceAtLeast(0) * dieselPumpPrice +
+            highOctaneLiters.coerceAtLeast(0) * highOctanePumpPrice
+    }
+
+    fun calculateFuelOrderTotal(
+        petrolLiters: Int,
+        dieselLiters: Int,
+        highOctaneLiters: Int,
+        petrolPumpPrice: Double,
+        dieselPumpPrice: Double,
+        highOctanePumpPrice: Double,
+        discount: Double = 0.0
+    ): Double {
+        val totalLiters = petrolLiters.coerceAtLeast(0) +
+            dieselLiters.coerceAtLeast(0) +
+            highOctaneLiters.coerceAtLeast(0)
+        val subtotal = calculateFuelPumpSubtotal(
+            petrolLiters,
+            dieselLiters,
+            highOctaneLiters,
+            petrolPumpPrice,
+            dieselPumpPrice,
+            highOctanePumpPrice
+        )
+        return (subtotal + calculateFuelDeliveryFee(totalLiters) - discount.coerceAtLeast(0.0)).coerceAtLeast(0.0)
+    }
+
     fun calculateFuelDeliveryFee(liters: Int): Double {
         return when {
             liters <= 0 -> 0.0

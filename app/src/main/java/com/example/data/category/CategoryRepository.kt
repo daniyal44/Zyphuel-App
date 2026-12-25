@@ -56,33 +56,31 @@ class CategoryRepository(private val context: Context) {
     init {
         loadSavedCategoryOverrides()
 
-        // Seed the fuel catalog with the customer pump rate immediately, using the
-        // last live/cached website rates. Old v13 caches stored BASE rates and could
-        // show 310/341/348; if the cached value is lower than the final fallback we
-        // use the current final website fallback instead.
+        // Seed the fuel catalog with raw source rates from the offline cache, falling
+        // back to the current raw source defaults until a live fetch completes.
         try {
             syncLiveFuelPrices(
-                petrol = finalCachedPrice(
+                petrol = cachedSourcePrice(
                     com.example.data.AuthorizedFuelPriceService.KEY_PETROL,
                     com.example.data.AuthorizedFuelPriceService.VERIFIED_PETROL_PRICE
                 ),
-                diesel = finalCachedPrice(
+                diesel = cachedSourcePrice(
                     com.example.data.AuthorizedFuelPriceService.KEY_DIESEL,
                     com.example.data.AuthorizedFuelPriceService.VERIFIED_DIESEL_PRICE
                 ),
-                octane = finalCachedPrice(
+                octane = cachedSourcePrice(
                     com.example.data.AuthorizedFuelPriceService.KEY_HIGH_OCTANE,
                     com.example.data.AuthorizedFuelPriceService.VERIFIED_HIGH_OCTANE_PRICE
                 )
             )
         } catch (e: Exception) {
-            DebugLogger.w("CategoryRepository", "Initial fuel pump price sync failed: ${e.message}")
+            DebugLogger.w("CategoryRepository", "Initial raw fuel source sync failed: ${e.message}")
         }
     }
 
-    private fun finalCachedPrice(key: String, fallback: Float): Float {
+    private fun cachedSourcePrice(key: String, fallback: Float): Float {
         val cached = pricePrefs.getFloat(key, fallback)
-        return if (cached in 150f..600f && cached >= fallback - 0.5f) cached else fallback
+        return if (cached in 150f..600f) cached else fallback
     }
 
     private fun loadSavedCategoryOverrides() {

@@ -20,27 +20,24 @@ final class PricingEngineTests: XCTestCase {
         XCTAssertEqual(PricingEngine.deliveryFee(liters: 16), 400)
     }
 
-    func testPumpMarkupIsZeroBecauseWebsitePricesAreFinal() {
-        // The website already adds Rs. 5.00/L; the app must not add it again.
-        XCTAssertEqual(PricingEngine.pumpRate(base: 317.00, serviceType: "Super Euro-V Petrol"),
-                       317.00, accuracy: 0.0001)
-        XCTAssertEqual(PricingEngine.pumpRate(base: 336.00, serviceType: "High-Speed Diesel"),
-                       336.00, accuracy: 0.0001)
+    func testPumpMarkupAddsFiveRupeesToFuelOnly() {
+        XCTAssertEqual(PricingEngine.pumpRate(base: 310.00, serviceType: "Super Euro-V Petrol"),
+                       315.00, accuracy: 0.0001)
+        XCTAssertEqual(PricingEngine.pumpRate(base: 319.00, serviceType: "High-Speed Diesel"),
+                       324.00, accuracy: 0.0001)
         XCTAssertEqual(PricingEngine.pumpRate(base: 350.00, serviceType: "High-Octane (RON 97)"),
-                       350.00, accuracy: 0.0001)
-        // Non-fuel services are never marked up.
+                       355.00, accuracy: 0.0001)
         XCTAssertEqual(PricingEngine.pumpRate(base: 1500, serviceType: "General Inspection"), 1500)
     }
 
-    func testPriceBreakdownForTenLitres() throws {
+    func testOrderSubtotalAndDeliveryFeeUseMarkedUpUnitPriceOnce() throws {
         let breakdown = try PricingEngine.price(
-            baseRate: 317.00, liters: 10, serviceType: "Super Euro-V Petrol"
+            baseRate: 310.00, liters: 10, serviceType: "Super Euro-V Petrol"
         )
-        // Website final price is used as-is.
-        XCTAssertEqual(breakdown.unitPrice, 317.00, accuracy: 0.0001)
-        XCTAssertEqual(breakdown.subtotal, 3170.00, accuracy: 0.01)
+        XCTAssertEqual(breakdown.unitPrice, 315.00, accuracy: 0.0001)
+        XCTAssertEqual(breakdown.subtotal, 3150.00, accuracy: 0.01)
         XCTAssertEqual(breakdown.deliveryFee, 300, accuracy: 0.0001)
-        XCTAssertEqual(breakdown.total, 3470.00, accuracy: 0.01)
+        XCTAssertEqual(breakdown.total, 3450.00, accuracy: 0.01)
     }
 
     func testPriceRejectsOverLimitAndZero() {
@@ -85,9 +82,9 @@ final class PricingEngineTests: XCTestCase {
         let diesel = PricingEngine.pumpRate(base: rates.diesel, serviceType: "diesel")
         let octane = PricingEngine.pumpRate(base: rates.highOctane, serviceType: "octane")
 
-        XCTAssertEqual(petrol, 317.00, accuracy: 0.0001)
-        XCTAssertEqual(diesel, 336.00, accuracy: 0.0001)
-        XCTAssertEqual(octane, 350.00, accuracy: 0.0001)
+        XCTAssertEqual(petrol, 320.00, accuracy: 0.0001)
+        XCTAssertEqual(diesel, 346.00, accuracy: 0.0001)
+        XCTAssertEqual(octane, 390.00, accuracy: 0.0001)
 
         // A missing/denied live document must never surface as a Rs. 0/L ticker.
         for rate in [petrol, diesel, octane] {

@@ -54,7 +54,7 @@ class AuthManager private constructor(private val context: Context) {
                 val initialUser = auth.currentUser
                 _currentUserState.value = initialUser
                 _authStateFlow.value = if (initialUser != null) {
-                    Log.i(tag, "[AuthManager.initialize] Found existing Firebase session for user: ${initialUser.email} (UID: ${initialUser.uid})")
+                Log.i(tag, "Firebase session available.")
                     FirebaseAuthState.Authenticated(initialUser)
                 } else {
                     Log.i(tag, "[AuthManager.initialize] No active session found. Auth state: Unauthenticated.")
@@ -65,7 +65,7 @@ class AuthManager private constructor(private val context: Context) {
                     val user = updatedAuth.currentUser
                     _currentUserState.value = user
                     _authStateFlow.value = if (user != null) {
-                        Log.i(tag, "[AuthManager.addAuthStateListener] User logged in/changed: ${user.email} (UID: ${user.uid})")
+                        Log.i(tag, "Firebase user session is active.")
                         FirebaseAuthState.Authenticated(user)
                     } else {
                         Log.i(tag, "[AuthManager.addAuthStateListener] User signed out / null session.")
@@ -98,53 +98,60 @@ class AuthManager private constructor(private val context: Context) {
         scope: CoroutineScope = CoroutineScope(Dispatchers.IO),
         onComplete: (success: Boolean, user: FirebaseUser?, error: String?) -> Unit
     ) {
-        Log.i(tag, "--> [GoogleSignInRedirect] Step 1: Initiating Firebase token exchange. (Token length: ${idToken.length})")
+        val callbackDelivered = java.util.concurrent.atomic.AtomicBoolean(false)
+        fun deliver(success: Boolean, user: FirebaseUser?, error: String?) {
+            if (callbackDelivered.compareAndSet(false, true)) onComplete(success, user, error)
+        }
+
         _isProcessing.value = true
         _authStateFlow.value = FirebaseAuthState.Loading
-
         val auth = firebaseAuth
         if (auth == null) {
-            val msg = "Firebase Auth instance is null. App is running in local offline-first mode."
-            Log.w(tag, "[GoogleSignInRedirect] $msg Proceeding with local profile redirection.")
+            val message = "Firebase Auth is not initialized."
             _isProcessing.value = false
-            _authStateFlow.value = FirebaseAuthState.Unauthenticated
-            onComplete(true, null, null)
+            _authStateFlow.value = FirebaseAuthState.Error(message)
+            deliver(false, null, message)
+            return
+        }
+        if (idToken.isBlank()) {
+            val message = "Google did not return a valid ID token."
+            _isProcessing.value = false
+            _authStateFlow.value = FirebaseAuthState.Error(message)
+            deliver(false, null, message)
             return
         }
 
         scope.launch {
             try {
-                Log.i(tag, "[GoogleSignInRedirect] Step 2: Generating GoogleAuthProvider credential...")
                 val credential = GoogleAuthProvider.getCredential(idToken, null)
-
-                Log.i(tag, "[GoogleSignInRedirect] Step 3: Executing signInWithCredential on FirebaseAuth...")
-                auth.signInWithCredential(credential)
-                    .addOnSuccessListener { result ->
-                        val user = result.user
-                        _isProcessing.value = false
-                        _currentUserState.value = user
+                auth.signInWithCredential(credential).addOnCompleteListener { task ->
+                    _isProcessing.value = false
+                    if (task.isSuccessful) {
+                        val user = task.result?.user
                         if (user != null) {
+                            _currentUserState.value = user
                             _authStateFlow.value = FirebaseAuthState.Authenticated(user)
-                            Log.i(tag, "✅ [GoogleSignInRedirect] Step 4 SUCCESS: Firebase user authenticated successfully: ${user.email} (UID: ${user.uid})")
+                            deliver(true, user, null)
                         } else {
-                            _authStateFlow.value = FirebaseAuthState.Unauthenticated
-                            Log.w(tag, "⚠️ [GoogleSignInRedirect] Step 4 SUCCESS with null FirebaseUser. Proceeding to navigation.")
+                            val message = "Firebase authentication completed without a user."
+                            _authStateFlow.value = FirebaseAuthState.Error(message)
+                            deliver(false, null, message)
                         }
-                        onComplete(true, user, null)
+                    } else {
+                        val error = task.exception
+                        val message = error?.localizedMessage ?: "Firebase Google authentication failed."
+                        _authStateFlow.value = FirebaseAuthState.Error(message, error)
+                        deliver(false, null, message)
                     }
-                    .addOnFailureListener { exception ->
-                        _isProcessing.value = false
-                        val errorMsg = exception.localizedMessage ?: "Unknown Firebase sign-in failure"
-                        Log.w(tag, "⚠️ [GoogleSignInRedirect] Step 4 NOTICE: Firebase sign-in encountered exception: $errorMsg", exception)
-                        _authStateFlow.value = FirebaseAuthState.Error(errorMsg, exception)
-                        // Allow flow to continue so local session can redirect smoothly without UI deadlock
-                        onComplete(true, auth.currentUser, null)
-                    }
+                }
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                _isProcessing.value = false
+                throw e
             } catch (e: Exception) {
                 _isProcessing.value = false
-                Log.e(tag, "❌ [GoogleSignInRedirect] Exception during credential preparation", e)
-                _authStateFlow.value = FirebaseAuthState.Error(e.localizedMessage ?: "Auth execution error", e)
-                onComplete(true, null, null)
+                val message = e.localizedMessage ?: "Google credential authentication failed."
+                _authStateFlow.value = FirebaseAuthState.Error(message, e)
+                deliver(false, null, message)
             }
         }
     }

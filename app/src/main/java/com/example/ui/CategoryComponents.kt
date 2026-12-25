@@ -160,6 +160,12 @@ fun ServiceSearchBar(
                         )
                     }
                     items(searchResults) { result ->
+                        val searchPrice = if (result.parentCategory.id == "fuel_energy") {
+                            com.example.util.FeeConstants.getPumpRate(result.subcategory.basePrice, result.subcategory.name)
+                        } else {
+                            result.subcategory.basePrice
+                        }
+
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -201,7 +207,7 @@ fun ServiceSearchBar(
                             Column(horizontalAlignment = Alignment.End) {
                                 if (result.subcategory.basePrice > 0) {
                                     Text(
-                                        text = "Rs. ${String.format(java.util.Locale.US, "%,.0f", result.subcategory.basePrice)}",
+                                        text = "Rs. ${String.format(java.util.Locale.US, "%,.0f", searchPrice)}",
                                         fontWeight = FontWeight.Bold,
                                         style = MaterialTheme.typography.bodySmall,
                                         color = ZyphuelBluePrimary
@@ -752,7 +758,7 @@ fun CategoryDetailModal(
                     "petrol_regular" -> livePetrol.toDouble()
                     "petrol_octane" -> liveOctane.toDouble()
                     "diesel_regular", "diesel_generator" -> liveDiesel.toDouble()
-                    else -> sub.basePrice
+                    else -> com.example.util.FeeConstants.getPumpRate(sub.basePrice, sub.name)
                 }
             }
         }
@@ -1293,6 +1299,104 @@ fun CategoryDetailModal(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AdminCategoryManagementTab(
+    viewModel: MainViewModel,
+    modifier: Modifier = Modifier
+) {
+    data class FuelProduct(
+        val id: String,
+        val label: String,
+        val subcategoryId: String,
+        val rate: Float,
+        val orderCount: Int,
+        val isAvailable: Boolean
+    )
+
+    val categories by viewModel.categories.collectAsState()
+    val orders by viewModel.allOrders.collectAsState()
+    val petrolRate by viewModel.petrolPumpPrice.collectAsState()
+    val dieselRate by viewModel.dieselPumpPrice.collectAsState()
+    val octaneRate by viewModel.highOctanePumpPrice.collectAsState()
+    val fuelCategory = categories.firstOrNull { it.id == "fuel_energy" }
+    val products = listOf(
+        FuelProduct(
+            id = "petrol",
+            label = "Petrol",
+            subcategoryId = "petrol_regular",
+            rate = petrolRate,
+            orderCount = orders.count { it.serviceType.contains("petrol", ignoreCase = true) && !it.serviceType.contains("octane", ignoreCase = true) },
+            isAvailable = fuelCategory?.subcategories?.firstOrNull { it.id == "petrol_regular" }?.isActive == true
+        ),
+        FuelProduct(
+            id = "diesel",
+            label = "Diesel",
+            subcategoryId = "diesel_regular",
+            rate = dieselRate,
+            orderCount = orders.count { it.serviceType.contains("diesel", ignoreCase = true) },
+            isAvailable = fuelCategory?.subcategories?.firstOrNull { it.id == "diesel_regular" }?.isActive == true
+        ),
+        FuelProduct(
+            id = "high_octane",
+            label = "High Octane",
+            subcategoryId = "petrol_octane",
+            rate = octaneRate,
+            orderCount = orders.count { it.serviceType.contains("octane", ignoreCase = true) || it.serviceType.contains("hobc", ignoreCase = true) },
+            isAvailable = fuelCategory?.subcategories?.firstOrNull { it.id == "petrol_octane" }?.isActive == true
+        )
+    )
+
+    LazyColumn(
+        modifier = modifier.fillMaxSize().testTag("admin_fuel_categories_only"),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+        contentPadding = PaddingValues(16.dp)
+    ) {
+        item {
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text("Fuel Products", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = ZyphuelBlueDark)
+                Text("Only Petrol, Diesel and High Octane are managed here.", style = MaterialTheme.typography.bodySmall, color = Color(0xFF475569))
+                Text("Delivery: 1–10L Rs. 300 • 11L Rs. 320 • 12L Rs. 340 • 13L Rs. 360 • 14L Rs. 380 • 15L Rs. 400 (maximum)", style = MaterialTheme.typography.labelSmall, color = Color(0xFF475569))
+            }
+        }
+        items(products, key = { it.id }) { product ->
+            Card(
+                modifier = Modifier.fillMaxWidth().testTag("admin_fuel_product_${product.id}"),
+                shape = RoundedCornerShape(14.dp),
+                colors = CardDefaults.cardColors(containerColor = Color.White),
+                border = BorderStroke(1.dp, Color(0xFFE2E8F0))
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(16.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text(product.label, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = ZyphuelBlueDark)
+                        Text("Rs. ${String.format(java.util.Locale.US, "%.2f", product.rate)}/L", style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.ExtraBold, color = ZyphuelBluePrimary)
+                        Text("${product.orderCount} related orders • 1–15L per order", style = MaterialTheme.typography.bodySmall, color = Color(0xFF475569))
+                        Text("Customer price includes the Rs. 5.00/L margin once.", style = MaterialTheme.typography.labelSmall, color = Color(0xFF64748B))
+                    }
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text(if (product.isAvailable) "Available" else "Unavailable", style = MaterialTheme.typography.labelSmall, color = if (product.isAvailable) Color(0xFF15803D) else Color(0xFFB91C1C))
+                        Switch(
+                            checked = product.isAvailable,
+                            onCheckedChange = { enabled ->
+                                viewModel.repository.categoryRepository.toggleSubcategoryActive(
+                                    categoryId = "fuel_energy",
+                                    subcategoryId = product.subcategoryId,
+                                    isActive = enabled
+                                )
+                            },
+                            modifier = Modifier.testTag("admin_fuel_product_${product.id}_availability")
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun LegacyMarketplaceAdminCategoryManagementTab(
     viewModel: MainViewModel,
     modifier: Modifier = Modifier
 ) {

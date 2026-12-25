@@ -1,7 +1,10 @@
 # 🚀 Zyphuel App Features & Technical Documentation
-**App Version:** `v2.6.4.0.0.502 (Build 260400502)` | **Target SDK:** `36` (Android 15/16 Ready) | **Last Updated:** <font color="#10b981"><b>2026-12-08</b></font>
+**App Version:** `v2.6.4.0.0.504 (Build 260400504)` | **Target SDK:** `36` (Android 15/16 Ready) | **Last Updated:** <font color="#10b981"><b>2026-12-25</b></font>
 
 Welcome to the complete architectural and functional guide for the **Zyphuel** Android application. This document outlines every single feature, function, database entity, and user flow from start to finish.
+
+> [!NOTE]
+> **Fuel pricing correction (<font color="#10b981"><b>2026-12-25</b></font> — Build 503):** fetched, cached and Firestore rates remain raw source prices. Android `MainViewModel` and iOS `PricingEngine.pumpRate()` add Rs. 5.00/L once for customer-facing prices. Android order totals and validation use the same marked unit prices, existing delivery fee and promo treatment; order snapshots store unit prices, not the grand total divided by liters.
 
 > [!NOTE]
 > **Latest Updates (<font color="#10b981"><b>2026-12-08</b></font> — Builds 117–118): multi-source live fuel prices, cross-checked, plus admin price provenance.**
@@ -94,7 +97,7 @@ Below is the complete index of all **dedicated documentation files** (including 
 
 ---
 
-## 0. iOS Application — Native SwiftUI Port (v2.6.4.0.0.502)
+## 0. iOS Application — Native SwiftUI Port (v2.6.4.0.0.504)
 **Location:** [`ios/`](ios/README.md) • **Bundle ID:** `com.aistudio.zyphuel.appv2` • **Minimum iOS:** 17.0
 
 Zyphuel now ships as a native iOS app that shares the Android Firebase project, Firestore collections and business rules. It is a separate Swift codebase (not a web wrapper) under `ios/`.

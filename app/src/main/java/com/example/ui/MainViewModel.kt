@@ -864,14 +864,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    // Current national retail rates published by PSO / Shell / APL / PetrolRateToday /
-    // HamariWeb (cross-checked by PakistanFuelPriceSources):
-    // Petrol 315.00, Diesel 341.00, High-Octane 385.00.
-    // These are already final pump retail rates, so app-side PUMP_RATE_MARKUP is 0.00
-    // to prevent double counting. Updated 2026-12-08.
-    // These defaults are only shown until the first live fetch/observation completes.
-    // On app startup, we immediately fetch from the authorized website to ensure
-    // prices are always current, even before Firestore listener attaches.
+    // Raw source rates are kept in StateFlows, SharedPreferences and Firestore.
+    // Customer-facing rates are derived with the shared Rs. 5.00/L pump margin.
     private val _petrolPrice = MutableStateFlow(sharedPrefs.getFloat("petrol", 315.00f))
     val petrolPrice = _petrolPrice.asStateFlow()
 
@@ -881,18 +875,18 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private val _highOctanePrice = MutableStateFlow(sharedPrefs.getFloat("high_octane", 385.00f))
     val highOctanePrice = _highOctanePrice.asStateFlow()
 
-    // --- Retail Petrol Pump Rates (Base OGRA Rate + Rs. 5.00/L Petrol Pump Margin/Markup) ---
+    // Customer pump prices add the margin once, leaving all persisted source rates raw.
     val petrolPumpPrice: StateFlow<Float> = _petrolPrice
-        .map { it }
-        .stateIn(viewModelScope, SharingStarted.Eagerly, _petrolPrice.value)
+        .map { com.example.util.FeeConstants.getPumpRate(it, "Petrol") }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, com.example.util.FeeConstants.getPumpRate(_petrolPrice.value, "Petrol"))
 
     val dieselPumpPrice: StateFlow<Float> = _dieselPrice
-        .map { it }
-        .stateIn(viewModelScope, SharingStarted.Eagerly, _dieselPrice.value)
+        .map { com.example.util.FeeConstants.getPumpRate(it, "Diesel") }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, com.example.util.FeeConstants.getPumpRate(_dieselPrice.value, "Diesel"))
 
     val highOctanePumpPrice: StateFlow<Float> = _highOctanePrice
-        .map { it }
-        .stateIn(viewModelScope, SharingStarted.Eagerly, _highOctanePrice.value)
+        .map { com.example.util.FeeConstants.getPumpRate(it, "High-Octane") }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, com.example.util.FeeConstants.getPumpRate(_highOctanePrice.value, "High-Octane"))
 
     // --- Background Price Sync Listener ---
     // When FuelPriceWorker updates SharedPreferences in the background, this listener
@@ -2987,29 +2981,66 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         
         // --- PRICE VALIDATION: Validate against current server price ---
         // Get the current verified price for this service type
-        val currentPetrolPrice = petrolPumpPrice.value  // Includes PUMP_RATE_MARKUP (0.00)
+        val currentPetrolPrice = petrolPumpPrice.value  // Includes the Rs. 5.00/L margin once
         val currentDieselPrice = dieselPumpPrice.value
         val currentOctanePrice = highOctanePumpPrice.value
 
-        // Determine price per liter based on service type
-        val pricePerLitre: Float = when (safeServiceType.lowercase()) {
-            "petrol" -> currentPetrolPrice
-            "diesel" -> currentDieselPrice
-            "octane", "hobc" -> currentOctanePrice
-            else -> currentPetrolPrice
+        val normalizedServiceType = safeServiceType.lowercase()
+        fun quantityFromLabel(label: String): Int = Regex(
+            """(?i)${Regex.escape(label)}\s*\((\d+)\s*L\)"""
+        ).findAll(safeServiceType).sumOf { it.groupValues[1].toIntOrNull() ?: 0 }
+
+        val labeledPetrolLiters = quantityFromLabel("Petrol")
+        val labeledDieselLiters = quantityFromLabel("Diesel")
+        val labeledOctaneLiters = quantityFromLabel("High-Octane")
+        val labeledQuantity = labeledPetrolLiters + labeledDieselLiters + labeledOctaneLiters
+        val hasLabeledFuelBreakdown = labeledQuantity > 0
+        val petrolLiters = when {
+            hasLabeledFuelBreakdown -> labeledPetrolLiters
+            normalizedServiceType.contains("petrol") && !normalizedServiceType.contains("diesel") -> safeQuantity
+            else -> 0
+        }
+        val dieselLiters = when {
+            hasLabeledFuelBreakdown -> labeledDieselLiters
+            normalizedServiceType.contains("diesel") -> safeQuantity
+            else -> 0
+        }
+        val octaneLiters = when {
+            hasLabeledFuelBreakdown -> labeledOctaneLiters
+            normalizedServiceType.contains("octane") || normalizedServiceType.contains("hobc") -> safeQuantity
+            else -> 0
+        }
+        val expectedFuelSubtotal = com.example.util.FeeConstants.calculateFuelPumpSubtotal(
+            petrolLiters = petrolLiters,
+            dieselLiters = dieselLiters,
+            highOctaneLiters = octaneLiters,
+            petrolPumpPrice = currentPetrolPrice.toDouble(),
+            dieselPumpPrice = currentDieselPrice.toDouble(),
+            highOctanePumpPrice = currentOctanePrice.toDouble()
+        )
+        val expectedTotal = if (isFuel) {
+            com.example.util.FeeConstants.calculateFuelOrderTotal(
+                petrolLiters = petrolLiters,
+                dieselLiters = dieselLiters,
+                highOctaneLiters = octaneLiters,
+                petrolPumpPrice = currentPetrolPrice.toDouble(),
+                dieselPumpPrice = currentDieselPrice.toDouble(),
+                highOctanePumpPrice = currentOctanePrice.toDouble(),
+                discount = if (_isPromoApplied.value) 200.0 else 0.0
+            )
+        } else {
+            totalPrice
         }
 
-        // Calculate expected total price: quantity * price per litre
-        val expectedTotal = safeQuantity * pricePerLitre
-
-        // Validate that the provided totalPrice matches the expected price
-        // Allow small floating-point tolerance (1% per liter)
-        val priceTolerance = safeQuantity * 0.01f  // 1% tolerance per liter
+        // Validate the customer total against marked unit prices, existing delivery fee,
+        // and the currently applied promo. The shared helper does not add markup again.
+        val priceTolerance = safeQuantity * 0.01
         val priceDiff = totalPrice - expectedTotal
-        val priceValid = Math.abs(priceDiff) <= priceTolerance
+        val priceValid = (!hasLabeledFuelBreakdown || labeledQuantity == safeQuantity) &&
+            Math.abs(priceDiff) <= priceTolerance
 
         if (!priceValid) {
-            _uiMessage.value = "⚠️ Price validation failed. The order price (Rs. ${String.format(java.util.Locale.US, "%.2f", totalPrice)}) does not match the current rate (Rs. ${String.format(java.util.Locale.US, "%.2f", expectedTotal)} for ${safeQuantity}L). Please check the current fuel prices."
+            _uiMessage.value = "⚠️ Price validation failed. The order price (Rs. ${String.format(java.util.Locale.US, "%.2f", totalPrice)}) does not match the current total (Rs. ${String.format(java.util.Locale.US, "%.2f", expectedTotal)} for ${safeQuantity}L, including delivery). Please check the current fuel prices."
             _isPlacingOrder.value = false
             return
         }
@@ -3049,6 +3080,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                     serviceType = safeServiceType,
                     quantity = safeQuantity,
                     totalPrice = safePrice,
+                    unitPriceAtOrderTime = if (isFuel) expectedFuelSubtotal / safeQuantity else safePrice / safeQuantity,
                     deliveryAddress = finalAddress,
                     destLat = destLat,
                     destLng = destLng,
@@ -4203,10 +4235,11 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             val isChanged = (petrol != oldPetrol) || (diesel != oldDiesel) || (octane != oldOctane)
 
             if (isChanged) {
-                // Customer-facing rates include the Rs. 5.00/L markup.
-                val pumpPetrolText = String.format(java.util.Locale.US, "%.2f", petrol + com.example.util.FeeConstants.PUMP_RATE_MARKUP_FLOAT)
-                val pumpDieselText = String.format(java.util.Locale.US, "%.2f", diesel + com.example.util.FeeConstants.PUMP_RATE_MARKUP_FLOAT)
-                val pumpOctaneText = String.format(java.util.Locale.US, "%.2f", octane + com.example.util.FeeConstants.PUMP_RATE_MARKUP_FLOAT)
+                // Source values remain raw in Firestore, SharedPreferences and category records.
+                // Customer notification amounts use the same one-time pump-rate helper as the UI.
+                val pumpPetrolText = String.format(java.util.Locale.US, "%.2f", com.example.util.FeeConstants.getPumpRate(petrol, "Petrol"))
+                val pumpDieselText = String.format(java.util.Locale.US, "%.2f", com.example.util.FeeConstants.getPumpRate(diesel, "Diesel"))
+                val pumpOctaneText = String.format(java.util.Locale.US, "%.2f", com.example.util.FeeConstants.getPumpRate(octane, "High-Octane"))
 
                 repository.notificationDao.insertNotification(
                     NotificationEntity(
@@ -4577,7 +4610,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun triggerFourHourPriceUpdateBroadcast() {
         viewModelScope.launch(Dispatchers.IO) {
             val timestamp = java.text.SimpleDateFormat("hh:mm a", java.util.Locale.US).format(java.util.Date())
-            val msg = "⚡ [4-Hour Rate Update - $timestamp] Live Rates: Petrol Rs.${_petrolPrice.value}/L, Diesel Rs.${_dieselPrice.value}/L, High-Octane Rs.${_highOctanePrice.value}/L."
+            val pumpPetrol = String.format(java.util.Locale.US, "%.2f", com.example.util.FeeConstants.getPumpRate(_petrolPrice.value, "Petrol"))
+            val pumpDiesel = String.format(java.util.Locale.US, "%.2f", com.example.util.FeeConstants.getPumpRate(_dieselPrice.value, "Diesel"))
+            val pumpOctane = String.format(java.util.Locale.US, "%.2f", com.example.util.FeeConstants.getPumpRate(_highOctanePrice.value, "High-Octane"))
+            val msg = "⚡ [4-Hour Rate Update - $timestamp] Live Rates: Petrol Rs.$pumpPetrol/L, Diesel Rs.$pumpDiesel/L, High-Octane Rs.$pumpOctane/L."
 
             // Send in-app broadcast notification
             repository.notificationDao.insertNotification(
@@ -4603,9 +4639,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                         This is your automated 4-Hour Fuel & Service Price Update Alert for Zyphuel COD Delivery Services in Lahore ($timestamp).
 
                         Updated Rates:
-                        • Petrol (E10): Rs. ${_petrolPrice.value} / Litre
-                        • High-Speed Diesel: Rs. ${_dieselPrice.value} / Litre
-                        • High Octane (HOBC 97): Rs. ${_highOctanePrice.value} / Litre
+                        • Petrol (E10): Rs. $pumpPetrol / Litre
+                        • High-Speed Diesel: Rs. $pumpDiesel / Litre
+                        • High Octane (HOBC 97): Rs. $pumpOctane / Litre
 
                         Need emergency fuel delivery in Lahore? Open the Zyphuel App to order instantly!
 
@@ -4790,9 +4826,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 val query = prompt.lowercase()
                 replyText = when {
                     query.contains("price") || query.contains("rate") || query.contains("pricing") || query.contains("cost") || query.contains("list") || query.contains("rs.") -> {
-                        val p = String.format(java.util.Locale.US, "%.2f", _petrolPrice.value)
-                        val d = String.format(java.util.Locale.US, "%.2f", _dieselPrice.value)
-                        val o = String.format(java.util.Locale.US, "%.2f", _highOctanePrice.value)
+                        val p = String.format(java.util.Locale.US, "%.2f", com.example.util.FeeConstants.getPumpRate(_petrolPrice.value, "Petrol"))
+                        val d = String.format(java.util.Locale.US, "%.2f", com.example.util.FeeConstants.getPumpRate(_dieselPrice.value, "Diesel"))
+                        val o = String.format(java.util.Locale.US, "%.2f", com.example.util.FeeConstants.getPumpRate(_highOctanePrice.value, "High-Octane"))
                         "💰 *Official OGRA Pakistan Energy & Fuel Rates (Lahore)*:\n\n" +
                         "⛽ *Petrol (Super Euro-V)*: Rs. $p per Liter\n" +
                         "🚜 *Diesel (High Speed)*: Rs. $d per Liter\n" +

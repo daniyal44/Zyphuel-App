@@ -39,6 +39,7 @@ struct CustomerHomeView: View {
     @State private var draftAddress = ""
     @State private var showUpdates = false
     @State private var showProfileMenu = false
+    @State private var downloadIconPulsing = false
 
     private var deliveryStatus: OperatingHours.Status { OperatingHours.status() }
     private var visibleCategories: [ServiceCategory] {
@@ -144,6 +145,21 @@ struct CustomerHomeView: View {
             }
             Spacer()
 
+            if config.appVersion.isOutdated {
+                Link(destination: appDownloadURL) {
+                    Image(systemName: "arrow.down.circle.fill")
+                        .font(.system(size: 18, weight: .semibold))
+                        .foregroundStyle(ZyphuelColor.brand)
+                        .scaleEffect(downloadIconPulsing ? 1.07 : 1.0)
+                }
+                .accessibilityLabel("Download latest Zyphuel version")
+                .onAppear {
+                    withAnimation(.easeInOut(duration: 1.4).repeatForever(autoreverses: true)) {
+                        downloadIconPulsing = true
+                    }
+                }
+            }
+
             Button {
                 showUpdates = true
             } label: {
@@ -163,6 +179,16 @@ struct CustomerHomeView: View {
             }
         }
         .padding(.top, 4)
+    }
+
+    private var appDownloadURL: URL {
+        if let configured = config.appVersion.downloadURL,
+           let url = URL(string: configured),
+           ["https", "http"].contains(url.scheme?.lowercased() ?? ""),
+           url.host?.isEmpty == false {
+            return url
+        }
+        return URL(string: "https://zyphuel.netlify.app/download")!
     }
 
     private var locationCard: some View {

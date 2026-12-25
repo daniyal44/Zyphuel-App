@@ -99,7 +99,7 @@ data class OrderEntity(
     val totalPrice: Double,
     // Pricing snapshot - immutable, stored at order time
     val basePrice: Double = 0.0, // Verified base price at order time (before any markup)
-    val markupAtOrderTime: Double = 5.0, // Rs. 5.00/L markup at order time (0.00 since website includes it)
+    val markupAtOrderTime: Double = 5.0, // Rs. 5.00/L customer markup applied to raw source rates
     val finalPricePerLitre: Double = 0.0, // Final customer price per litre at order time
     val priceSource: String = "Market consensus", // e.g. "Website", "Market consensus", "Cache"
     val priceVersion: String = "v1.0", // Price version identifier for immutability

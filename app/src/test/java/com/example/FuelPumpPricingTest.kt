@@ -63,62 +63,84 @@ class FuelPumpPricingTest {
     }
 
     @Test
-    fun `test getPumpRate adds five rupees per liter to petrol diesel and high-octane`() {
-        assertEquals(322.00, FeeConstants.getPumpRate(317.00, "Petrol"), 0.001)
-        assertEquals(341.00, FeeConstants.getPumpRate(336.00, "Diesel"), 0.001)
+    fun `test getPumpRate adds exactly five rupees per liter to fuel only`() {
+        assertEquals(315.00, FeeConstants.getPumpRate(310.00, "Petrol"), 0.001)
+        assertEquals(324.00, FeeConstants.getPumpRate(319.00, "Diesel"), 0.001)
         assertEquals(355.00, FeeConstants.getPumpRate(350.00, "High-Octane"), 0.001)
 
-        // Non-fuel services are never marked up.
         assertEquals(258.65, FeeConstants.getPumpRate(258.65, "LPG Gas"), 0.001)
         assertEquals(50.0, FeeConstants.getPumpRate(50.0, "Water"), 0.001)
     }
 
     @Test
-    fun `test CategoryRepository syncLiveFuelPrices stores final website prices unchanged`() {
-        val testFinalPetrol = 317.00f
-        val testFinalDiesel = 336.00f
-        val testFinalOctane = 350.00f
+    fun `test CategoryRepository stores raw source rates and customer prices mark them up once`() {
+        val sourcePetrol = 310.00f
+        val sourceDiesel = 319.00f
+        val sourceOctane = 350.00f
 
         categoryRepository.syncLiveFuelPrices(
-            petrol = testFinalPetrol,
-            diesel = testFinalDiesel,
-            octane = testFinalOctane
+            petrol = sourcePetrol,
+            diesel = sourceDiesel,
+            octane = sourceOctane
         )
 
-        val categories = categoryRepository.categories.value
-        val fuelCategory = categories.first { it.id == "fuel_energy" }
-
-        // The website already added Rs. 5.00/L; the app must not add it again.
+        val fuelCategory = categoryRepository.categories.value.first { it.id == "fuel_energy" }
         val petrolSub = fuelCategory.subcategories.first { it.id == "petrol_regular" }
-        assertEquals(317.00, petrolSub.basePrice, 0.001)
-
         val octaneSub = fuelCategory.subcategories.first { it.id == "petrol_octane" }
+        val dieselRegularSub = fuelCategory.subcategories.first { it.id == "diesel_regular" }
+        val dieselGenSub = fuelCategory.subcategories.first { it.id == "diesel_generator" }
+
+        assertEquals(310.00, petrolSub.basePrice, 0.001)
+        assertEquals(319.00, dieselRegularSub.basePrice, 0.001)
+        assertEquals(319.00, dieselGenSub.basePrice, 0.001)
         assertEquals(350.00, octaneSub.basePrice, 0.001)
 
-        val dieselRegularSub = fuelCategory.subcategories.first { it.id == "diesel_regular" }
-        assertEquals(336.00, dieselRegularSub.basePrice, 0.001)
-
-        val dieselGenSub = fuelCategory.subcategories.first { it.id == "diesel_generator" }
-        assertEquals(336.00, dieselGenSub.basePrice, 0.001)
-
-        // LPG is permanently removed from subcategories
+        assertEquals(315.00, FeeConstants.getPumpRate(petrolSub.basePrice, petrolSub.name), 0.001)
+        assertEquals(324.00, FeeConstants.getPumpRate(dieselRegularSub.basePrice, dieselRegularSub.name), 0.001)
+        assertEquals(355.00, FeeConstants.getPumpRate(octaneSub.basePrice, octaneSub.name), 0.001)
         assertTrue(fuelCategory.subcategories.none { it.id == "lpg_sealed_cylinder" })
     }
 
     @Test
-    fun `test simulated OrderDialog grand total calculation with final website price`() {
-        val finalPetrol = 317.00
-        val pumpPetrol = FeeConstants.getPumpRate(finalPetrol, "Petrol") // 322.00, with Rs. 5.00/L app markup
-        val quantity = 10 // 10 liters
-        val deliveryFee = FeeConstants.calculateFuelDeliveryFee(quantity) // 300.0 for 10L
+    fun `test marked up pump prices drive order total including delivery and promo once`() {
+        val petrolPump = FeeConstants.getPumpRate(310.00, "Petrol")
+        val dieselPump = FeeConstants.getPumpRate(319.00, "Diesel")
+        val octanePump = FeeConstants.getPumpRate(350.00, "High-Octane")
+        val expectedOrderTotal = FeeConstants.calculateFuelOrderTotal(
+            petrolLiters = 5,
+            dieselLiters = 5,
+            highOctaneLiters = 0,
+            petrolPumpPrice = petrolPump,
+            dieselPumpPrice = dieselPump,
+            highOctanePumpPrice = octanePump,
+            discount = 200.0
+        )
+        val serverValidatedTotal = FeeConstants.calculateFuelOrderTotal(
+            petrolLiters = 5,
+            dieselLiters = 5,
+            highOctaneLiters = 0,
+            petrolPumpPrice = FeeConstants.getPumpRate(310.00, "Petrol"),
+            dieselPumpPrice = FeeConstants.getPumpRate(319.00, "Diesel"),
+            highOctanePumpPrice = FeeConstants.getPumpRate(350.00, "High-Octane"),
+            discount = 200.0
+        )
 
-        val itemSubtotal = quantity * pumpPetrol // 3220.00
-        val grandTotal = itemSubtotal + deliveryFee // 3520.00
-
-        assertEquals(322.00, pumpPetrol, 0.001)
-        assertEquals(3220.00, itemSubtotal, 0.01)
-        assertEquals(3520.00, grandTotal, 0.01)
+        assertEquals(315.00, petrolPump, 0.001)
+        assertEquals(324.00, dieselPump, 0.001)
+        assertEquals(3295.00, expectedOrderTotal, 0.01)
+        assertEquals(expectedOrderTotal, serverValidatedTotal, 0.01)
+        assertNotEquals(5 * 310.00 + 5 * 319.00 + 300.00 - 200.00, expectedOrderTotal, 0.01)
     }
+
+    @Test
+    fun `customer pump price flows add markup to raw source rates`() {
+        val viewModel = com.example.ui.MainViewModel(ApplicationProvider.getApplicationContext())
+
+        assertEquals(320.00f, viewModel.petrolPumpPrice.value, 0.001f)
+        assertEquals(346.00f, viewModel.dieselPumpPrice.value, 0.001f)
+        assertEquals(390.00f, viewModel.highOctanePumpPrice.value, 0.001f)
+    }
+
 
     @Test
     fun `test tiered fuel delivery rates and service availability`() {
@@ -129,7 +151,7 @@ class FuelPumpPricingTest {
         assertEquals(300.0, FeeConstants.calculateFuelDeliveryFee(10), 0.001)
         assertEquals(320.0, FeeConstants.calculateFuelDeliveryFee(11), 0.001)
         assertEquals(340.0, FeeConstants.calculateFuelDeliveryFee(12), 0.001)
-        assertEquals(341.0, FeeConstants.calculateFuelDeliveryFee(13), 0.001)
+        assertEquals(360.0, FeeConstants.calculateFuelDeliveryFee(13), 0.001)
         assertEquals(380.0, FeeConstants.calculateFuelDeliveryFee(14), 0.001)
         assertEquals(400.0, FeeConstants.calculateFuelDeliveryFee(15), 0.001)
 

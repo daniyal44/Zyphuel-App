@@ -766,6 +766,7 @@ fun CustomerHomeBrandLogo(modifier: Modifier = Modifier) {
 @Composable
 fun CustomerHomeTopBar(
     notifications: List<NotificationEntity>,
+    showDownloadIcon: Boolean,
     onMenuClick: () -> Unit,
     onDownloadClick: () -> Unit,
     onNotificationsClick: () -> Unit,
@@ -779,8 +780,28 @@ fun CustomerHomeTopBar(
             }
         },
         actions = {
-            IconButton(onClick = onDownloadClick) {
-                Icon(Icons.Filled.FileDownload, contentDescription = "Download", tint = ZyphuelBluePrimary)
+            val pulseTransition = rememberInfiniteTransition(label = "customer_update_download")
+            val downloadPulse by pulseTransition.animateFloat(
+                initialValue = 1f,
+                targetValue = 1.07f,
+                animationSpec = infiniteRepeatable(
+                    animation = tween(durationMillis = 1400, easing = FastOutSlowInEasing),
+                    repeatMode = RepeatMode.Reverse
+                ),
+                label = "customer_update_download_pulse"
+            )
+            if (showDownloadIcon) {
+                IconButton(
+                    onClick = onDownloadClick,
+                    modifier = Modifier.testTag("customer_home_download_update")
+                ) {
+                Icon(
+                    Icons.Filled.FileDownload,
+                    contentDescription = "Download",
+                    tint = ZyphuelBluePrimary,
+                    modifier = Modifier.scale(downloadPulse)
+                )
+            }
             }
             Box {
                 IconButton(onClick = onNotificationsClick) {
@@ -4650,11 +4671,31 @@ fun CustomerHomeScreen(viewModel: MainViewModel) {
             Scaffold(
             topBar = {
                 val notifications by viewModel.notifications.collectAsState()
+                val versionConfig by viewModel.appVersionConfig.collectAsState()
+                val showUpdateDownload = viewModel.installedVersionCode < versionConfig.latestVersionCode ||
+                    viewModel.compareVersionNames(viewModel.installedVersionName, versionConfig.latestVersionName) < 0
+                val context = LocalContext.current
                 var showNotificationsDialog by remember { mutableStateOf(false) }
                 CustomerHomeTopBar(
+                    showDownloadIcon = showUpdateDownload,
                     notifications = notifications,
                     onMenuClick = { scope.launch { drawerState.open() } },
-                    onDownloadClick = { },
+                    onDownloadClick = {
+                        val fallbackUri = Uri.parse("https://zyphuel.netlify.app/download")
+                        val configuredUri = runCatching { Uri.parse(versionConfig.downloadUrl) }.getOrNull()
+                        val downloadUri = configuredUri?.takeIf { uri ->
+                            uri.scheme?.lowercase() in setOf("https", "http") && !uri.host.isNullOrBlank()
+                        } ?: fallbackUri
+                        try {
+                            val intent = Intent(Intent.ACTION_VIEW, downloadUri)
+                            if (context !is android.app.Activity) intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                            context.startActivity(intent)
+                        } catch (_: android.content.ActivityNotFoundException) {
+                            Toast.makeText(context, "No app is available to open the download link.", Toast.LENGTH_LONG).show()
+                        } catch (_: Exception) {
+                            Toast.makeText(context, "Unable to open the download link.", Toast.LENGTH_LONG).show()
+                        }
+                    },
                     onNotificationsClick = { showNotificationsDialog = true }
                 )
                 if (showNotificationsDialog) {
@@ -8543,7 +8584,15 @@ fun OrderDialog(viewModel: MainViewModel, serviceType: String, onDismiss: () -> 
     val deliveryCharge = baseDeliveryCharge
 
     val promoDiscount = if (isPromoApplied) 200.0 else 0.0
-    val totalPrice = (subtotal + deliveryCharge - promoDiscount).coerceAtLeast(0.0)
+    val totalPrice = com.example.util.FeeConstants.calculateFuelOrderTotal(
+        petrolLiters = if (petrolSelected) petrolQty else 0,
+        dieselLiters = if (dieselSelected) dieselQty else 0,
+        highOctaneLiters = if (octaneSelected) octaneQty else 0,
+        petrolPumpPrice = petrolPumpPrice.toDouble(),
+        dieselPumpPrice = dieselPumpPrice.toDouble(),
+        highOctanePumpPrice = octanePumpPrice.toDouble(),
+        discount = promoDiscount
+    )
 
     // Construct summary items list
     val selectedSummaryParts = mutableListOf<String>()
@@ -12780,6 +12829,10 @@ fun RiderHomeScreen(viewModel: MainViewModel) {
                     },
                     actions = {
                         val notifications by viewModel.notifications.collectAsState()
+
+
+
+
                         var showNotificationsDialog by remember { mutableStateOf(false) }
 
                         Box(modifier = Modifier.padding(end = 8.dp)) {

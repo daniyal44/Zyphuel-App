@@ -35,7 +35,7 @@ class FirebaseAuthProvider private constructor(private val context: Context) {
 
                 auth.addAuthStateListener { updatedAuth ->
                     _currentUserState.value = updatedAuth.currentUser
-                    Log.d(tag, "Firebase Auth state changed. User: ${updatedAuth.currentUser?.email}")
+                    Log.d(tag, "Firebase Auth state changed.")
                 }
             } else {
                 Log.w(tag, "FirebaseApp is not initialized in this environment.")
@@ -110,13 +110,21 @@ class FirebaseAuthProvider private constructor(private val context: Context) {
         }
 
         try {
+            if (idToken.isBlank()) {
+                onResult(false, null, "Google did not return a valid ID token.")
+                return
+            }
             val credential = GoogleAuthProvider.getCredential(idToken, null)
             auth.signInWithCredential(credential)
                 .addOnCompleteListener { task ->
                     if (task.isSuccessful) {
                         val firebaseUser = task.result?.user
+                        if (firebaseUser == null) {
+                            onResult(false, null, "Firebase authentication completed without a user.")
+                            return@addOnCompleteListener
+                        }
                         _currentUserState.value = firebaseUser
-                        Log.d(tag, "Successfully authenticated Google user against Firebase: ${firebaseUser?.email}")
+                        Log.d(tag, "Firebase Google authentication completed with a user.")
                         onResult(true, firebaseUser, null)
                     } else {
                         val errorMsg = task.exception?.localizedMessage ?: "Firebase Google sign-in failed."
@@ -147,6 +155,10 @@ class FirebaseAuthProvider private constructor(private val context: Context) {
             .addOnCompleteListener { task ->
                 if (task.isSuccessful) {
                     val firebaseUser = task.result?.user
+                    if (firebaseUser == null) {
+                        onResult(false, null, "Firebase authentication completed without a user.")
+                        return@addOnCompleteListener
+                    }
                     _currentUserState.value = firebaseUser
                     onResult(true, firebaseUser, null)
                 } else {

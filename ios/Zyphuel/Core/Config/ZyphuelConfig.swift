@@ -8,8 +8,8 @@ enum ZyphuelConfig {
 
     // MARK: Build identity (mirrors build.gradle.kts)
     static let bundleIdentifier = "com.aistudio.zyphuel.appv2"
-    static let marketingVersion = "2.6.4.0.0.502"
-    static let buildNumber = 260400502
+    static let marketingVersion = "2.6.4.0.0.504"
+    static let buildNumber = 260400504
 
     // MARK: Business identity
     static let brandName = "Zyphuel"
@@ -51,9 +51,8 @@ enum ZyphuelConfig {
     // MARK: Default fuel rates (overridden live by system_config/fuel_rates)
     /// Current national retail rates published by PSO / Shell / APL /
     /// PetrolRateToday / HamariWeb (cross-checked by `PakistanFuelPriceSources`):
-    /// petrol 315.00, diesel 341.00, high-octane 385.00. These are already final
-    /// pump retail rates, so no markup is added. Only shown until the first live
-    /// snapshot arrives.
+    /// Default source rates are raw values. Customer-facing rates add the shared
+    /// Rs. 5.00/L margin through `PricingEngine.pumpRate(base:serviceType:)`.
     static let defaultPetrolRate = 315.00
     static let defaultDieselRate = 341.00
     static let defaultHighOctaneRate = 385.00

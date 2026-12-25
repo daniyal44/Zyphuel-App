@@ -46,7 +46,6 @@ class AuthViewModel(application: Application) : AndroidViewModel(application) {
         accessToken: String? = null,
         onResult: (success: Boolean, firebaseUser: FirebaseUser?, errorMessage: String?) -> Unit
     ) {
-        startAuthentication()
         try {
             val credential = GoogleAuthProvider.getCredential(idToken, accessToken)
             signInWithCredential(credential, onResult)
@@ -66,28 +65,35 @@ class AuthViewModel(application: Application) : AndroidViewModel(application) {
         onResult: (success: Boolean, firebaseUser: FirebaseUser?, errorMessage: String?) -> Unit
     ) {
         startAuthentication()
-        FirebaseAuth.getInstance().signInWithCredential(credential)
-            .addOnCompleteListener { task ->
-                viewModelScope.launch {
-                    if (task.isSuccessful) {
-                        val user = task.result?.user ?: FirebaseAuth.getInstance().currentUser
-                        if (user != null) {
-                            onAuthSuccess(user)
-                            _authErrorMessage.value = null
-                            onResult(true, user, null)
+        try {
+            FirebaseAuth.getInstance().signInWithCredential(credential)
+                .addOnCompleteListener { task ->
+                    viewModelScope.launch {
+                        if (task.isSuccessful) {
+                            val user = task.result?.user
+                            if (user != null) {
+                                onAuthSuccess(user)
+                                _authErrorMessage.value = null
+                                onResult(true, user, null)
+                            } else {
+                                val message = "Firebase authentication completed without a user."
+                                onAuthError(message)
+                                onResult(false, null, message)
+                            }
                         } else {
-                            val msg = "Authentication succeeded but no Firebase user found."
-                            onAuthError(msg)
-                            onResult(false, null, msg)
+                            val errorMsg = task.exception?.localizedMessage
+                                ?: "Firebase credential authentication failed."
+                            Log.w(tag, "signInWithCredential failed (${task.exception?.javaClass?.simpleName}).")
+                            onAuthError(errorMsg)
+                            onResult(false, null, errorMsg)
                         }
-                    } else {
-                        val errorMsg = task.exception?.localizedMessage ?: "Firebase credential authentication failed."
-                        Log.w(tag, "signInWithCredential failed", task.exception)
-                        onAuthError(errorMsg)
-                        onResult(false, null, errorMsg)
                     }
                 }
-            }
+        } catch (e: Exception) {
+            val errorMsg = e.localizedMessage ?: "Firebase credential authentication failed."
+            onAuthError(errorMsg)
+            onResult(false, null, errorMsg)
+        }
     }
 
     /**
@@ -106,20 +112,16 @@ class AuthViewModel(application: Application) : AndroidViewModel(application) {
             webClientId = webClientId
         ) { success, user, email, displayName, photoUrl, error ->
             viewModelScope.launch {
-                if (success) {
-                    val finalUser = user ?: FirebaseAuth.getInstance().currentUser
-                    if (finalUser != null) {
-                        onAuthSuccess(finalUser)
-                    } else {
-                        authRepository.onAuthError("Google authentication completed without Firebase user instance.")
-                    }
+                if (success && user != null) {
+                    onAuthSuccess(user)
                     _authErrorMessage.value = null
+                    onResult(true, user, email ?: user.email, displayName, photoUrl, null)
                 } else {
-                    val msg = error ?: "Google Sign-In failed."
+                    val msg = error ?: "Google authentication completed without a Firebase user."
                     onAuthError(msg)
                     _authErrorMessage.value = msg
+                    onResult(false, null, null, null, null, msg)
                 }
-                onResult(success, user, email, displayName, photoUrl, error)
             }
         }
     }

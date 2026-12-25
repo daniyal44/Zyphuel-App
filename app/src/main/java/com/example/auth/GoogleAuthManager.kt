@@ -8,14 +8,40 @@ import androidx.credentials.CredentialManager
 import androidx.credentials.CustomCredential
 import androidx.credentials.GetCredentialRequest
 import androidx.credentials.exceptions.GetCredentialCancellationException
-import androidx.credentials.exceptions.GetCredentialException
-import com.google.android.libraries.identity.googleid.GetGoogleIdOption
+import com.google.android.gms.tasks.Task
+import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.FirebaseUser
 import com.google.firebase.auth.GoogleAuthProvider
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.suspendCancellableCoroutine
+import java.util.concurrent.Executor
+
+private val googleAuthTaskExecutor = Executor { command -> command.run() }
+
+internal suspend fun <T> Task<T>.awaitGoogleAuthTask(): T = suspendCancellableCoroutine { continuation ->
+    addOnCompleteListener(googleAuthTaskExecutor) { completed ->
+        if (!continuation.isActive) return@addOnCompleteListener
+        if (completed.isSuccessful) {
+            continuation.resumeWith(Result.success(completed.result))
+        } else {
+            continuation.resumeWith(
+                Result.failure(completed.exception ?: IllegalStateException("Firebase authentication failed."))
+            )
+        }
+    }
+}
+
+internal suspend fun <T : Any> authenticateGoogleIdToken(
+    idToken: String,
+    firebaseSignIn: suspend (String) -> T?
+): T {
+    require(idToken.isNotBlank()) { "Google did not return a valid ID token." }
+    return firebaseSignIn(idToken)
+        ?: throw IllegalStateException("Firebase authentication completed without a user.")
+}
 
 /**
  * GoogleAuthManager class using the androidx.credentials library.
@@ -61,82 +87,71 @@ class GoogleAuthManager(private val context: Context) {
             targetRole: String = "customer",
             onResult: (success: Boolean, firebaseUser: FirebaseUser?, email: String?, displayName: String?, photoUrl: String?, errorMessage: String?) -> Unit
         ) {
+            val callbackDelivered = java.util.concurrent.atomic.AtomicBoolean(false)
+            fun deliver(
+                success: Boolean,
+                user: FirebaseUser? = null,
+                email: String? = null,
+                displayName: String? = null,
+                photoUrl: String? = null,
+                error: String? = null
+            ) {
+                if (callbackDelivered.compareAndSet(false, true)) {
+                    onResult(success, user, email, displayName, photoUrl, error)
+                }
+            }
+
             scope.launch {
-                Log.d(TAG, "--> [GoogleAuthFlow] Initiating Google Sign-In with targetRole: $targetRole")
-                val act = activity ?: DeviceAccountUtils.findActivity(context)
-                if (act != null) {
-                    try {
-                        Log.d(TAG, "[GoogleAuthFlow] Activity found (${act.localClassName}). Building CredentialManager request...")
-                        val credentialManager = CredentialManager.create(act)
-                        val googleIdOption = GetGoogleIdOption.Builder()
-                            .setFilterByAuthorizedAccounts(false)
-                            .setServerClientId(webClientId)
-                            .setAutoSelectEnabled(false)
-                            .build()
-
-                        val request = GetCredentialRequest.Builder()
-                            .addCredentialOption(googleIdOption)
-                            .build()
-
-                        Log.d(TAG, "[GoogleAuthFlow] Requesting Google Credential via CredentialManager...")
-                        val result = credentialManager.getCredential(act, request)
-
-                        val credential = result.credential
-                        Log.d(TAG, "[GoogleAuthFlow] Received credential type: ${credential::class.java.simpleName}")
-                        if (credential is CustomCredential && credential.type == GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL) {
-                            val googleIdTokenCredential = GoogleIdTokenCredential.createFrom(credential.data)
-                            val idToken = googleIdTokenCredential.idToken
-                            val realEmail = googleIdTokenCredential.id
-                            val realDisplayName = googleIdTokenCredential.displayName ?: realEmail.substringBefore("@")
-                            val realPhotoUrl = googleIdTokenCredential.profilePictureUri?.toString()
-                            Log.i(TAG, "✅ [GoogleAuthFlow] Extracted Authentic Google Account: $realEmail ($realDisplayName)")
-
-                            // Use AuthManager for robust Firebase token exchange and session management
-                            AuthManager.getInstance(context).signInWithGoogleToken(idToken, scope) { syncSuccess, fbUser, syncError ->
-                                Log.d(TAG, "[GoogleAuthFlow] AuthManager token exchange complete. Result: $syncSuccess, Error: $syncError")
-                            }
-
-                            onResult(
-                                true,
-                                FirebaseAuth.getInstance().currentUser,
-                                realEmail,
-                                realDisplayName,
-                                realPhotoUrl,
-                                null
-                            )
-                            return@launch
-                        } else {
-                            Log.w(TAG, "⚠️ [GoogleAuthFlow] Unexpected credential payload: ${credential.type}")
-                            onResult(false, null, null, null, null, "Unsupported credential format returned from Google.")
-                            return@launch
-                        }
-                    } catch (e: GetCredentialCancellationException) {
-                        Log.i(TAG, "ℹ️ [GoogleAuthFlow] User dismissed Google Sign-In picker dialog.")
-                        onResult(false, null, null, null, null, "Google Sign-In was cancelled.")
+                try {
+                    Log.d(TAG, "Starting Google credential selection for role: $targetRole")
+                    val act = activity ?: DeviceAccountUtils.findActivity(context)
+                    if (act == null) {
+                        deliver(false, error = "Unable to find active Activity context for Google Sign-In.")
                         return@launch
-                    } catch (e: Throwable) {
-                        Log.w(TAG, "⚠️ [GoogleAuthFlow] androidx.credentials GetCredentialRequest notice: ${e.message}", e)
-                        // If error occurs, check if authentic Firebase user already logged in
-                        val existingUser = FirebaseAuth.getInstance().currentUser
-                        if (existingUser != null && !existingUser.email.isNullOrBlank()) {
-                            onResult(
-                                true,
-                                existingUser,
-                                existingUser.email,
-                                existingUser.displayName ?: existingUser.email!!.substringBefore("@"),
-                                existingUser.photoUrl?.toString(),
-                                null
-                            )
-                            return@launch
-                        } else {
-                            onResult(false, null, null, null, null, e.localizedMessage ?: "Google Sign-In prompt failed.")
-                            return@launch
-                        }
                     }
-                } else {
-                    Log.w(TAG, "⚠️ [GoogleAuthFlow] No suitable Activity found in context tree.")
-                    onResult(false, null, null, null, null, "Unable to find active Activity context for Google Sign-In.")
-                    return@launch
+
+                    val credentialManager = CredentialManager.create(act)
+                    val googleSignInOption = GetSignInWithGoogleOption.Builder(webClientId).build()
+                    val request = GetCredentialRequest.Builder()
+                        .addCredentialOption(googleSignInOption)
+                        .build()
+                    val result = credentialManager.getCredential(act, request)
+                    val credential = result.credential
+
+                    if (credential !is CustomCredential ||
+                        credential.type != GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL
+                    ) {
+                        deliver(false, error = "Unsupported credential format returned from Google.")
+                        return@launch
+                    }
+
+                    val googleCredential = GoogleIdTokenCredential.createFrom(credential.data)
+                    val idToken = googleCredential.idToken
+                    val firebaseUser = authenticateGoogleIdToken(idToken) { selectedIdToken ->
+                        FirebaseAuth.getInstance()
+                            .signInWithCredential(GoogleAuthProvider.getCredential(selectedIdToken, null))
+                            .awaitGoogleAuthTask()
+                            .user
+                    }
+
+                    val email = firebaseUser.email ?: googleCredential.id
+                    val displayName = googleCredential.displayName
+                        ?: firebaseUser.displayName
+                        ?: email.substringBefore("@")
+                    val photoUrl = googleCredential.profilePictureUri?.toString()
+                        ?: firebaseUser.photoUrl?.toString()
+                    deliver(true, firebaseUser, email, displayName, photoUrl)
+                } catch (e: GetCredentialCancellationException) {
+                    Log.i(TAG, "Google account selection was cancelled by the user.")
+                    deliver(false, error = "Google Sign-In was cancelled.")
+                } catch (e: kotlinx.coroutines.CancellationException) {
+                    throw e
+                } catch (e: Throwable) {
+                    Log.w(TAG, "Google Sign-In failed (${e.javaClass.simpleName}).")
+                    deliver(
+                        false,
+                        error = e.localizedMessage ?: e.message ?: "Google Sign-In failed."
+                    )
                 }
             }
         }

@@ -5,16 +5,11 @@ import Foundation
 enum PricingEngine {
 
     static let maxLiters = 15
-    /// App-side markup is 0.00 because the authorized website's final prices already
-    /// include Rs. 5.00/L. The website's Rs. 5.00/L margin is tracked separately as
-    /// websitePumpMarkup for display in notifications and receipts.
-    /// Matches FeeConstants.kt (PUMP_RATE_MARKUP = 0.00).
-    /// Final_Price = Verified_Base_Price (no app markup added).
-    /// Example: Petrol Rs.315.00 base = Rs.315.00 final customer price.
-        static let pumpRateMarkup = 5.00
+    /// Applied once by `pumpRate(base:serviceType:)` to raw source rates.
+    static let pumpRateMarkup = 5.00
 
-    /// Markup already included in the authorized website's final prices.
-    static let websitePumpMarkup = 5.00
+
+
     static let baseDeliveryFee = 300.00
 
     /// Volume → delivery fee tiers. `upTo` is inclusive.
@@ -54,7 +49,7 @@ enum PricingEngine {
         return fuelTiers.last?.fee ?? baseDeliveryFee
     }
 
-    // MARK: Pump rate (authorized website base + Rs. 5.00/L)
+    // MARK: Pump rate (raw source rate + Rs. 5.00/L)
 
     static func isPumpRateApplicable(serviceType: String?) -> Bool {
         guard let service = serviceType?.lowercased(), !service.isEmpty else { return false }
@@ -63,10 +58,10 @@ enum PricingEngine {
     }
 
     static func pumpRate(base: Double, serviceType: String?) -> Double {
-        /// The authorized website publishes final retail rates that already include
-        /// the Rs. 5.00/L margin, so no second markup is applied.
-        /// pumpRateMarkup is 0.00; this function keeps the same signature as Android
-        /// FeeConstants.getPumpRate() for parity.
+        // This is the only customer-facing application of the margin to raw source rates.
+
+
+
         isPumpRateApplicable(serviceType: serviceType) ? base + pumpRateMarkup : base
     }
 
@@ -92,8 +87,8 @@ enum PricingEngine {
         var unitPriceLabel: String { "\(MoneyFormatter.pkr(unitPrice))/L" }
     }
 
-    /// Validates and prices a fuel order. `baseRate` is the authorized website
-    /// rate (final retail price, Rs. 5.00/L margin already included).
+    /// Validates and prices an order from the raw source/base rate.
+
     static func price(
         baseRate: Double,
         liters: Int,

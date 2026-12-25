@@ -372,13 +372,13 @@ actor FuelPriceService {
     static let authorizedUrl = URL(string: "https://zyphuel.netlify.app/order")!
     static let liveJsonUrl = URL(string: "https://zyphuel.netlify.app/fuelPricesLive.json")!
 
-    // Last verified national retail rates (08-Dec-2026). Already final pump
-    // prices, so no markup is added anywhere in the app.
+    // Last verified raw source rates (08-Dec-2026). Values are returned and cached unchanged.
+    // Cached values are source rates; the pricing engine applies the UI markup.
     private let verifiedPetrolPrice = 315.0
     private let verifiedDieselPrice = 341.0
     private let verifiedHighOctanePrice = 385.0
-    private let websiteMarkup = 5.0
-    private let pumpRateMarkup = 0.0
+
+
 
     // MARK: - Public API
 
@@ -455,8 +455,8 @@ actor FuelPriceService {
         )
     }
 
-    /// Reads the website's published JSON base rates. The website applies its own
-    /// Rs. 5.00/L markup server-side, so the app does not add any markup. Returns
+    /// Reads raw source rates from the website JSON without changing them. Returns
+    /// Values are cached unchanged; customer pricing applies the margin later.
     /// nil on any failure.
     private func fetchLiveJsonPrices() async -> FuelPriceFetchResult? {
         var request = URLRequest(url: Self.liveJsonUrl)
@@ -475,8 +475,8 @@ actor FuelPriceService {
                 return nil
             }
 
-            // The website applies its own Rs. 5.00/L markup server-side.
-            // App-side pumpRateMarkup is 0.00 — final prices shown as-is.
+            // These source rates remain raw and unchanged in the price cache.
+
             guard petrolBase >= 150, petrolBase <= 600,
                   dieselBase >= 150, dieselBase <= 600,
                   octaneBase >= 150, octaneBase <= 600 else {

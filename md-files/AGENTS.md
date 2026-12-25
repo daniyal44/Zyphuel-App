@@ -1,6 +1,6 @@
 # Zyphuel Project Rules & Maintenance Guidelines
 
-**Last Updated:** <font color="#10b981"><b>2026-11-18</b></font> • **Application Version:** <font color="#10b981"><b>2.6.4.0.0.502 (Build 260400502)</b></font>
+**Last Updated:** <font color="#10b981"><b>2026-11-18</b></font> • **Application Version:** <font color="#10b981"><b>2.6.4.0.0.504 (Build 260400504)</b></font>
 
 ---
 
@@ -70,8 +70,8 @@ Whenever you create, modify, or update any feature, screen, ViewModel method, or
   - Live rates come from five independent publishers fetched in parallel by `PakistanFuelPriceSources`: **PSO** (`psopk.com/en/fuels/fuel-prices`), **Shell Pakistan** (`shell-station-price-board.model.json`), **Attock Petroleum** (`locator-data/GasStations.js`), **PetrolRateToday.pk** and **HamariWeb Finance**.
   - Petrol and diesel are countrywide ceiling prices: at least **two publishers must agree** (largest cluster within Rs. 1.50) and the cluster **median** is displayed, so an outlier can never move the price. Hi-Octane is city-quoted, so PSO's `Lahore` row is used.
   - Current verified rates (effective Dec 08, 2026): **315.00 / 341.00 / 385.00**. The website's old 317/336/350 values were stale (diesel Rs. 5 low, Hi-Octane Rs. 35 low) and were replaced.
-  - `PUMP_RATE_MARKUP = 0.00` — the fetched rates are already final pump retail prices and must never have Rs. 5.00 added.
-  - Formula: `finalRate = crossCheckedMarketRate`.
+  - `PUMP_RATE_MARKUP = 5.00`; fetch, cache and Firestore values are raw source rates. Apply Rs. 5.00/L once through `FeeConstants.getPumpRate()` for customer-facing prices; do not persist marked-up prices.
+  - Formula: `customerPumpRate = rawSourceRate + 5.00`.
   - **Offline cache & reconnect sync**: only live fetches are persisted (Android `zyphuel_prices`, iOS UserDefaults with the same keys). Failed fetches never overwrite cached rates, and both platforms trigger an immediate refresh when connectivity returns (`FuelPriceConnectivityMonitor`, `FuelPriceSyncManager` + `NWPathMonitor`).
   - **Change alerts**: `FuelPriceWorker` announces a move only when a rate actually changed (`Petrol ↑/↓ Rs. old → new`), never on a bare timer.
   - Math runs silently in background; only the final pump rate is displayed to the user (no debug/markup labels).

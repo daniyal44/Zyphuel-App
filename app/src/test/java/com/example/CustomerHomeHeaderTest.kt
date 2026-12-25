@@ -31,6 +31,7 @@ class CustomerHomeHeaderTest {
                 Box(Modifier.width(320.dp)) {
                     CustomerHomeTopBar(
                         notifications = emptyList(),
+                        showDownloadIcon = true,
                         onMenuClick = {},
                         onDownloadClick = {},
                         onNotificationsClick = {}
@@ -60,6 +61,7 @@ class CustomerHomeHeaderTest {
                 Box(Modifier.width(800.dp)) {
                     CustomerHomeTopBar(
                         notifications = emptyList(),
+                        showDownloadIcon = true,
                         onMenuClick = {},
                         onDownloadClick = {},
                         onNotificationsClick = {}
