@@ -3,10 +3,10 @@
 <div align="center">
   <img src="images/company .webp" width="140" height="140" alt="Zyphuel MDK Logo" />
   <h3>Pakistan's Premier On-Demand Fuel & Clean Energy Ecosystem</h3>
-  <p><b>Version 2.6.4.0.0.509 (Build 260400509) • Target SDK 36 • Android 15/16 Ready • Jetpack Compose Material 3 • Room DB v13 • Real-Time Dual Notifications</b></p>
+  <p><b>Version 2.6.4.0.0.510 (Build 260400510) • Target SDK 36 • Android 15/16 Ready • Jetpack Compose Material 3 • Room DB v13 • Real-Time Dual Notifications</b></p>
 
   <p>
-    <a href="https://github.com/daniyal44/Zyphuel-App"><img src="https://img.shields.io/badge/App%20Version-v2.6.4.0.0.509%20(Build%20260400509)-0284c7?style=for-the-badge&logo=android" alt="App Version v2.6.4.0.0.509" /></a>
+    <a href="https://github.com/daniyal44/Zyphuel-App"><img src="https://img.shields.io/badge/App%20Version-v2.6.4.0.0.510%20(Build%20260400510)-0284c7?style=for-the-badge&logo=android" alt="App Version v2.6.4.0.0.510" /></a>
     <a href="https://github.com/daniyal44/Zyphuel-App/commits/main"><img src="https://img.shields.io/github/commit-activity/m/daniyal44/Zyphuel-App?style=for-the-badge&color=0284c7&label=Monthly%20Changes" alt="Monthly Commits" /></a>
     <a href="https://github.com/daniyal44/Zyphuel-App/commits/main"><img src="https://img.shields.io/github/last-commit/daniyal44/Zyphuel-App?style=for-the-badge&color=10b981" alt="Last Commit" /></a>
     <a href="https://developer.android.com"><img src="https://img.shields.io/badge/Target%20SDK-36-emerald?style=for-the-badge" alt="Target SDK 36" /></a>
@@ -21,18 +21,19 @@
 > **Architecture:** Pure Code-Based Dynamic Visualization (Zero Static SVG Files)  
 > **Engine Scope:** Multi-timeframe tracking across **Daily (1D)**, **Weekly (1W)**, and **Monthly (1M)** buckets.  
 > **Code Magnitude Evaluation:** Dynamically analyzes git code churn, line additions/deletions, files changed, and categorizes every update as a **Major Shift**, **Moderate Shift**, or **Minor Shift**.  
-> **Last Synchronized:** <font color="#10b981"><b>2026-12-26</b></font> • **App Version:** <font color="#10b981"><b>v2.6.4.0.0.509 (Build 260400509)</b></font>
+> **Last Synchronized:** <font color="#10b981"><b>2026-12-27</b></font> • **App Version:** <font color="#10b981"><b>v2.6.4.0.0.510 (Build 260400510)</b></font>
 
 ```text
 =================================================================================================================ZYPHUEL REAL-TIME TRADING-STYLE CODEBASE VELOCITY & MOVEMENT TERMINAL
 Engine: Dynamic Code Churn • Push Cadence Intervals • Scale of Change Classification (Major vs. Minor Shifts)
-=================================================================================================================APP VERSION: v2.6.4.0.0.509 (Build 260400509)   | TOTAL COMMITS: 399   | ACTIVE CODING DAYS: 79
-CODE CHURN : +221,343 / -116,678 lines  | GROSS IMPACT : 338,021 lines | MAJOR SHIFTS: 188 (47%)
+=================================================================================================================APP VERSION: v2.6.4.0.0.510 (Build 260400510)   | TOTAL COMMITS: 400   | ACTIVE CODING DAYS: 80
+CODE CHURN : +221,523 / -116,906 lines  | GROSS IMPACT : 338,429 lines | MAJOR SHIFTS: 189 (47%)
 PUSH CADENCE: Avg ~12.6h per push     | FASTEST INTERVAL: 0m      | MAX COOLDOWN: 15.0d
 MOMENTUM   : ▲ BULLISH ACCELERATION     | OPERATING GATE: Mon-Thu 8am-8pm, Fri 8am-1pm, Sat-Sun 10am-6pm PKT
 ------------------------------------------------------------------------------------------------------------------------
 SHA      DATE & TIME       INTERVAL  CHURN METER  SCALE OF CHANGE CHURN (+/-)    MOMENTUM TREND    COMMIT SUMMARY
 ------------------------------------------------------------------------------------------------------------------------
+bbd540b  2026-12-27 01:53  +2.7h     ██████████   MAJOR SHIFT     +180/-228      ▲ BULLISH SURGE   chore: bump v2.6.4.0.0.509, fix github.b
 6e7061c  2026-12-26 23:09  +23.6h    ██████████   MAJOR SHIFT     +1337/-202     ▲ BULLISH SURGE   chore: direct push update - Sat 12/26/20
 297ab52  2026-12-25 23:31  +1m       ██████████   MAJOR SHIFT     +108/-85       ▲ ACCUMULATION    chore: direct push update - Fri 12/25/20
 8046a1b  2026-12-25 23:31  +0m       ██████████   MAJOR SHIFT     +95/-77        ▲ ACCUMULATION    chore: direct push update - Fri 12/25/20
@@ -42,17 +43,16 @@ SHA      DATE & TIME       INTERVAL  CHURN METER  SCALE OF CHANGE CHURN (+/-)   
 11c714f  2026-12-24 21:13  +17.8h    ██████████   MAJOR SHIFT     +75/-75        ▲ ACCUMULATION    chore: direct push update - Thu 12/24/20
 91bee52  2026-12-24 03:26  +4m       ██████████   MAJOR SHIFT     +77/-77        ▲ ACCUMULATION    chore: direct push update - Thu 12/24/20
 f816a84  2026-12-24 03:22  +2m       ██████████   MAJOR SHIFT     +76/-76        ▲ ACCUMULATION    chore: direct push update - Thu 12/24/20
-55df011  2026-12-24 03:20  +14m      ███░░░░░░░   MINOR SHIFT     +19/-19        ◄ CONSOLIDATION   Fix: update app header after login to ma
 =================================================================================================================```
 
 #### 📊 Dynamic Codebase Churn & Velocity Chart (Mermaid Vector Rendering)
 ```mermaid
 xychart-beta
     title "Zyphuel Codebase Velocity & Change Magnitude (Daily Movement & Churn Trend)"
-    x-axis ["08-11", "09-04", "09-16", "10-04", "11-06", "11-13", "11-20", "11-27", "12-04", "12-11", "12-18", "12-25", "12-26"]
+    x-axis ["08-11", "09-06", "09-19", "10-13", "11-10", "11-18", "11-26", "12-04", "12-12", "12-20", "12-27"]
     y-axis "Lines Changed (Gross Churn)" 0 --> 5000
-    bar [11, 2703, 3381, 718, 104, 40, 38, 34, 38, 36, 5000, 3026, 1539]
-    line [11, 3273, 2651, 1325, 2855, 2400, 721, 253, 834, 5000, 5000, 5000, 5000]
+    bar [11, 3013, 5000, 3203, 414, 333, 38, 38, 467, 5000, 408]
+    line [11, 3169, 4564, 2508, 5000, 1939, 399, 834, 5000, 5000, 3289]
 ```
 
 #### 🌿 Architectural Milestone Progression
@@ -83,15 +83,15 @@ gitGraph
 #### 📋 Codebase Scale & Multi-Timeframe Velocity Metrics
 | Metric | Current Status | Codebase Specification |
 | :--- | :--- | :--- |
-| 🚀 **App Version** | **v2.6.4.0.0.509** | Production Build `260400509` |
+| 🚀 **App Version** | **v2.6.4.0.0.510** | Production Build `260400510` |
 | 🛡️ **Target Android SDK** | **Android 15/16 Ready** | API Level `36` |
-| 📦 **Total Lifetime Commits** | **399 Commits** | Inception (<font color="#10b981"><b>2026-08-11</b></font>) to Present (<font color="#10b981"><b>2026-12-26</b></font>) |
-| 🔄 **Total Codebase Churn** | **+221,343 / -116,678** | Net Delta: `+104,665` lines across codebase |
-| ⚖️ **Shift Magnitude Ratio** | **188 Major • 35 Moderate • 176 Minor** | `47%` Major Architectural Shifts |
+| 📦 **Total Lifetime Commits** | **400 Commits** | Inception (<font color="#10b981"><b>2026-08-11</b></font>) to Present (<font color="#10b981"><b>2026-12-27</b></font>) |
+| 🔄 **Total Codebase Churn** | **+221,523 / -116,906** | Net Delta: `+104,617` lines across codebase |
+| ⚖️ **Shift Magnitude Ratio** | **189 Major • 35 Moderate • 176 Minor** | `47%` Major Architectural Shifts |
 | ⏱️ **Push Cadence & Intervals** | **~12.6h Active Cadence** | Min: `0m` • Max Cooldown: `15.0d` |
 | 📈 **Movement Momentum** | **▲ BULLISH EXPANSION** | High-velocity momentum across sprints |
-| 📅 **Total Active Coding Days** | **79 Days** | `5.1` Avg Commits / Active Day |
-| ⚡ **Latest Verified Push** | `6e7061c` (<font color="#10b981"><b>2026-12-26</b></font> `23:09`) | `chore: direct push update - Sat 12/26/2026 23:09` |
+| 📅 **Total Active Coding Days** | **80 Days** | `5.0` Avg Commits / Active Day |
+| ⚡ **Latest Verified Push** | `bbd540b` (<font color="#10b981"><b>2026-12-27</b></font> `01:53`) | `chore: bump v2.6.4.0.0.509, fix github.bat, poli` |
 | 🟢 **Operational Delivery Gate** | **Mon–Thu 8am–8pm, Fri 8am–1pm, Sat–Sun 10am–6pm PKT** | Tiered Rates (Rs. 300–400), 15L Cap, Silent +Rs. 5/L Markup |
 
 <details>
@@ -103,13 +103,13 @@ gitGraph
 | <font color="#10b981"><b>August 2026</b></font> | `8` | **2.0%** | `+37,630 / -1,506` | `███░░░░░░░░░` | 4 Major / 1 Minor | 🚀 **Genesis & Architecture**: Core Android MVP, Multi-Role Auth (Customer/Rider/Admin), Room DB v11 & Initial Fuel Dispatch |
 | <font color="#10b981"><b>September 2026</b></font> | `50` | **12.5%** | `+30,575 / -11,572` | `███░░░░░░░░░` | 28 Major / 9 Minor | 🔥 **Marketplace & Telematics**: 10-Category Catalog, Live Rider GPS Telematics, Dual SMTP Email Gateway, PDF Invoices & Interactive Tour |
 | <font color="#10b981"><b>October 2026</b></font> | `34` | **8.5%** | `+9,912 / -4,281` | `█░░░░░░░░░░░` | 14 Major / 16 Minor | ⚡ **Security & Operating Gate**: Secret Hardening, Tiered Delivery Fees (300-400 PKR), Silent OGRA Markup, Operating Hours Gate & Code-Based Graph |
-| <font color="#10b981"><b>November 2026</b></font> | `132` | **33.1%** | `+39,731 / -27,665` | `█████░░░░░░░` | 28 Major / 97 Minor | Sprint evolution & features |
-| <font color="#10b981"><b>December 2026</b></font> | `175` | **43.9%** | `+103,495 / -71,654` | `████████████` | 114 Major / 53 Minor | Sprint evolution & features |
+| <font color="#10b981"><b>November 2026</b></font> | `132` | **33.0%** | `+39,731 / -27,665` | `█████░░░░░░░` | 28 Major / 97 Minor | Sprint evolution & features |
+| <font color="#10b981"><b>December 2026</b></font> | `176` | **44.0%** | `+103,675 / -71,882` | `████████████` | 115 Major / 53 Minor | Sprint evolution & features |
 
 ##### 📅 1W Weekly Velocity & Momentum Breakdown
 | Week | Commits | Active Days | Churn (+/-) | Velocity Meter | Shift Breakdown | Momentum Trend |
 | :--- | :---: | :---: | :---: | :--- | :--- | :--- |
-| <font color="#10b981"><b>2026-W53</b></font> | `1` | `1 days` | `+1337/-202` | `█░░░░░░░░░` | 1 Major, 0 Minor | **▲ ACTIVE EXPANSION** |
+| <font color="#10b981"><b>2026-W53</b></font> | `2` | `2 days` | `+1517/-430` | `█░░░░░░░░░` | 2 Major, 0 Minor | **▲ ACTIVE EXPANSION** |
 | <font color="#10b981"><b>2026-W52</b></font> | `87` | `7 days` | `+60626/-16826` | `██████████` | 74 Major, 12 Minor | **▲ ACTIVE EXPANSION** |
 | <font color="#10b981"><b>2026-W51</b></font> | `26` | `7 days` | `+11100/-28247` | `█████░░░░░` | 17 Major, 7 Minor | **▲ ACTIVE EXPANSION** |
 | <font color="#10b981"><b>2026-W50</b></font> | `18` | `7 days` | `+25972/-22887` | `██████░░░░` | 9 Major, 9 Minor | **▲ ACTIVE EXPANSION** |
@@ -119,6 +119,7 @@ gitGraph
 ##### 📅 1D Daily Push Cadence & Incline/Decline Trends (Recent 12 Active Days)
 | Date | Commits | Churn (+/-) | Velocity Meter | Shift Scale Breakdown | Timing of Pushes | Movement Trend |
 | :--- | :---: | :---: | :--- | :--- | :--- | :--- |
+| <font color="#10b981"><b>2026-12-27</b></font> | `1` | `+180/-228` | `█░░░░░░░░░` | 1 Major, 0 Mod, 0 Min | At `01:53` | **▼ CONSOLIDATION** |
 | <font color="#10b981"><b>2026-12-26</b></font> | `1` | `+1337/-202` | `█░░░░░░░░░` | 1 Major, 0 Mod, 0 Min | At `23:09` | **▼ CONSOLIDATION** |
 | <font color="#10b981"><b>2026-12-25</b></font> | `5` | `+1737/-1289` | `█░░░░░░░░░` | 5 Major, 0 Mod, 0 Min | From `03:04` to `23:31` | **▼ CONSOLIDATION** |
 | <font color="#10b981"><b>2026-12-24</b></font> | `40` | `+10277/-5757` | `███░░░░░░░` | 32 Major, 1 Mod, 7 Min | From `02:32` to `21:13` | **▲ BULLISH SURGE** |
@@ -130,7 +131,6 @@ gitGraph
 | <font color="#10b981"><b>2026-12-18</b></font> | `8` | `+7094/-26439` | `██████░░░░` | 6 Major, 1 Mod, 1 Min | From `03:55` to `20:35` | **▲ BULLISH SURGE** |
 | <font color="#10b981"><b>2026-12-17</b></font> | `3` | `+2393/-598` | `█░░░░░░░░░` | 1 Major, 1 Mod, 1 Min | From `04:38` to `23:34` | **▲ BULLISH SURGE** |
 | <font color="#10b981"><b>2026-12-16</b></font> | `1` | `+17/-17` | `█░░░░░░░░░` | 0 Major, 0 Mod, 1 Min | At `10:58` | **▼ CONSOLIDATION** |
-| <font color="#10b981"><b>2026-12-15</b></font> | `1` | `+18/-18` | `█░░░░░░░░░` | 0 Major, 0 Mod, 1 Min | At `18:17` | **▼ CONSOLIDATION** |
 
 </details>
 
@@ -143,7 +143,7 @@ Zyphuel is Pakistan's premier on-demand doorstep delivery platform for **Super E
 
 ---
 
-## 🚀 Key Features (v2.6.4.0.0.509 Latest)
+## 🚀 Key Features (v2.6.4.0.0.510 Latest)
 
 * **Real-Time Automated Order Invoice Email Gateway (`RealtimeEmailEngine.kt`)**: Instant HTML invoice email dispatch to customer inbox upon order placement with order details, volumetric items, unit prices, delivery fee, and total payable amount.
 * **High-Contrast Pure Black Typography**: WCAG AAA compliant text styling across Profile Settings, Drawer navigation, category cards, and modal dialogs ensuring effortless readability in all lighting conditions.
@@ -224,7 +224,7 @@ Nothing above is required for a compile-only build; Firestore-backed features st
 * [`MIGRATIONS.md`](md-files/MIGRATIONS.md): Migration policy, registry, execution, failure recovery and rollback limits.
 * [`TESTING.md`](md-files/TESTING.md): Test commands and the security, rate-limit, isolation and data-preservation matrix.
 * [`changes.md`](md-files/changes.md): Release changelog with version numbers, dates and migration notes.
-* [`FEATURES_DOCUMENTATION.md`](md-files/FEATURES_DOCUMENTATION.md): Comprehensive feature inventory & component specifications (v2.6.4.0.0.509).
+* [`FEATURES_DOCUMENTATION.md`](md-files/FEATURES_DOCUMENTATION.md): Comprehensive feature inventory & component specifications (v2.6.4.0.0.510).
 * [`ARCHITECTURE.md`](md-files/ARCHITECTURE.md): System architecture, layered diagram, and data flow constraints.
 * [`PLAY_STORE_ASO_BLUEPRINT.md`](md-files/PLAY_STORE_ASO_BLUEPRINT.md): App Store Optimization, keywords, and release assets guide.
 * [`bugs.md`](md-files/bugs.md): Master bug resolution and verification ledger.
