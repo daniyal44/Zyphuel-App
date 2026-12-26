@@ -16,6 +16,14 @@ final class LanguageManager: ObservableObject {
         var isRightToLeft: Bool { self == .urdu }
     }
 
+    struct LanguageCoverage: Equatable {
+        let directTranslationCount: Int
+        let totalTranslationCount: Int
+        let coveragePercent: Int
+        let fallbackLanguageCode: String
+        let usesEnglishOnlyFallback: Bool
+    }
+
     private static let storageKey = "zyphuel.language"
 
     @Published var language: Language {
@@ -29,6 +37,25 @@ final class LanguageManager: ObservableObject {
 
     func tr(_ key: String, _ fallback: String) -> String {
         Self.table[key]?[language] ?? fallback
+    }
+
+    /// Mirrors Android's direct-dictionary coverage metric. The percentage counts only
+    /// keys present in the localization dictionary, not every hard-coded SwiftUI label.
+    static func coverage(for language: Language) -> LanguageCoverage {
+        let directCount = table.values.count { $0[language] != nil }
+        let totalCount = table.count
+        return LanguageCoverage(
+            directTranslationCount: directCount,
+            totalTranslationCount: totalCount,
+            coveragePercent: totalCount == 0 ? 0 : directCount * 100 / totalCount,
+            fallbackLanguageCode: "en",
+            usesEnglishOnlyFallback: directCount == 0
+        )
+    }
+
+    static func translationSourceCode(for key: String, language: Language) -> String {
+        guard table[key]?[language] != nil else { return Language.english.rawValue }
+        return language.rawValue
     }
 
     var layoutDirection: LayoutDirection { language.isRightToLeft ? .rightToLeft : .leftToRight }

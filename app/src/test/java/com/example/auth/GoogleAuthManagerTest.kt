@@ -10,6 +10,7 @@ import org.junit.Assert.assertSame
 import org.junit.Assert.assertThrows
 import org.junit.Test
 
+@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
 class GoogleAuthManagerTest {
     @Test
     fun `returns the Firebase user only after token exchange succeeds`() = runTest {
@@ -24,8 +25,7 @@ class GoogleAuthManagerTest {
     }
 
     @Test
-    fun `Firebase rejection is reported and an old session is not a fallback`() = runTest {
-        val oldSessionUser = "pre-existing-firebase-user"
+    fun `Firebase rejection propagates instead of reporting success`() = runTest {
         val rejection = IllegalStateException("Firebase rejected token")
 
         val thrown = assertThrows(IllegalStateException::class.java) {
@@ -35,7 +35,6 @@ class GoogleAuthManagerTest {
         }
 
         assertSame(rejection, thrown)
-        assertEquals("pre-existing-firebase-user", oldSessionUser)
     }
 
     @Test
@@ -59,6 +58,17 @@ class GoogleAuthManagerTest {
             }
         }
         assertFalse(firebaseCalled)
+    }
+
+    @Test
+    fun `Firebase cancellation is propagated`() = runTest {
+        val cancellation = kotlinx.coroutines.CancellationException("Firebase task cancelled")
+        val thrown = assertThrows(kotlinx.coroutines.CancellationException::class.java) {
+            kotlinx.coroutines.runBlocking {
+                authenticateGoogleIdToken("google-id-token") { throw cancellation }
+            }
+        }
+        assertSame(cancellation, thrown)
     }
 
     @Test

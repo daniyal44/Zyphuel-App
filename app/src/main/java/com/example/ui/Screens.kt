@@ -1007,7 +1007,7 @@ fun CrashRecoveryScreen(
 // --- PHASE 2: SPLASH SCREEN ---
 
 @Composable
-fun SplashScreen(viewModel: MainViewModel) {
+fun LegacySplashScreen(viewModel: MainViewModel) {
     val context = LocalContext.current
     val permissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestMultiplePermissions()
@@ -12425,7 +12425,7 @@ fun LanguagePickerDialog(
                                 color = Color.Black
                             )
                             Text(
-                                text = "${allLanguages.size} World Languages • Real-Time App Translation",
+                                text = "${allLanguages.size} languages • Coverage shown for each option",
                                 fontSize = 11.sp,
                                 color = ZyphuelBluePrimary,
                                 fontWeight = FontWeight.SemiBold
@@ -12474,6 +12474,13 @@ fun LanguagePickerDialog(
                         unfocusedContainerColor = Color(0xFFF8FAFC)
                     ),
                     modifier = Modifier.fillMaxWidth().testTag("language_search_input")
+                )
+
+                                Text(
+                    text = "Native text is shown where translated; remaining labels may use a fallback.",
+                    fontSize = 11.sp,
+                    color = Color(0xFF64748B),
+                    modifier = Modifier.padding(horizontal = 4.dp)
                 )
 
                 // Region Filter Chips
@@ -12578,6 +12585,17 @@ fun LanguagePickerDialog(
                                                 color = ZyphuelBluePrimary,
                                                 fontWeight = FontWeight.Medium
                                             )
+                                            val coverage = AppLanguageManager.getLanguageCoverage(lang.code)
+                                            Text(
+                                                text = if (coverage.directTranslationCount == 0) {
+                                                    "English fallback • ${coverage.fallbackLanguageCode.uppercase()} regional fallback unavailable"
+                                                } else {
+                                                    "${coverage.coveragePercent}% direct coverage • fallback: ${coverage.fallbackLanguageCode.uppercase()}"
+                                                },
+                                                fontSize = 10.sp,
+                                                color = Color(0xFF64748B)
+                                            )
+
                                         }
                                     }
                                     if (isSelected) {
@@ -15161,37 +15179,36 @@ private fun AdminKpiCard(
 ) {
     Card(
         modifier = modifier.testTag("admin_kpi_${title.lowercase().replace(" ", "_")}"),
-        shape = RoundedCornerShape(14.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.White),
-        border = BorderStroke(1.dp, ZyphuelCardBorder),
-        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(containerColor = accent.copy(alpha = 0.10f)),
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
     ) {
-        Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 10.dp)) {
+        Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 12.dp)) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(5.dp)
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 Box(
-                    modifier = Modifier.size(22.dp).background(accent.copy(alpha = 0.12f), CircleShape),
+                    modifier = Modifier.size(30.dp).background(accent, CircleShape),
                     contentAlignment = Alignment.Center
                 ) {
-                    Icon(icon, contentDescription = null, tint = accent, modifier = Modifier.size(13.dp))
+                    Icon(icon, contentDescription = null, tint = Color.White, modifier = Modifier.size(16.dp))
                 }
                 Text(
                     text = title,
                     style = MaterialTheme.typography.labelSmall.copy(
-                        color = Color(0xFF64748B),
+                        color = Color(0xFF475569),
                         fontWeight = FontWeight.SemiBold
                     ),
                     maxLines = 1
                 )
             }
-            Spacer(modifier = Modifier.height(6.dp))
+            Spacer(modifier = Modifier.height(8.dp))
             Text(
                 text = value,
-                style = MaterialTheme.typography.titleMedium.copy(
+                style = MaterialTheme.typography.titleLarge.copy(
                     fontWeight = FontWeight.ExtraBold,
-                    color = ZyphuelBlueDark
+                    color = accent
                 ),
                 maxLines = 1
             )
@@ -15279,36 +15296,38 @@ private fun AdminSecondaryStatsCard(
     emailUsers: Int,
     modifier: Modifier = Modifier
 ) {
-    Card(
+    Row(
         modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(14.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.White),
-        border = BorderStroke(1.dp, ZyphuelCardBorder)
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(vertical = 10.dp),
-            horizontalArrangement = Arrangement.SpaceEvenly,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            AdminMiniStat("Canceled", "$canceled", Color(0xFFDC2626))
-            AdminMiniStat("Installs", "$installs", ZyphuelBluePrimary)
-            AdminMiniStat("Google", "$googleUsers", Color(0xFF16A34A))
-            AdminMiniStat("Email", "$emailUsers", Color(0xFF64748B))
-        }
+        AdminMiniStat("Canceled", "$canceled", Color(0xFFDC2626), Modifier.weight(1f))
+        AdminMiniStat("Installs", "$installs", ZyphuelBluePrimary, Modifier.weight(1f))
+        AdminMiniStat("Google", "$googleUsers", Color(0xFF16A34A), Modifier.weight(1f))
+        AdminMiniStat("Email", "$emailUsers", Color(0xFF64748B), Modifier.weight(1f))
     }
 }
 
 @Composable
-private fun AdminMiniStat(title: String, value: String, accent: Color) {
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(
-            text = value,
-            style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.ExtraBold, color = accent)
-        )
-        Text(
-            text = title,
-            style = MaterialTheme.typography.labelSmall.copy(color = Color(0xFF64748B), fontSize = 10.sp)
-        )
+private fun AdminMiniStat(title: String, value: String, accent: Color, modifier: Modifier = Modifier) {
+    Card(
+        modifier = modifier.testTag("admin_mini_${title.lowercase()}"),
+        shape = RoundedCornerShape(12.dp),
+        colors = CardDefaults.cardColors(containerColor = accent.copy(alpha = 0.10f)),
+        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+    ) {
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(vertical = 10.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Text(
+                text = value,
+                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.ExtraBold, color = accent)
+            )
+            Text(
+                text = title,
+                style = MaterialTheme.typography.labelSmall.copy(color = Color(0xFF64748B), fontSize = 10.sp)
+            )
+        }
     }
 }
 
@@ -15604,14 +15623,26 @@ fun AdminDashboardScreen(viewModel: MainViewModel) {
                             LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                                 if (filteredOrders.isEmpty()) {
                                     item {
-                                        Box(
+                                        Column(
                                             modifier = Modifier.fillMaxWidth().padding(32.dp),
-                                            contentAlignment = Alignment.Center
+                                            horizontalAlignment = Alignment.CenterHorizontally,
+                                            verticalArrangement = Arrangement.spacedBy(8.dp)
                                         ) {
+                                            Icon(
+                                                imageVector = Icons.Filled.Assignment,
+                                                contentDescription = null,
+                                                tint = Color(0xFFCBD5E1),
+                                                modifier = Modifier.size(72.dp)
+                                            )
                                             Text(
                                                 if (orderStatusFilter == "Cancelled") "No cancelled orders found." else "No orders matching $orderStatusFilter.",
-                                                color = Color.Gray,
-                                                style = MaterialTheme.typography.bodyMedium
+                                                color = Color(0xFF334155),
+                                                style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold)
+                                            )
+                                            Text(
+                                                "When new orders come in, they'll appear here.",
+                                                color = Color(0xFF94A3B8),
+                                                style = MaterialTheme.typography.bodySmall
                                             )
                                         }
                                     }

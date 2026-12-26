@@ -1,13 +1,13 @@
 # Zyphuel Deprecations & Removals (`remove.md`)
 
-## Version 2.6.4.0.0.507 Removals & Deprecations — <font color="#10b981"><b>2026-11-18</b></font>
-- **Deprecated Legacy Versioning Format**: Deprecated old floating/irregular version increment scheme in favor of strict 6-part sequential micro-versioning (`2.6.4.0.0.507` -> `2.6.4.0.0.507` -> `2.6.4.0.0.507` ...).
+## Version 2.6.4.0.0.508 Removals & Deprecations — <font color="#10b981"><b>2026-11-18</b></font>
+- **Deprecated Legacy Versioning Format**: Deprecated old floating/irregular version increment scheme in favor of strict 6-part sequential micro-versioning (`2.6.4.0.0.508` -> `2.6.4.0.0.508` -> `2.6.4.0.0.508` ...).
 - **Zero Structural Deletions**: In accordance with `AGENTS.md` and `MEMORY.md`, no app functions, components, or databases were removed.
 
-## Version 2.6.4.0.0.507 Removals & Deprecations — <font color="#10b981"><b>2026-10-09</b></font>
+## Version 2.6.4.0.0.508 Removals & Deprecations — <font color="#10b981"><b>2026-10-09</b></font>
 - **Deprecated Plaintext Credentials in Repository Files**: Deprecated committing any admin login password files to Git; moved to `.gitignore` exclusion.
 
-## Version 2.6.4.0.0.507 Removals & Deprecations — <font color="#10b981"><b>2026-10-09</b></font>
+## Version 2.6.4.0.0.508 Removals & Deprecations — <font color="#10b981"><b>2026-10-09</b></font>
 - **Deprecated Manual Conflict Intervention for Auto-Generated Files**: Deprecated standard git rebase halts on `README.md` velocity graphs; automated with `merge=ours` and authoritative regeneration.
 - **Deprecated Unsafe Pre-Commit Amend SHA Drift**: Removed SHA race condition causing cyclic GitHub Actions bot commits.
 

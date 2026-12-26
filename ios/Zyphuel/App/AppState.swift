@@ -26,6 +26,7 @@ final class AppState: ObservableObject {
     let config = SystemConfigService()
     let location = LocationService()
     let biometrics = BiometricLock()
+    let securitySessions = SecuritySessionService()
     let language = LanguageManager()
     let notifications = NotificationService()
     let fuelPrices = FuelPriceSyncManager.shared
@@ -34,6 +35,14 @@ final class AppState: ObservableObject {
     // touch Firestore, which raises when FirebaseApp is not configured.
     private lazy var db = Firestore.firestore()
     private var pendingRole: UserRole = .customer
+
+    init() {
+        securitySessions.onCurrentSessionRevoked = { [weak self] in
+            // This ends only Zyphuel's local application session. Firebase refresh-token
+            // revocation requires trusted backend credentials and is not performed here.
+            self?.signOut()
+        }
+    }
 
     var isFirebaseConfigured: Bool { auth.isConfigured }
     var isSignedIn: Bool { currentUser != nil }
@@ -86,6 +95,10 @@ final class AppState: ObservableObject {
         users.observeProfile(email: profile.email)
         route = .authenticated
         startRoleListeners()
+        await securitySessions.startSession(
+            uid: Auth.auth().currentUser?.uid ?? auth.currentUID,
+            authMethod: "email"
+        )
         config.startObserving()
     }
 
@@ -102,6 +115,7 @@ final class AppState: ObservableObject {
         orders.stopObservingCustomerOrders()
         users.stopObservingProfile()
         users.stopAdminListeners()
+        securitySessions.endSession()
         auth.signOut()
         currentUser = nil
         route = .unauthenticated
@@ -151,6 +165,12 @@ final class AppState: ObservableObject {
         users.observeProfile(email: profile.email)
         route = .authenticated
         startRoleListeners()
+        let provider = Auth.auth().currentUser?.providerData.contains(where: { $0.providerID == "google.com" }) == true
+            ? "google" : "email"
+        await securitySessions.startSession(
+            uid: Auth.auth().currentUser?.uid ?? auth.currentUID,
+            authMethod: provider
+        )
         // Re-attach `system_config` listeners now that a Firebase Auth session exists.
         // `fuel_rates` is readable only by signed-in users (firestore.rules), and a listener
         // attached before sign-in (bootstrap) is denied and never retries by itself.

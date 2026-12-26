@@ -265,6 +265,14 @@ struct OrderSheetView: View {
         defer { isSubmitting = false }
 
         do {
+            if appState.biometrics.isCheckoutEnabled {
+                guard await appState.biometrics.authenticate(
+                    reason: "Verify your identity before placing this fuel order"
+                ) else {
+                    errorMessage = appState.biometrics.lastError ?? "Biometric verification is required to place this order."
+                    return
+                }
+            }
             let order = try await appState.placeOrder(
                 serviceType: item.name,
                 baseRate: baseRate,

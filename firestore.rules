@@ -214,12 +214,35 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
-    // ---- user_sessions/{id} (User Session Analytics) -----------------------
+    // ---- user_sessions/{id} (UID-owned security device sessions) -----------
+    // This Firestore collection is independent of Room's local analytics tables.
     match /user_sessions/{id} {
-      allow read: if isAdmin();
-      allow create: if isSignedIn();
-      allow update: if isAdmin() || isOwnerEmail(resource.data.userEmail);
-      allow delete: if isAdmin();
+      allow read: if isAdmin() || (isSignedIn() && resource.data.uid == request.auth.uid);
+      allow create: if isSignedIn()
+                    && request.resource.data.uid == request.auth.uid
+                    && request.resource.data.keys().hasOnly([
+                         'uid', 'deviceLabel', 'platform', 'createdAt', 'lastActive',
+                         'trusted', 'revoked', 'revokedAt'
+                       ]);
+      allow update: if isSignedIn()
+                    && resource.data.uid == request.auth.uid
+                    && request.resource.data.uid == resource.data.uid
+                    && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+                         'deviceLabel', 'lastActive', 'trusted', 'revoked', 'revokedAt'
+                       ]);
+      allow delete: if isAdmin() || (isSignedIn() && resource.data.uid == request.auth.uid);
+    }
+
+    // Successful-login audit entries are append-only and visible only to their owner/admin.
+    match /user_login_history/{id} {
+      allow read: if isAdmin() || (isSignedIn() && resource.data.uid == request.auth.uid);
+      allow create: if isSignedIn()
+                    && request.resource.data.uid == request.auth.uid
+                    && request.resource.data.event == 'login_success'
+                    && request.resource.data.keys().hasOnly([
+                         'uid', 'event', 'platform', 'deviceLabel', 'createdAt'
+                       ]);
+      allow update, delete: if false;
     }
 
     // ---- user_events/{id} (User Event Analytics) ---------------------------

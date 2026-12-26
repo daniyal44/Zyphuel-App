@@ -19,6 +19,13 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
 import java.util.concurrent.Executor
 
+internal fun googleCredentialErrorMessage(error: Throwable): String =
+    if (error is GetCredentialCancellationException) {
+        "Google Sign-In was cancelled."
+    } else {
+        error.localizedMessage?.takeIf { it.isNotBlank() } ?: "Google Sign-In failed."
+    }
+
 private val googleAuthTaskExecutor = Executor { command -> command.run() }
 
 internal suspend fun <T> Task<T>.awaitGoogleAuthTask(): T = suspendCancellableCoroutine { continuation ->
@@ -143,7 +150,7 @@ class GoogleAuthManager(private val context: Context) {
                     deliver(true, firebaseUser, email, displayName, photoUrl)
                 } catch (e: GetCredentialCancellationException) {
                     Log.i(TAG, "Google account selection was cancelled by the user.")
-                    deliver(false, error = "Google Sign-In was cancelled.")
+                    deliver(false, error = googleCredentialErrorMessage(e))
                 } catch (e: kotlinx.coroutines.CancellationException) {
                     throw e
                 } catch (e: Throwable) {

@@ -372,6 +372,8 @@ final class BiometricLock: ObservableObject {
     }
 
     var biometryLabel: String {
+        let context = LAContext()
+        _ = context.canEvaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, error: nil)
         switch context.biometryType {
         case .faceID: return "Face ID"
         case .touchID: return "Touch ID"
@@ -381,13 +383,49 @@ final class BiometricLock: ObservableObject {
     }
 
     var isBiometryAvailable: Bool {
-        context.canEvaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, error: nil)
+        LAContext().canEvaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, error: nil)
+    }
+
+    /// Enabling the app lock is an explicit opt-in confirmed by a successful biometric scan.
+    func enableLockWithBiometrics() async -> Bool {
+        guard isBiometryAvailable, await authenticate(reason: "Enable biometric protection for Zyphuel") else {
+            return false
+        }
+        isEnabled = true
+        isLocked = false
+        KeychainStore.set("true", for: .biometricLockEnabled)
+        return true
     }
 
     func setEnabled(_ enabled: Bool) {
         isEnabled = enabled
         KeychainStore.set(enabled ? "true" : "false", for: .biometricLockEnabled)
-        isLocked = enabled
+        if !enabled { isLocked = false }
+    }
+
+    func setCheckoutEnabled(_ enabled: Bool) {
+        isCheckoutEnabled = enabled
+        KeychainStore.set(enabled ? "true" : "false", for: .biometricCheckoutEnabled)
+    }
+
+    func authenticate(reason: String) async -> Bool {
+        guard isBiometryAvailable else {
+            lastError = "Biometric authentication is not available on this device."
+            return false
+        }
+        let context = LAContext()
+        context.localizedCancelTitle = "Cancel"
+        do {
+            let success = try await context.evaluatePolicy(
+                .deviceOwnerAuthenticationWithBiometrics,
+                localizedReason: reason
+            )
+            lastError = success ? nil : "Biometric check failed."
+            return success
+        } catch {
+            lastError = error.localizedDescription
+            return false
+        }
     }
 
     func unlock() async -> Bool {
@@ -395,24 +433,17 @@ final class BiometricLock: ObservableObject {
             isLocked = false
             return true
         }
-        let context = LAContext()
-        context.localizedCancelTitle = "Use password"
-        do {
-            let success = try await context.evaluatePolicy(
-                .deviceOwnerAuthenticationWithBiometrics,
-                localizedReason: "Unlock Zyphuel to continue"
-            )
-            isLocked = !success
-            lastError = success ? nil : "Biometric check failed."
-            return success
-        } catch {
-            isLocked = true
-            lastError = error.localizedDescription
-            return false
-        }
+        let success = await authenticate(reason: "Unlock Zyphuel to continue")
+        isLocked = !success
+        return success
     }
 
-    /// Called after a successful password login so the user is not asked twice.
+    func lockForBackground() {
+        if isEnabled { isLocked = true }
+    }
+
+    /// Called after a successful password/login flow so the same foreground session is not
+    /// unexpectedly covered; returning from the background still forces a fresh unlock.
     func markUnlocked() {
         isLocked = false
     }

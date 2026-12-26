@@ -8,6 +8,7 @@ struct ProfileView: View {
     @EnvironmentObject private var language: LanguageManager
 
     @State private var showLanguagePicker = false
+    @State private var showSecuritySettings = false
     @State private var showLegal = false
     @State private var showDeleteConfirm = false
     @State private var phoneDraft = ""
@@ -37,6 +38,11 @@ struct ProfileView: View {
             .sheet(isPresented: $showLanguagePicker) {
                 LanguagePickerSheet()
                     .environmentObject(language)
+            }
+            .sheet(isPresented: $showSecuritySettings) {
+                SecuritySettingsView()
+                    .environmentObject(appState)
+                    .environmentObject(biometrics)
             }
             .sheet(isPresented: $showLegal) {
                 LegalView()
@@ -164,13 +170,23 @@ struct ProfileView: View {
             }
             Divider().padding(.leading, 34)
 
-            settingsRow(icon: "faceid", title: "Biometric lock",
+            settingsRow(icon: "faceid", title: "Biometric app lock",
                         value: biometrics.isEnabled ? "On" : "Off") {
-                guard biometrics.isBiometryAvailable else {
-                    statusMessage = "This device has no Face ID or Touch ID enrolled."
-                    return
+                if biometrics.isEnabled {
+                    biometrics.setEnabled(false)
+                    statusMessage = "Biometric app lock disabled."
+                } else {
+                    guard biometrics.isBiometryAvailable else {
+                        statusMessage = "This device has no Face ID or Touch ID enrolled."
+                        return
+                    }
+                    Task {
+                        let enabled = await biometrics.enableLockWithBiometrics()
+                        statusMessage = enabled
+                            ? "Biometric app lock enabled. It will lock again when Zyphuel enters the background."
+                            : (biometrics.lastError ?? "Biometric verification was not completed.")
+                    }
                 }
-                biometrics.setEnabled(!biometrics.isEnabled)
             }
             Divider().padding(.leading, 34)
 
@@ -182,7 +198,7 @@ struct ProfileView: View {
 
             settingsRow(icon: "lock.shield", title: "Privacy & security",
                         value: nil) {
-                showLegal = true
+                showSecuritySettings = true
             }
         }
         .zyphuelCard()
@@ -324,22 +340,37 @@ struct LanguagePickerSheet: View {
     var body: some View {
         NavigationStack {
             List {
-                ForEach(LanguageManager.Language.allCases) { option in
-                    Button {
-                        language.language = option
-                        dismiss()
-                    } label: {
-                        HStack {
-                            Text(option.displayName)
-                                .font(.system(size: 15))
-                                .foregroundStyle(ZyphuelColor.textPrimary)
-                            Spacer()
-                            if language.language == option {
-                                Image(systemName: "checkmark.circle.fill")
-                                    .foregroundStyle(ZyphuelColor.brand)
+                Section {
+                    ForEach(LanguageManager.Language.allCases) { option in
+                        let coverage = LanguageManager.coverage(for: option)
+                        let coverageLabel = coverage.usesEnglishOnlyFallback
+                            ? "English fallback • \(coverage.fallbackLanguageCode.uppercased()) regional fallback unavailable"
+                            : "\(coverage.coveragePercent)% direct coverage • fallback: \(coverage.fallbackLanguageCode.uppercased())"
+                        Button {
+                            language.language = option
+                            dismiss()
+                        } label: {
+                            HStack(spacing: 10) {
+                                VStack(alignment: .leading, spacing: 3) {
+                                    Text(option.displayName)
+                                        .font(.system(size: 15))
+                                        .foregroundStyle(ZyphuelColor.textPrimary)
+                                    Text(coverageLabel)
+                                        .font(.system(size: 10, weight: .medium))
+                                        .foregroundStyle(ZyphuelColor.textSecondary)
+                                }
+                                Spacer()
+                                if language.language == option {
+                                    Image(systemName: "checkmark.circle.fill")
+                                        .foregroundStyle(ZyphuelColor.brand)
+                                }
                             }
                         }
                     }
+                } header: {
+                    Text("Available on iOS")
+                } footer: {
+                    Text("Coverage counts iOS localization dictionary entries only, not every screen label. iOS currently offers English and Urdu; untranslated strings fall back to English and there is no regional-parent fallback. Android provides a broader language list and regional fallback mapping.")
                 }
             }
             .navigationTitle("App Language")

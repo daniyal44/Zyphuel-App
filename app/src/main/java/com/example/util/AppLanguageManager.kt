@@ -15,6 +15,15 @@ data class AppLanguage(
     val region: String = "Global"
 )
 
+data class LanguageCoverage(
+    val directTranslationCount: Int,
+    val totalTranslationCount: Int,
+    val coveragePercent: Int,
+    val fallbackLanguageCode: String,
+    val hasDirectTranslations: Boolean,
+    val usesEnglishOnlyFallback: Boolean
+)
+
 /**
  * AppLanguageManager manages application localization, user language preference persistence,
  * and multi-world language translation dictionaries across 70+ global and regional languages.
@@ -129,6 +138,42 @@ object AppLanguageManager {
     )
 
     fun getSupportedLanguages(): List<AppLanguage> = supportedLanguages
+
+    /** Number of dictionary entries translated directly for [code], excluding parent/English fallback. */
+    fun getDirectTranslationCount(code: String): Int {
+        val normalized = code.lowercase()
+        return translations.values.count { normalized in it }
+    }
+
+    fun getTranslationCoveragePercent(code: String): Int {
+        if (translations.isEmpty()) return 0
+        return (getDirectTranslationCount(code) * 100 / translations.size)
+    }
+
+    fun getLanguageCoverage(code: String): LanguageCoverage {
+        val normalized = code.lowercase()
+        val directCount = getDirectTranslationCount(normalized)
+        val parentCode = languageFallbackParent[normalized]
+        val fallback = if (parentCode != null && getDirectTranslationCount(parentCode) > 0) parentCode else "en"
+        return LanguageCoverage(
+            directTranslationCount = directCount,
+            totalTranslationCount = translations.size,
+            coveragePercent = getTranslationCoveragePercent(normalized),
+            fallbackLanguageCode = fallback,
+            hasDirectTranslations = directCount > 0,
+            usesEnglishOnlyFallback = directCount == 0 && fallback == "en"
+        )
+    }
+
+    /** Returns which dictionary supplied a string, including regional and English fallbacks. */
+    fun translationSourceCode(key: String, langCode: String): String {
+        val entry = translations[key] ?: return "en"
+        val normalized = langCode.lowercase()
+        if (normalized in entry) return normalized
+        val parentCode = languageFallbackParent[normalized]
+        if (parentCode != null && parentCode in entry) return parentCode
+        return "en"
+    }
 
     fun getPopularLanguages(): List<AppLanguage> = listOf(
         getLanguageByCode("en"),

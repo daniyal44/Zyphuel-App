@@ -158,6 +158,7 @@ final class SecurityTests: XCTestCase {
         XCTAssertFalse(SecurityPINPolicy.isValid("12345"))
         XCTAssertFalse(SecurityPINPolicy.isValid("123456789"))
         XCTAssertFalse(SecurityPINPolicy.isValid("12a456"))
+        XCTAssertFalse(SecurityPINPolicy.isValid("111111"))
         XCTAssertFalse(SecurityPINPolicy.isValid(" 123456"))
     }
 
@@ -236,6 +237,31 @@ final class SecurityTests: XCTestCase {
         XCTAssertEqual(clean.count, 10)
         XCTAssertFalse(clean.contains("\u{0000}"))
         XCTAssertFalse(clean.contains("\n"))
+    }
+}
+
+@MainActor
+final class LocalizationCoverageTests: XCTestCase {
+    func testUrduCoverageIsLabeledPartialAndMissingKeysFallbackToEnglish() {
+        let manager = LanguageManager()
+        manager.language = .urdu
+        defer { manager.language = .english }
+
+        let coverage = LanguageManager.coverage(for: .urdu)
+        XCTAssertGreaterThan(coverage.directTranslationCount, 0)
+        XCTAssertEqual(coverage.coveragePercent,
+                       coverage.directTranslationCount * 100 / coverage.totalTranslationCount)
+        XCTAssertEqual(coverage.fallbackLanguageCode, "en")
+        XCTAssertFalse(coverage.usesEnglishOnlyFallback)
+        XCTAssertEqual(LanguageManager.translationSourceCode(for: "profile.language", language: .urdu), "ur")
+        XCTAssertEqual(LanguageManager.translationSourceCode(for: "not.translated", language: .urdu), "en")
+    }
+
+    func testEnglishIsDefaultCompleteCoverage() {
+        let coverage = LanguageManager.coverage(for: .english)
+        XCTAssertEqual(coverage.coveragePercent, 100)
+        XCTAssertEqual(coverage.directTranslationCount, coverage.totalTranslationCount)
+        XCTAssertEqual(coverage.fallbackLanguageCode, "en")
     }
 }
 

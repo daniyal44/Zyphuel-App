@@ -240,7 +240,7 @@ class MainActivity : FragmentActivity() {
                                         LocalAnimatedVisibilityScope provides this@AnimatedContent
                                     ) {
                                         when (screen) {
-                                            "splash" -> SplashScreen(vm)
+                                            "splash" -> SplashVideoScreen(vm)
                                             "portal_select" -> {
                                                 // Portal Selection removed — redirect to login
                                                 LaunchedEffect(Unit) { vm.navigateTo("login_customer") }
@@ -263,7 +263,7 @@ class MainActivity : FragmentActivity() {
                                             "customer_security" -> SecuritySettingsScreen(vm, com.example.security.AppModule.CUSTOMER, onBack = { vm.navigateTo("customer_home") })
                                             "rider_security" -> SecuritySettingsScreen(vm, com.example.security.AppModule.RIDER, onBack = { vm.navigateTo("rider_home") })
                                             "admin_security" -> SecuritySettingsScreen(vm, com.example.security.AppModule.ADMIN, onBack = { vm.navigateTo("admin_dashboard") })
-                                            else -> SplashScreen(vm)
+                                            else -> SplashVideoScreen(vm)
                                         }
                                     }
                                 }

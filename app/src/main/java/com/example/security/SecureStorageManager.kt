@@ -87,6 +87,69 @@ object SecureStorageManager {
      * Stores encrypted session token and user email for a specific module.
      * Retains registered email persistently across logouts and app re-opens.
      */
+        /** PIN secrets/preferences fail closed if encrypted storage is unavailable. */
+    private fun strictEncryptedPreferences(context: Context, module: AppModule): SharedPreferences? = try {
+        val fileName = when (module) {
+            AppModule.CUSTOMER -> "zyphuel_secure_cust_prefs"
+            AppModule.RIDER -> "zyphuel_secure_rider_prefs"
+            AppModule.ADMIN -> "zyphuel_secure_admin_prefs"
+        }
+        val masterKey = MasterKey.Builder(context).setKeyScheme(MasterKey.KeyScheme.AES256_GCM).build()
+        EncryptedSharedPreferences.create(context, fileName, masterKey,
+            EncryptedSharedPreferences.PrefKeyEncryptionScheme.AES256_SIV,
+            EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM)
+    } catch (_: Exception) { null }
+
+    fun hasSecurityPin(context: Context, module: AppModule): Boolean =
+        strictEncryptedPreferences(context, module)?.contains(getPrefKey(module, "security_pin_hash")) == true
+
+    fun saveSecurityPin(context: Context, module: AppModule, pin: String): Boolean {
+        if (!SecurityPinPolicy.isValid(pin)) return false
+        val prefs = strictEncryptedPreferences(context, module) ?: return false
+        val hash = SecurityCrypto.hashPassword(pin)
+        if (hash.isBlank()) return false
+        prefs.edit().putString(getPrefKey(module, "security_pin_hash"), hash).apply()
+        return true
+    }
+
+    fun verifySecurityPin(context: Context, module: AppModule, pin: String): Boolean {
+        val hash = strictEncryptedPreferences(context, module)?.getString(getPrefKey(module, "security_pin_hash"), null) ?: return false
+        return SecurityCrypto.verifyPassword(pin, hash)
+    }
+
+    fun removeSecurityPin(context: Context, module: AppModule) {
+        strictEncryptedPreferences(context, module)?.edit()?.remove(getPrefKey(module, "security_pin_hash"))?.apply()
+    }
+
+    fun isVerifyForOrdersEnabled(context: Context, module: AppModule): Boolean =
+        strictEncryptedPreferences(context, module)?.getBoolean(getPrefKey(module, "verify_orders"), false) == true
+
+    fun setVerifyForOrdersEnabled(context: Context, module: AppModule, enabled: Boolean): Boolean {
+        val prefs = strictEncryptedPreferences(context, module) ?: return false
+        prefs.edit().putBoolean(getPrefKey(module, "verify_orders"), enabled).apply()
+        return true
+    }
+
+    fun isQuickLockEnabled(context: Context, module: AppModule): Boolean =
+        strictEncryptedPreferences(context, module)?.getBoolean(getPrefKey(module, "quick_lock"), false) == true
+
+    fun setQuickLockEnabled(context: Context, module: AppModule, enabled: Boolean): Boolean {
+        val prefs = strictEncryptedPreferences(context, module) ?: return false
+        prefs.edit().putBoolean(getPrefKey(module, "quick_lock"), enabled).apply()
+        return true
+    }
+
+    fun appendLocalSecurityFailure(context: Context, module: AppModule, timestamp: Long = System.currentTimeMillis()) {
+        val prefs = strictEncryptedPreferences(context, module) ?: return
+        val key = getPrefKey(module, "local_failed_login_timestamps")
+        val timestamps = prefs.getString(key, "").orEmpty().split(',').mapNotNull(String::toLongOrNull)
+        prefs.edit().putString(key, (timestamps + timestamp).takeLast(50).joinToString(",")).apply()
+    }
+
+    fun getLocalSecurityFailureCount(context: Context, module: AppModule): Int =
+        strictEncryptedPreferences(context, module)?.getString(getPrefKey(module, "local_failed_login_timestamps"), "")
+            ?.split(',')?.count(String::isNotBlank) ?: 0
+
     fun saveSecureCredentials(context: Context, module: AppModule, email: String, token: String) {
         val emailKey = getPrefKey(module, "email")
         val tokenKey = getPrefKey(module, "token")

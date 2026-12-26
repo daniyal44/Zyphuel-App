@@ -86,6 +86,7 @@ struct ZyphuelApp: App {
     var body: some Scene {
         WindowGroup {
             RootView()
+                .environment(\.layoutDirection, appState.language.layoutDirection)
                 .environmentObject(appState)
                 .environmentObject(appState.auth)
                 .environmentObject(appState.users)
@@ -100,7 +101,12 @@ struct ZyphuelApp: App {
                     // Returning from background is a cheap moment to refresh rates;
                     // syncNow is throttled and keeps the offline cache on failure.
                     if phase == .active {
-                        Task { await FuelPriceSyncManager.shared.syncNow() }
+                        Task {
+                            await FuelPriceSyncManager.shared.syncNow()
+                            appState.securitySessions.recordActivity()
+                        }
+                    } else if phase == .background {
+                        appState.biometrics.lockForBackground()
                     }
                 }
         }
