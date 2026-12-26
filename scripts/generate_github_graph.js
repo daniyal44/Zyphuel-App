@@ -34,12 +34,8 @@ if (fs.existsSync(obsoleteSvgPath)) {
   }
 }
 
-// Ensure Git merge driver for README.md is permanently configured
-try {
-  execSync('git config merge.ours.driver true', { stdio: 'ignore' })
-} catch (e) {
-  // ignore
-}
+// README.md is kept conflict-free with the built-in "ours" strategy declared in
+// .gitattributes; there is no custom merge driver to configure.
 const gitattributesPath = path.resolve(__dirname, '../.gitattributes')
 if (!fs.existsSync(gitattributesPath)) {
   try {

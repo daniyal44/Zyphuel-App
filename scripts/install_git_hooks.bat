@@ -44,8 +44,8 @@ echo exit 0
 
 echo [OK] Git pre-commit hook installed successfully at .git\hooks\pre-commit
 
-rem Configure ours merge driver to permanently prevent merge conflicts on README.md
-git config merge.ours.driver true
+rem README.md uses the built-in "ours" merge strategy via .gitattributes,
+rem so no custom merge driver has to be configured here.
 if not exist ".gitattributes" (
     echo README.md merge=ours> ".gitattributes"
 )

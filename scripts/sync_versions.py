@@ -205,11 +205,24 @@ def check_gradle_wiring(problems: list[str]) -> None:
             problems.append(f"app/build.gradle.kts no longer reads {needle}")
 
 
+# Files that are append-only logs or archived task plans: their version strings
+# are historical records, so the header sync must not rewrite them.
+HEADER_SKIP = {
+    "md-files/delete.md",
+    "md-files/remove.md",
+    "md-files/progress.md",
+    "md-files/task_plan.md",
+}
+
+
 def header_targets(code: int, name: str) -> list[Path]:
     paths: list[Path] = []
     for pattern in DOC_HEADER_GLOBS:
         paths.extend(sorted(ROOT.glob(pattern)))
-    return [p for p in paths if p.is_file()]
+    return [
+        p for p in paths
+        if p.is_file() and p.relative_to(ROOT).as_posix() not in HEADER_SKIP
+    ]
 
 
 def sync_header(path: Path, code: int, name: str, check_only: bool, problems: list[str], updated: list[str]) -> None:
